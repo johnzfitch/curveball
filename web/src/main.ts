@@ -1,6 +1,7 @@
 import { Audio } from './audio';
 import { PointerInput, type StageRect } from './input';
 import { ClassicRenderer } from './render/classic';
+import { GpuRenderer } from './render/gpu/renderer';
 import { ORIGINAL } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
 import { STAGE_H, STAGE_W, blend, snapshot, type Flash, type Renderer, type Snapshot, type View } from './view';
@@ -12,7 +13,33 @@ const ui = $('ui');
 const cfg = ORIGINAL;
 const TICK = 1 / cfg.tickRate;
 
-const renderer: Renderer = new ClassicRenderer(canvas);
+const gpuCanvas = $<HTMLCanvasElement>('stage-gpu');
+const classic: Renderer = new ClassicRenderer(canvas);
+let gpu: Renderer | null = null;
+let renderer: Renderer = classic;
+let layoutArgs: [number, number, number] = [1, 1, 1];
+
+/** Show one renderer's canvas. `gpu` stays null where WebGPU is unavailable. */
+function useRenderer(wantGpu: boolean): void {
+  renderer = wantGpu && gpu ? gpu : classic;
+  gpuCanvas.hidden = renderer !== gpu;
+  canvas.hidden = renderer === gpu;
+  renderer.resize(...layoutArgs);
+}
+function prefersClassic(): boolean {
+  try {
+    return localStorage.getItem('curveball.renderer') === 'classic';
+  } catch {
+    return false;
+  }
+}
+void GpuRenderer.create(gpuCanvas, () => {
+  gpu = null;
+  useRenderer(false);
+}).then((r) => {
+  gpu = r;
+  if (r && !prefersClassic()) useRenderer(true);
+});
 const audio = new Audio();
 
 // --- layout -----------------------------------------------------------------
@@ -31,11 +58,14 @@ function layout(): void {
   stageRect.left = (vw - w) / 2;
   stageRect.top = portrait ? Math.min((vh - h) / 2, vh * 0.08) : (vh - h) / 2;
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  canvas.style.left = `${stageRect.left}px`;
-  canvas.style.top = `${stageRect.top}px`;
-  canvas.style.width = `${w}px`;
-  canvas.style.height = `${h}px`;
-  renderer.resize(Math.round(w * dpr), Math.round(h * dpr), (Math.round(w * dpr)) / STAGE_W);
+  for (const cv of [canvas, gpuCanvas]) {
+    cv.style.left = `${stageRect.left}px`;
+    cv.style.top = `${stageRect.top}px`;
+    cv.style.width = `${w}px`;
+    cv.style.height = `${h}px`;
+  }
+  layoutArgs = [Math.round(w * dpr), Math.round(h * dpr), Math.round(w * dpr) / STAGE_W];
+  renderer.resize(...layoutArgs);
   ui.style.transform = `translate(${stageRect.left}px, ${stageRect.top}px) scale(${scale})`;
 }
 window.addEventListener('resize', layout);
@@ -171,6 +201,15 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') mode === 'paused' ? resume() : pause();
   else if (e.key === 'm' || e.key === 'M') audio.muted = !audio.muted;
   else if (e.key === 'i' || e.key === 'I') interpolate = !interpolate;
+  else if (e.key === 'c' || e.key === 'C') {
+    const toClassic = renderer !== classic;
+    useRenderer(!toClassic);
+    try {
+      localStorage.setItem('curveball.renderer', toClassic ? 'classic' : 'gpu');
+    } catch {
+      /* not kept */
+    }
+  }
   else if (e.key === 'f' || e.key === 'F') {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void document.documentElement.requestFullscreen?.();

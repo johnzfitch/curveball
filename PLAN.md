@@ -50,7 +50,18 @@ Simulation result on the top levels: 18 hard-curving bots, both clip orders,
 about 30,000 enemy returns per level: the enemy never missed at level 9 or 10
 (it did at level 8). Bots are not exhaustive; Phase 6 decides what to do.
 
-Next: Phase 2 leftovers (settings, real-phone checks), then Phase 3a.
+**Phase 3a has a first pass** (`web/src/render/gpu`): the whole scene is ray
+cast in one fragment shader in the warped space described in section 1, so
+every object lands on the original's screen position. Walls are lit by the
+ball and both paddles, the ball is mirrored in the glossy walls, paddles are
+glass with the original hit-zone flashes, HDR with bloom, tone map and a
+little chromatic aberration. `C` switches between WebGPU and classic; without
+WebGPU, or if setup fails, the classic renderer is used. Checked in desktop
+Chrome only. Differences from the plan: edges are anti-aliased analytically in
+the shader, so there is no MSAA; HDR canvas output is not done yet.
+
+Next: tune the 3a look with the author, real-phone checks, then Phase 3b
+(particles, wall ripples, curve trail).
 
 ## 1. What "the feel" is, and how the port keeps it
 

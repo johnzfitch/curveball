@@ -15,7 +15,8 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 #touch { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
-#stage { position: fixed; left: 0; top: 0; pointer-events: none; display: block; }
+#stage, #stage-gpu { position: fixed; left: 0; top: 0; pointer-events: none; display: block; }
+canvas[hidden] { display: none !important; }
 /* A 350x250 box scaled to sit exactly over the canvas: children are laid out
    in original stage units. */
 #ui {

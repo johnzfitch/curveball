@@ -8,8 +8,8 @@ simulation is a line-by-line port of the original ActionScript, run at the
 original 30 frames per second, and is checked tick for tick against the
 original SWF running in [Ruffle](https://ruffle.rs).
 
-Status: the simulation and a Canvas2D renderer in the original look are done.
-The WebGPU renderer is next. See [PLAN.md](PLAN.md).
+Status: the simulation, a Canvas2D renderer in the original look, and a first
+pass of the WebGPU renderer are done. See [PLAN.md](PLAN.md).
 
 ## Run it
 
@@ -24,7 +24,8 @@ The game uses BankGothic BT Medium, a commercial font that is not included
 here. Without it the page falls back to a system font. To use your own
 licensed copy, put `bankgothic-md-bt-medium-webfont.woff` in `web/public/fonts/`.
 
-Keys: `P` or `Esc` pause, `M` mute, `F` fullscreen, `I` toggle frame
+Keys: `P` or `Esc` pause, `M` mute, `F` fullscreen, `C` switch between the
+WebGPU and classic renderers, `I` toggle frame
 interpolation (off shows each 30 fps frame as Flash did).
 
 ## Layout
