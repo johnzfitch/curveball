@@ -70,7 +70,34 @@ A game started above level 1 or with unlimited lives is a practice game and
 does not count toward the personal best. Touch drag and tap-to-serve were
 checked with synthetic touch events in desktop Chrome, not on a phone.
 
-Next: deploy (so it can be tried on real phones), then the difficulty review.
+**Live at https://curveball.ns2.sh since 2026-12-09** (Phase 5 done). Checked
+on the live site in desktop Chrome: WebGPU renderer in use, font and sounds
+load, no Content-Security-Policy violations. A full game through to game over
+and a saved personal best was checked on the production build. HDR output is
+a settings toggle, off by default; it has not been seen on an HDR display.
+
+Still open: real phones (touch, portrait, iPhone audio, frame rate), desktop
+Firefox, and the HDR look. Then Phase 6, the difficulty and mechanics review
+with the author, using the original numbers until then. Measurements for it,
+from a bot that always reaches the ball and swipes at a set paddle speed
+(opponent misses per player return, 300,000 ticks per cell):
+
+| Level | no swipe | 4 px/tick | 8 px/tick | 16 px/tick |
+|---|---|---|---|---|
+| 1 | 0% | 24.5% | 36.8% | 32.2% |
+| 2 | 0% | 13.5% | 33.0% | 30.7% |
+| 3 | 0% | 12.0% | 35.9% | 29.7% |
+| 4 | 0% | 11.7% | 30.5% | 28.5% |
+| 5 | 0% | 10.9% | 21.2% | 28.0% |
+| 6 | 0% | 8.9% | 13.9% | 22.1% |
+| 7 | 9.1% | 7.7% | 9.9% | 17.4% |
+| 8 | 1.2% | 2.6% | 1.8% | 6.7% |
+| 9 | 0% | 0% | 0% | 0% |
+| 10 | 0% | 0% | 0% | 0% |
+
+The bot is one fixed style of play, so these show the shape of the ramp, not
+what a person can do: a steady decline to level 8, then a wall at 9 and 10
+where the opponent never missed. After go-live: the server leaderboard.
 
 ## 1. What "the feel" is, and how the port keeps it
 

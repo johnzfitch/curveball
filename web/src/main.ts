@@ -84,6 +84,9 @@ let quality = 1;
 const QUALITY_STEPS = [1, 0.75, 0.55];
 let slowTime = 0;
 let frameAvg = 1 / 60;
+/** Frame time when the last step down was taken; 0 before any step. */
+let avgAtLastStep = 0;
+let steppingDone = false;
 
 function layout(): void {
   const vw = window.innerWidth;
@@ -390,11 +393,20 @@ function frame(now: number): void {
     frameAvg += (dt - frameAvg) * 0.05;
     slowTime = frameAvg > 1 / 45 ? slowTime + dt : 0;
     const i = QUALITY_STEPS.indexOf(quality);
-    if (slowTime > 2 && i < QUALITY_STEPS.length - 1) {
-      quality = QUALITY_STEPS[i + 1];
+    if (slowTime > 2 && !steppingDone) {
+      // A step that did not help (a browser capped at 30 fps, say) means
+      // resolution is not the bottleneck: undo it and stop adjusting.
+      const helped = avgAtLastStep === 0 || frameAvg < avgAtLastStep * 0.9;
+      if (!helped) {
+        quality = QUALITY_STEPS[i - 1];
+        steppingDone = true;
+        layout();
+      } else if (i < QUALITY_STEPS.length - 1) {
+        avgAtLastStep = frameAvg;
+        quality = QUALITY_STEPS[i + 1];
+        layout();
+      } else steppingDone = true;
       slowTime = 0;
-      frameAvg = 1 / 60;
-      layout();
     }
   }
 
