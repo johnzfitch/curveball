@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# BankGothic is a licensed commercial font: served by the site, not
+# redistributed in this repository.
+webfont/
+web/public/fonts/
+swf-assets/fonts/
+
+# local notes
+*.local.md

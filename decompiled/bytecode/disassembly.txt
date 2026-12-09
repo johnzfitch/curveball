@@ -1,0 +1,4632 @@
+================ Button_12_on_release (33 bytes) ================
+  0000: Push '_parent'
+  0012: GetVariable
+  0013: SetTarget2
+  0014: GoToLabel 'StartGame'
+  0027: Play
+  0028: SetTarget ''
+  0032: End
+
+================ Button_14_on_release (34 bytes) ================
+  0000: Push '_parent'
+  0012: GetVariable
+  0013: SetTarget2
+  0014: GoToLabel 'HighScores'
+  0028: Play
+  0029: SetTarget ''
+  0033: End
+
+================ Button_21_on_release (29 bytes) ================
+  0000: Push '_parent'
+  0012: GetVariable
+  0013: SetTarget2
+  0014: GoToLabel 'Start'
+  0023: Play
+  0024: SetTarget ''
+  0028: End
+
+================ Button_87_on_release (305 bytes) ================
+  0000: ConstantPool (14 strings)
+  0114: Push 'Name'
+  0119: GetVariable
+  0120: Push 'enter here'
+  0125: Equals2
+  0126: Not
+  0127: Not
+  0128: If 282
+  0133: Push '_parent'
+  0138: GetVariable
+  0139: Push 'loading', 'yes'
+  0146: SetMember
+  0147: Push 'alg', '_parent'
+  0154: GetVariable
+  0155: Push 'world'
+  0160: GetMember
+  0161: Push 'level'
+  0166: GetMember
+  0167: Push 'Name'
+  0172: GetVariable
+  0173: Add2
+  0174: Push '_parent'
+  0179: GetVariable
+  0180: Push 'world'
+  0185: GetMember
+  0186: Push 'score'
+  0191: GetMember
+  0192: Add2
+  0193: Push 'a83l9xj'
+  0198: Add2
+  0199: SetVariable
+  0200: Push 'enterscore.php?Score=', '_parent'
+  0207: GetVariable
+  0208: Push 'world'
+  0213: GetMember
+  0214: Push 'score'
+  0219: GetMember
+  0220: Add2
+  0221: Push '&Level='
+  0226: Add2
+  0227: Push '_parent'
+  0232: GetVariable
+  0233: Push 'world'
+  0238: GetMember
+  0239: Push 'level'
+  0244: GetMember
+  0245: Add2
+  0246: Push '&Name='
+  0251: Add2
+  0252: Push 'Name'
+  0257: GetVariable
+  0258: Add2
+  0259: Push '&alg='
+  0264: Add2
+  0265: Push 'alg'
+  0270: GetVariable
+  0271: Add2
+  0272: Push '_parent'
+  0277: GetVariable
+  0278: GetURL2 192
+  0282: Push '_parent'
+  0287: GetVariable
+  0288: SetTarget2
+  0289: GoToLabel 'Submit'
+  0299: Play
+  0300: SetTarget ''
+  0304: End
+
+================ Main_Frame_5_Start (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Main_Frame_15_HighScores (51 bytes) ================
+  0000: Push 'loading', 'yes'
+  0017: SetVariable
+  0018: Push 'highscore.php', '_parent'
+  0045: GetVariable
+  0046: GetURL2 192
+  0050: End
+
+================ Main_Frame_17_HighScores (89 bytes) ================
+  0000: ConstantPool (3 strings)
+  0017: Push 'loading'
+  0022: GetVariable
+  0023: Push 'no'
+  0028: Equals2
+  0029: Not
+  0030: If 64
+  0035: Push '', 4
+  0045: GetProperty
+  0046: Push 1
+  0054: Add2
+  0055: GotoFrame2 (1, 0)
+  0059: Jump 88
+  0064: Push '', 4
+  0074: GetProperty
+  0075: Push 1
+  0083: Subtract
+  0084: GotoFrame2 (1, 0)
+  0088: End
+
+================ Main_Frame_19_HighScores (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Main_Frame_44_StartGame (1488 bytes) ================
+  0000: ConstantPool (49 strings)
+  0474: Push 'world', 0.0, 'Object'
+  0490: NewObject
+  0491: SetVariable
+  0492: Push 'world'
+  0497: GetVariable
+  0498: Push 'left', 'bounds'
+  0505: GetVariable
+  0506: Push '_x'
+  0511: GetMember
+  0512: SetMember
+  0513: Push 'world'
+  0518: GetVariable
+  0519: Push 'right', 'bounds'
+  0526: GetVariable
+  0527: Push '_x'
+  0532: GetMember
+  0533: Push 'bounds'
+  0538: GetVariable
+  0539: Push '_width'
+  0544: GetMember
+  0545: Add2
+  0546: SetMember
+  0547: Push 'world'
+  0552: GetVariable
+  0553: Push 'top', 'bounds'
+  0560: GetVariable
+  0561: Push '_y'
+  0566: GetMember
+  0567: SetMember
+  0568: Push 'world'
+  0573: GetVariable
+  0574: Push 'bottom', 'bounds'
+  0581: GetVariable
+  0582: Push '_y'
+  0587: GetMember
+  0588: Push 'bounds'
+  0593: GetVariable
+  0594: Push '_height'
+  0599: GetMember
+  0600: Add2
+  0601: SetMember
+  0602: Push 'world'
+  0607: GetVariable
+  0608: Push 'depth', 75
+  0618: SetMember
+  0619: Push 'world'
+  0624: GetVariable
+  0625: Push 'speed', 2
+  0635: SetMember
+  0636: Push 'world'
+  0641: GetVariable
+  0642: Push 'bounce', 1
+  0652: SetMember
+  0653: Push 'world'
+  0658: GetVariable
+  0659: Push 'skillFactor', 17
+  0669: SetMember
+  0670: Push 'world'
+  0675: GetVariable
+  0676: Push 'curveAmount', 50
+  0686: SetMember
+  0687: Push 'world'
+  0692: GetVariable
+  0693: Push 'curveDecay', 0.01
+  0707: SetMember
+  0708: Push 'world'
+  0713: GetVariable
+  0714: Push 'score', 0.0
+  0728: SetMember
+  0729: Push 'score', 0.0
+  0743: SetVariable
+  0744: Push 'world'
+  0749: GetVariable
+  0750: Push 'enemyLives', 3
+  0760: SetMember
+  0761: Push 'world'
+  0766: GetVariable
+  0767: Push 'playerLives', 5
+  0777: SetMember
+  0778: Push 'world'
+  0783: GetVariable
+  0784: Push 'level', 1
+  0794: SetMember
+  0795: Push 'level', 'Level 1'
+  0802: SetVariable
+  0803: Push 'levelNumber', 'world'
+  0810: GetVariable
+  0811: Push 'level'
+  0816: GetMember
+  0817: SetVariable
+  0818: Push 'world'
+  0823: GetVariable
+  0824: Push 'bonus', 10
+  0834: SetMember
+  0835: Push 'world'
+  0840: GetVariable
+  0841: Push 'bonusDisplay', 3000
+  0851: SetMember
+  0852: Push 'world'
+  0857: GetVariable
+  0858: Push 'hitScore', 100
+  0868: SetMember
+  0869: Push 'world'
+  0874: GetVariable
+  0875: Push 'curveBonus', 50
+  0885: SetMember
+  0886: Push 'world'
+  0891: GetVariable
+  0892: Push 'superCurveBonus', 150
+  0902: SetMember
+  0903: Push 'world'
+  0908: GetVariable
+  0909: Push 'accuracyBonus', 100
+  0919: SetMember
+  0920: Push 'world'
+  0925: GetVariable
+  0926: Push 'hitDegrade', 10
+  0936: SetMember
+  0937: Push 'world'
+  0942: GetVariable
+  0943: Push 'curveDegrade', 5
+  0953: SetMember
+  0954: Push 'world'
+  0959: GetVariable
+  0960: Push 'superCurveDegrade', 15
+  0970: SetMember
+  0971: Push 'world'
+  0976: GetVariable
+  0977: Push 'accuracyDegrade', 10
+  0987: SetMember
+  0988: Push 'bonusWord', 'bonus:'
+  0995: SetVariable
+  0996: Push 'levelSkillFactor', 1, 2, 2.75, 3.5, 5, 7, 9, 11, 14, 17, 10, 'Array'
+  1066: NewObject
+  1067: SetVariable
+  1068: Push 'levelSpeed', 6, 4.66, 4.33, 4, 3.66, 3.33, 3, 2.66, 2.33, 2, 10, 'Array'
+  1154: NewObject
+  1155: SetVariable
+  1156: Push 'levelCurve', 10, 10, 10, 10, 12.5, 15, 17.5, 20, 22.5, 25, 10, 'Array'
+  1230: NewObject
+  1231: SetVariable
+  1232: Push 'wallBounce1', 0.0, 'Sound'
+  1248: NewObject
+  1249: SetVariable
+  1250: Push 'wallBounce1', 1, 'wallBounce1'
+  1262: GetVariable
+  1263: Push 'attachSound'
+  1268: CallMethod
+  1269: Pop
+  1270: Push 'wallBounce2', 0.0, 'Sound'
+  1286: NewObject
+  1287: SetVariable
+  1288: Push 'wallBounce2', 1, 'wallBounce2'
+  1300: GetVariable
+  1301: Push 'attachSound'
+  1306: CallMethod
+  1307: Pop
+  1308: Push 'pPaddleBounce', 0.0, 'Sound'
+  1324: NewObject
+  1325: SetVariable
+  1326: Push 'pPaddleBounce', 1, 'pPaddleBounce'
+  1338: GetVariable
+  1339: Push 'attachSound'
+  1344: CallMethod
+  1345: Pop
+  1346: Push 'ePaddleBounce', 0.0, 'Sound'
+  1362: NewObject
+  1363: SetVariable
+  1364: Push 'ePaddleBounce', 1, 'ePaddleBounce'
+  1376: GetVariable
+  1377: Push 'attachSound'
+  1382: CallMethod
+  1383: Pop
+  1384: Push 'missSound', 0.0, 'Sound'
+  1400: NewObject
+  1401: SetVariable
+  1402: Push 'missSound', 1, 'missSound'
+  1414: GetVariable
+  1415: Push 'attachSound'
+  1420: CallMethod
+  1421: Pop
+  1422: Push 'globalSound', 0.0, 'Sound'
+  1438: NewObject
+  1439: SetVariable
+  1440: Push '_root'
+  1445: GetVariable
+  1446: Push 1, 'globalSound'
+  1456: GetVariable
+  1457: Push 'attachSound'
+  1462: CallMethod
+  1463: Pop
+  1464: Push 80, 1, 'globalSound'
+  1479: GetVariable
+  1480: Push 'setVolume'
+  1485: CallMethod
+  1486: Pop
+  1487: End
+
+================ Main_Frame_45_Clip_userPaddle_on_load (728 bytes) ================
+  0000: ConstantPool (34 strings)
+  0184: Push 'lagFactor', '_parent'
+  0191: GetVariable
+  0192: Push 'world'
+  0197: GetMember
+  0198: Push 'lagFactor'
+  0203: GetMember
+  0204: SetVariable
+  0205: Push 'wleft', '_parent'
+  0212: GetVariable
+  0213: Push 'world'
+  0218: GetMember
+  0219: Push 'left'
+  0224: GetMember
+  0225: SetVariable
+  0226: Push 'wright', '_parent'
+  0233: GetVariable
+  0234: Push 'world'
+  0239: GetMember
+  0240: Push 'right'
+  0245: GetMember
+  0246: SetVariable
+  0247: Push 'wtop', '_parent'
+  0254: GetVariable
+  0255: Push 'world'
+  0260: GetMember
+  0261: Push 'top'
+  0266: GetMember
+  0267: SetVariable
+  0268: Push 'wbottom', '_parent'
+  0275: GetVariable
+  0276: Push 'world'
+  0281: GetMember
+  0282: Push 'bottom'
+  0287: GetMember
+  0288: SetVariable
+  0289: Push 'wdepth', '_parent'
+  0296: GetVariable
+  0297: Push 'world'
+  0302: GetMember
+  0303: Push 'depth'
+  0308: GetMember
+  0309: SetVariable
+  0310: Push 'wl', 'wleft'
+  0317: GetVariable
+  0318: SetVariable
+  0319: Push 'wr', 'wright'
+  0326: GetVariable
+  0327: SetVariable
+  0328: Push 'wt', 'wtop'
+  0335: GetVariable
+  0336: SetVariable
+  0337: Push 'wb', 'wbottom'
+  0344: GetVariable
+  0345: SetVariable
+  0346: Push 'wx', 'wright'
+  0353: GetVariable
+  0354: Push 'wleft'
+  0359: GetVariable
+  0360: Subtract
+  0361: Push 2
+  0369: Divide
+  0370: Push 'wleft'
+  0375: GetVariable
+  0376: Add2
+  0377: SetVariable
+  0378: Push 'wy', 'wbottom'
+  0385: GetVariable
+  0386: Push 'wtop'
+  0391: GetVariable
+  0392: Subtract
+  0393: Push 2
+  0401: Divide
+  0402: Push 'wtop'
+  0407: GetVariable
+  0408: Add2
+  0409: SetVariable
+  0410: Push 'myPos', 0.0, 'Object'
+  0426: NewObject
+  0427: SetVariable
+  0428: Push 'myPos'
+  0433: GetVariable
+  0434: Push 'x', 'wx'
+  0441: GetVariable
+  0442: SetMember
+  0443: Push 'myPos'
+  0448: GetVariable
+  0449: Push 'y', 'wy'
+  0456: GetVariable
+  0457: SetMember
+  0458: Push '_root'
+  0463: GetVariable
+  0464: Push '_xmouse', 'wx'
+  0471: GetVariable
+  0472: SetMember
+  0473: Push '_root'
+  0478: GetVariable
+  0479: Push '_ymouse', 'wy'
+  0486: GetVariable
+  0487: SetMember
+  0488: Push 'myPos'
+  0493: GetVariable
+  0494: Push 'z', 0.0
+  0508: SetMember
+  0509: Push 'oldPos', 0.0, 'Object'
+  0525: NewObject
+  0526: SetVariable
+  0527: Push 'oldPos'
+  0532: GetVariable
+  0533: Push 'x', 'myPos'
+  0540: GetVariable
+  0541: Push 'x'
+  0546: GetMember
+  0547: SetMember
+  0548: Push 'oldPos'
+  0553: GetVariable
+  0554: Push 'y', 'myPos'
+  0561: GetVariable
+  0562: Push 'y'
+  0567: GetMember
+  0568: SetMember
+  0569: Push 'mySpeed', 0.0, 'Object'
+  0585: NewObject
+  0586: SetVariable
+  0587: Push 'mySpeed'
+  0592: GetVariable
+  0593: Push 'x', 0.0
+  0607: SetMember
+  0608: Push 'mySpeed'
+  0613: GetVariable
+  0614: Push 'y', 0.0
+  0628: SetMember
+  0629: Push 'm', 100
+  0639: SetVariable
+  0640: Push 'f', 0.8
+  0654: SetVariable
+  0655: Push 'swidth', '', 8
+  0667: GetProperty
+  0668: SetVariable
+  0669: Push 'sheight', '', 9
+  0681: GetProperty
+  0682: SetVariable
+  0683: Push '', 0.0, 'myPos'
+  0699: GetVariable
+  0700: Push 'x'
+  0705: GetMember
+  0706: SetProperty
+  0707: Push '', 1, 'myPos'
+  0719: GetVariable
+  0720: Push 'y'
+  0725: GetMember
+  0726: SetProperty
+  0727: End
+
+================ Main_Frame_45_Clip_userPaddle_on_enterFrame (869 bytes) ================
+  0000: ConstantPool (23 strings)
+  0170: Push 'myTarX', '_root'
+  0177: GetVariable
+  0178: Push '_xmouse'
+  0183: GetMember
+  0184: SetVariable
+  0185: Push 'myTarY', '_root'
+  0192: GetVariable
+  0193: Push '_ymouse'
+  0198: GetMember
+  0199: SetVariable
+  0200: Push 'myPos'
+  0205: GetVariable
+  0206: Push 'x', 'myPos'
+  0213: GetVariable
+  0214: Push 'x'
+  0219: GetMember
+  0220: Push 'myPos'
+  0225: GetVariable
+  0226: Push 'x'
+  0231: GetMember
+  0232: Push 'myTarX'
+  0237: GetVariable
+  0238: Subtract
+  0239: Push 1.5
+  0251: Divide
+  0252: Subtract
+  0253: SetMember
+  0254: Push 'myPos'
+  0259: GetVariable
+  0260: Push 'y', 'myPos'
+  0267: GetVariable
+  0268: Push 'y'
+  0273: GetMember
+  0274: Push 'myPos'
+  0279: GetVariable
+  0280: Push 'y'
+  0285: GetMember
+  0286: Push 'myTarY'
+  0291: GetVariable
+  0292: Subtract
+  0293: Push 1.5
+  0305: Divide
+  0306: Subtract
+  0307: SetMember
+  0308: Push 'myPos'
+  0313: GetVariable
+  0314: Push 'y'
+  0319: GetMember
+  0320: Push 'sheight'
+  0325: GetVariable
+  0326: Push 2
+  0334: Divide
+  0335: Subtract
+  0336: Push 'wtop'
+  0341: GetVariable
+  0342: Less2
+  0343: Not
+  0344: If 385
+  0349: Push 'myPos'
+  0354: GetVariable
+  0355: Push 'y', 'wtop'
+  0362: GetVariable
+  0363: Push 'sheight'
+  0368: GetVariable
+  0369: Push 2
+  0377: Divide
+  0378: Add2
+  0379: SetMember
+  0380: Jump 457
+  0385: Push 'wbottom'
+  0390: GetVariable
+  0391: Push 'myPos'
+  0396: GetVariable
+  0397: Push 'y'
+  0402: GetMember
+  0403: Push 'sheight'
+  0408: GetVariable
+  0409: Push 2
+  0417: Divide
+  0418: Add2
+  0419: Less2
+  0420: Not
+  0421: If 457
+  0426: Push 'myPos'
+  0431: GetVariable
+  0432: Push 'y', 'wbottom'
+  0439: GetVariable
+  0440: Push 'sheight'
+  0445: GetVariable
+  0446: Push 2
+  0454: Divide
+  0455: Subtract
+  0456: SetMember
+  0457: Push 'myPos'
+  0462: GetVariable
+  0463: Push 'x'
+  0468: GetMember
+  0469: Push 'swidth'
+  0474: GetVariable
+  0475: Push 2
+  0483: Divide
+  0484: Subtract
+  0485: Push 'wleft'
+  0490: GetVariable
+  0491: Less2
+  0492: Not
+  0493: If 534
+  0498: Push 'myPos'
+  0503: GetVariable
+  0504: Push 'x', 'wleft'
+  0511: GetVariable
+  0512: Push 'swidth'
+  0517: GetVariable
+  0518: Push 2
+  0526: Divide
+  0527: Add2
+  0528: SetMember
+  0529: Jump 606
+  0534: Push 'wright'
+  0539: GetVariable
+  0540: Push 'myPos'
+  0545: GetVariable
+  0546: Push 'x'
+  0551: GetMember
+  0552: Push 'swidth'
+  0557: GetVariable
+  0558: Push 2
+  0566: Divide
+  0567: Add2
+  0568: Less2
+  0569: Not
+  0570: If 606
+  0575: Push 'myPos'
+  0580: GetVariable
+  0581: Push 'x', 'wright'
+  0588: GetVariable
+  0589: Push 'swidth'
+  0594: GetVariable
+  0595: Push 2
+  0603: Divide
+  0604: Subtract
+  0605: SetMember
+  0606: Push '', 0.0, 'myPos'
+  0622: GetVariable
+  0623: Push 'x'
+  0628: GetMember
+  0629: SetProperty
+  0630: Push '', 1, 'myPos'
+  0642: GetVariable
+  0643: Push 'y'
+  0648: GetMember
+  0649: SetProperty
+  0650: Push 'mySpeed'
+  0655: GetVariable
+  0656: Push 'x', 'myPos'
+  0663: GetVariable
+  0664: Push 'x'
+  0669: GetMember
+  0670: Push 'oldPos'
+  0675: GetVariable
+  0676: Push 'x'
+  0681: GetMember
+  0682: Subtract
+  0683: SetMember
+  0684: Push 'mySpeed'
+  0689: GetVariable
+  0690: Push 'y', 'myPos'
+  0697: GetVariable
+  0698: Push 'y'
+  0703: GetMember
+  0704: Push 'oldPos'
+  0709: GetVariable
+  0710: Push 'y'
+  0715: GetMember
+  0716: Subtract
+  0717: SetMember
+  0718: Push 'oldPos'
+  0723: GetVariable
+  0724: Push 'x', 'myPos'
+  0731: GetVariable
+  0732: Push 'x'
+  0737: GetMember
+  0738: SetMember
+  0739: Push 'oldPos'
+  0744: GetVariable
+  0745: Push 'y', 'myPos'
+  0752: GetVariable
+  0753: Push 'y'
+  0758: GetMember
+  0759: SetMember
+  0760: Push '_parent'
+  0765: GetVariable
+  0766: Push 'world'
+  0771: GetMember
+  0772: Push 'paddlePosX', 'myPos'
+  0779: GetVariable
+  0780: Push 'x'
+  0785: GetMember
+  0786: SetMember
+  0787: Push '_parent'
+  0792: GetVariable
+  0793: Push 'world'
+  0798: GetMember
+  0799: Push 'paddlePosY', 'myPos'
+  0806: GetVariable
+  0807: Push 'y'
+  0812: GetMember
+  0813: SetMember
+  0814: Push '_parent'
+  0819: GetVariable
+  0820: Push 'world'
+  0825: GetMember
+  0826: Push 'paddleSpeedX', 'mySpeed'
+  0833: GetVariable
+  0834: Push 'x'
+  0839: GetMember
+  0840: SetMember
+  0841: Push '_parent'
+  0846: GetVariable
+  0847: Push 'world'
+  0852: GetMember
+  0853: Push 'paddleSpeedY', 'mySpeed'
+  0860: GetVariable
+  0861: Push 'y'
+  0866: GetMember
+  0867: SetMember
+  0868: End
+
+================ Main_Frame_90_Level (500 bytes) ================
+  0000: ConstantPool (19 strings)
+  0199: Push 'enemyLives'
+  0204: GetVariable
+  0205: SetTarget2
+  0206: Push 'L', '_parent'
+  0213: GetVariable
+  0214: Push 'world'
+  0219: GetMember
+  0220: Push 'enemyLives'
+  0225: GetMember
+  0226: Add2
+  0227: GotoFrame2 (1, 0)
+  0231: SetTarget ''
+  0235: Push 'playerLives'
+  0240: GetVariable
+  0241: SetTarget2
+  0242: Push 'L', '_parent'
+  0249: GetVariable
+  0250: Push 'world'
+  0255: GetMember
+  0256: Push 'playerLives'
+  0261: GetMember
+  0262: Add2
+  0263: GotoFrame2 (1, 0)
+  0267: SetTarget ''
+  0271: Push 'world'
+  0276: GetVariable
+  0277: Push 'speed', 'levelSpeed'
+  0284: GetVariable
+  0285: Push 'world'
+  0290: GetVariable
+  0291: Push 'level'
+  0296: GetMember
+  0297: Push 1
+  0305: Subtract
+  0306: GetMember
+  0307: SetMember
+  0308: Push 'world'
+  0313: GetVariable
+  0314: Push 'skillFactor', 'levelSkillFactor'
+  0321: GetVariable
+  0322: Push 'world'
+  0327: GetVariable
+  0328: Push 'level'
+  0333: GetMember
+  0334: Push 1
+  0342: Subtract
+  0343: GetMember
+  0344: SetMember
+  0345: Push 'world'
+  0350: GetVariable
+  0351: Push 'curveAmount', 'levelCurve'
+  0358: GetVariable
+  0359: Push 'world'
+  0364: GetVariable
+  0365: Push 'level'
+  0370: GetMember
+  0371: Push 1
+  0379: Subtract
+  0380: GetMember
+  0381: SetMember
+  0382: Push 'world'
+  0387: GetVariable
+  0388: Push 'hitScore', 100
+  0398: SetMember
+  0399: Push 'world'
+  0404: GetVariable
+  0405: Push 'curveBonus', 50
+  0415: SetMember
+  0416: Push 'world'
+  0421: GetVariable
+  0422: Push 'superCurveBonus', 150
+  0432: SetMember
+  0433: Push 'world'
+  0438: GetVariable
+  0439: Push 'accuracyBonus', 100
+  0449: SetMember
+  0450: Push 'world'
+  0455: GetVariable
+  0456: Push 'bonusDisplay', 3000
+  0466: SetMember
+  0467: Push 'bonusScore', 'world'
+  0474: GetVariable
+  0475: Push 'bonusDisplay'
+  0480: GetMember
+  0481: SetVariable
+  0482: Push 'world'
+  0487: GetVariable
+  0488: Push 'bonus', 10
+  0498: SetMember
+  0499: End
+
+================ Main_Frame_91_Clip_enemyPaddle_on_load (1191 bytes) ================
+  0000: ConstantPool (36 strings)
+  0197: Push 'skillFactor', '_parent'
+  0204: GetVariable
+  0205: Push 'world'
+  0210: GetMember
+  0211: Push 'skillFactor'
+  0216: GetMember
+  0217: SetVariable
+  0218: Push 'wleft', '_parent'
+  0225: GetVariable
+  0226: Push 'world'
+  0231: GetMember
+  0232: Push 'left'
+  0237: GetMember
+  0238: SetVariable
+  0239: Push 'wright', '_parent'
+  0246: GetVariable
+  0247: Push 'world'
+  0252: GetMember
+  0253: Push 'right'
+  0258: GetMember
+  0259: SetVariable
+  0260: Push 'wtop', '_parent'
+  0267: GetVariable
+  0268: Push 'world'
+  0273: GetMember
+  0274: Push 'top'
+  0279: GetMember
+  0280: SetVariable
+  0281: Push 'wbottom', '_parent'
+  0288: GetVariable
+  0289: Push 'world'
+  0294: GetMember
+  0295: Push 'bottom'
+  0300: GetMember
+  0301: SetVariable
+  0302: Push 'wdepth', '_parent'
+  0309: GetVariable
+  0310: Push 'world'
+  0315: GetMember
+  0316: Push 'depth'
+  0321: GetMember
+  0322: SetVariable
+  0323: Push 'wl', 'wleft'
+  0330: GetVariable
+  0331: SetVariable
+  0332: Push 'wr', 'wright'
+  0339: GetVariable
+  0340: SetVariable
+  0341: Push 'wt', 'wtop'
+  0348: GetVariable
+  0349: SetVariable
+  0350: Push 'wb', 'wbottom'
+  0357: GetVariable
+  0358: SetVariable
+  0359: Push 'wx', 'wright'
+  0366: GetVariable
+  0367: Push 'wleft'
+  0372: GetVariable
+  0373: Subtract
+  0374: Push 2
+  0382: Divide
+  0383: Push 'wleft'
+  0388: GetVariable
+  0389: Add2
+  0390: SetVariable
+  0391: Push 'wy', 'wbottom'
+  0398: GetVariable
+  0399: Push 'wtop'
+  0404: GetVariable
+  0405: Subtract
+  0406: Push 2
+  0414: Divide
+  0415: Push 'wtop'
+  0420: GetVariable
+  0421: Add2
+  0422: SetVariable
+  0423: Push 'myPos', 0.0, 'Object'
+  0439: NewObject
+  0440: SetVariable
+  0441: Push 'myPos'
+  0446: GetVariable
+  0447: Push 'x', 'wx'
+  0454: GetVariable
+  0455: SetMember
+  0456: Push 'myPos'
+  0461: GetVariable
+  0462: Push 'y', 'wy'
+  0469: GetVariable
+  0470: SetMember
+  0471: Push 'myPos'
+  0476: GetVariable
+  0477: Push 'z', 75
+  0487: SetMember
+  0488: Push 'oldPos', 0.0, 'Object'
+  0504: NewObject
+  0505: SetVariable
+  0506: Push 'oldPos'
+  0511: GetVariable
+  0512: Push 'x', 'myPos'
+  0519: GetVariable
+  0520: Push 'x'
+  0525: GetMember
+  0526: SetMember
+  0527: Push 'oldPos'
+  0532: GetVariable
+  0533: Push 'y', 'myPos'
+  0540: GetVariable
+  0541: Push 'y'
+  0546: GetMember
+  0547: SetMember
+  0548: Push 'VisPos', 0.0, 'Object'
+  0564: NewObject
+  0565: SetVariable
+  0566: Push 'VisPos'
+  0571: GetVariable
+  0572: Push 'x', 'myPos'
+  0579: GetVariable
+  0580: Push 'x'
+  0585: GetMember
+  0586: SetMember
+  0587: Push 'VisPos'
+  0592: GetVariable
+  0593: Push 'y', 'myPos'
+  0600: GetVariable
+  0601: Push 'y'
+  0606: GetMember
+  0607: SetMember
+  0608: Push 'mySpeed', 0.0, 'Object'
+  0624: NewObject
+  0625: SetVariable
+  0626: Push 'mySpeed'
+  0631: GetVariable
+  0632: Push 'x', 0.0
+  0646: SetMember
+  0647: Push 'mySpeed'
+  0652: GetVariable
+  0653: Push 'y', 0.0
+  0667: SetMember
+  0668: Push 'm', 100
+  0678: SetVariable
+  0679: Push 'f', 0.8
+  0693: SetVariable
+  0694: Push 'swidth', '', 8
+  0706: GetProperty
+  0707: SetVariable
+  0708: Push 'sheight', '', 9
+  0720: GetProperty
+  0721: SetVariable
+  0722: Push 'varA', 31.066017
+  0736: SetVariable
+  0737: Push 'VisPos'
+  0742: GetVariable
+  0743: Push 'x', 'wx'
+  0750: GetVariable
+  0751: Push 'wx'
+  0756: GetVariable
+  0757: Push 'myPos'
+  0762: GetVariable
+  0763: Push 'x'
+  0768: GetMember
+  0769: Subtract
+  0770: Push 90, 'myPos'
+  0780: GetVariable
+  0781: Push 'z'
+  0786: GetMember
+  0787: Push 'varA'
+  0792: GetVariable
+  0793: Divide
+  0794: Push 1, 'Math'
+  0804: GetVariable
+  0805: Push 'atan'
+  0810: CallMethod
+  0811: Push 180
+  0819: Multiply
+  0820: Push 3.141592653589793
+  0832: Divide
+  0833: Subtract
+  0834: Push 90
+  0842: Divide
+  0843: Multiply
+  0844: Subtract
+  0845: SetMember
+  0846: Push 'VisPos'
+  0851: GetVariable
+  0852: Push 'y', 'wy'
+  0859: GetVariable
+  0860: Push 'wy'
+  0865: GetVariable
+  0866: Push 'myPos'
+  0871: GetVariable
+  0872: Push 'y'
+  0877: GetMember
+  0878: Subtract
+  0879: Push 90, 'myPos'
+  0889: GetVariable
+  0890: Push 'z'
+  0895: GetMember
+  0896: Push 'varA'
+  0901: GetVariable
+  0902: Divide
+  0903: Push 1, 'Math'
+  0913: GetVariable
+  0914: Push 'atan'
+  0919: CallMethod
+  0920: Push 180
+  0928: Multiply
+  0929: Push 3.141592653589793
+  0941: Divide
+  0942: Subtract
+  0943: Push 90
+  0951: Divide
+  0952: Multiply
+  0953: Subtract
+  0954: SetMember
+  0955: Push '', 0.0, 'VisPos'
+  0971: GetVariable
+  0972: Push 'x'
+  0977: GetMember
+  0978: SetProperty
+  0979: Push '', 1, 'VisPos'
+  0991: GetVariable
+  0992: Push 'y'
+  0997: GetMember
+  0998: SetProperty
+  0999: Push '', 8, 'swidth'
+  1011: GetVariable
+  1012: Push 90, 'myPos'
+  1022: GetVariable
+  1023: Push 'z'
+  1028: GetMember
+  1029: Push 'varA'
+  1034: GetVariable
+  1035: Divide
+  1036: Push 1, 'Math'
+  1046: GetVariable
+  1047: Push 'atan'
+  1052: CallMethod
+  1053: Push 180
+  1061: Multiply
+  1062: Push 3.141592653589793
+  1074: Divide
+  1075: Subtract
+  1076: Push 90
+  1084: Divide
+  1085: Multiply
+  1086: SetProperty
+  1087: Push '', 9, 'sheight'
+  1099: GetVariable
+  1100: Push 90, 'myPos'
+  1110: GetVariable
+  1111: Push 'z'
+  1116: GetMember
+  1117: Push 'varA'
+  1122: GetVariable
+  1123: Divide
+  1124: Push 1, 'Math'
+  1134: GetVariable
+  1135: Push 'atan'
+  1140: CallMethod
+  1141: Push 180
+  1149: Multiply
+  1150: Push 3.141592653589793
+  1162: Divide
+  1163: Subtract
+  1164: Push 90
+  1172: Divide
+  1173: Multiply
+  1174: SetProperty
+  1175: Push 'growshrink', 0.0
+  1189: SetVariable
+  1190: End
+
+================ Main_Frame_91_Clip_enemyPaddle_on_enterFrame (1490 bytes) ================
+  0000: ConstantPool (34 strings)
+  0231: Push 'bPosX', '_parent'
+  0238: GetVariable
+  0239: Push 'ballPosX'
+  0244: GetMember
+  0245: SetVariable
+  0246: Push 'bPosY', '_parent'
+  0253: GetVariable
+  0254: Push 'ballPosY'
+  0259: GetMember
+  0260: SetVariable
+  0261: Push 'bDirZ', '_parent'
+  0268: GetVariable
+  0269: Push 'ballDirZ'
+  0274: GetMember
+  0275: SetVariable
+  0276: Push 0.0, 'bDirZ'
+  0290: GetVariable
+  0291: Less2
+  0292: Not
+  0293: If 417
+  0298: Push 'myTarX', 'bPosX'
+  0305: GetVariable
+  0306: SetVariable
+  0307: Push 'myTarY', 'bPosY'
+  0314: GetVariable
+  0315: SetVariable
+  0316: Push 'myPos'
+  0321: GetVariable
+  0322: Push 'x', 'myPos'
+  0329: GetVariable
+  0330: Push 'x'
+  0335: GetMember
+  0336: Push 'myPos'
+  0341: GetVariable
+  0342: Push 'x'
+  0347: GetMember
+  0348: Push 'myTarX'
+  0353: GetVariable
+  0354: Subtract
+  0355: Push 'skillFactor'
+  0360: GetVariable
+  0361: Divide
+  0362: Subtract
+  0363: SetMember
+  0364: Push 'myPos'
+  0369: GetVariable
+  0370: Push 'y', 'myPos'
+  0377: GetVariable
+  0378: Push 'y'
+  0383: GetMember
+  0384: Push 'myPos'
+  0389: GetVariable
+  0390: Push 'y'
+  0395: GetMember
+  0396: Push 'myTarY'
+  0401: GetVariable
+  0402: Subtract
+  0403: Push 'skillFactor'
+  0408: GetVariable
+  0409: Divide
+  0410: Subtract
+  0411: SetMember
+  0412: Jump 535
+  0417: Push 'myTarX', 'wx'
+  0424: GetVariable
+  0425: SetVariable
+  0426: Push 'myTarY', 'wy'
+  0433: GetVariable
+  0434: SetVariable
+  0435: Push 'myPos'
+  0440: GetVariable
+  0441: Push 'x', 'myPos'
+  0448: GetVariable
+  0449: Push 'x'
+  0454: GetMember
+  0455: Push 'myPos'
+  0460: GetVariable
+  0461: Push 'x'
+  0466: GetMember
+  0467: Push 'myTarX'
+  0472: GetVariable
+  0473: Subtract
+  0474: Push 15
+  0482: Divide
+  0483: Subtract
+  0484: SetMember
+  0485: Push 'myPos'
+  0490: GetVariable
+  0491: Push 'y', 'myPos'
+  0498: GetVariable
+  0499: Push 'y'
+  0504: GetMember
+  0505: Push 'myPos'
+  0510: GetVariable
+  0511: Push 'y'
+  0516: GetMember
+  0517: Push 'myTarY'
+  0522: GetVariable
+  0523: Subtract
+  0524: Push 15
+  0532: Divide
+  0533: Subtract
+  0534: SetMember
+  0535: Push 'myPos'
+  0540: GetVariable
+  0541: Push 'y'
+  0546: GetMember
+  0547: Push 'sheight'
+  0552: GetVariable
+  0553: Push 2
+  0561: Divide
+  0562: Subtract
+  0563: Push 'wtop'
+  0568: GetVariable
+  0569: Less2
+  0570: Not
+  0571: If 612
+  0576: Push 'myPos'
+  0581: GetVariable
+  0582: Push 'y', 'wtop'
+  0589: GetVariable
+  0590: Push 'sheight'
+  0595: GetVariable
+  0596: Push 2
+  0604: Divide
+  0605: Add2
+  0606: SetMember
+  0607: Jump 684
+  0612: Push 'wbottom'
+  0617: GetVariable
+  0618: Push 'myPos'
+  0623: GetVariable
+  0624: Push 'y'
+  0629: GetMember
+  0630: Push 'sheight'
+  0635: GetVariable
+  0636: Push 2
+  0644: Divide
+  0645: Add2
+  0646: Less2
+  0647: Not
+  0648: If 684
+  0653: Push 'myPos'
+  0658: GetVariable
+  0659: Push 'y', 'wbottom'
+  0666: GetVariable
+  0667: Push 'sheight'
+  0672: GetVariable
+  0673: Push 2
+  0681: Divide
+  0682: Subtract
+  0683: SetMember
+  0684: Push 'myPos'
+  0689: GetVariable
+  0690: Push 'x'
+  0695: GetMember
+  0696: Push 'swidth'
+  0701: GetVariable
+  0702: Push 2
+  0710: Divide
+  0711: Subtract
+  0712: Push 'wleft'
+  0717: GetVariable
+  0718: Less2
+  0719: Not
+  0720: If 761
+  0725: Push 'myPos'
+  0730: GetVariable
+  0731: Push 'x', 'wleft'
+  0738: GetVariable
+  0739: Push 'swidth'
+  0744: GetVariable
+  0745: Push 2
+  0753: Divide
+  0754: Add2
+  0755: SetMember
+  0756: Jump 833
+  0761: Push 'wright'
+  0766: GetVariable
+  0767: Push 'myPos'
+  0772: GetVariable
+  0773: Push 'x'
+  0778: GetMember
+  0779: Push 'swidth'
+  0784: GetVariable
+  0785: Push 2
+  0793: Divide
+  0794: Add2
+  0795: Less2
+  0796: Not
+  0797: If 833
+  0802: Push 'myPos'
+  0807: GetVariable
+  0808: Push 'x', 'wright'
+  0815: GetVariable
+  0816: Push 'swidth'
+  0821: GetVariable
+  0822: Push 2
+  0830: Divide
+  0831: Subtract
+  0832: SetMember
+  0833: Push 'VisPos'
+  0838: GetVariable
+  0839: Push 'x', 'wx'
+  0846: GetVariable
+  0847: Push 'wx'
+  0852: GetVariable
+  0853: Push 'myPos'
+  0858: GetVariable
+  0859: Push 'x'
+  0864: GetMember
+  0865: Subtract
+  0866: Push 90, 'myPos'
+  0876: GetVariable
+  0877: Push 'z'
+  0882: GetMember
+  0883: Push 'varA'
+  0888: GetVariable
+  0889: Divide
+  0890: Push 1, 'Math'
+  0900: GetVariable
+  0901: Push 'atan'
+  0906: CallMethod
+  0907: Push 180
+  0915: Multiply
+  0916: Push 3.141592653589793
+  0928: Divide
+  0929: Subtract
+  0930: Push 90
+  0938: Divide
+  0939: Multiply
+  0940: Subtract
+  0941: SetMember
+  0942: Push 'VisPos'
+  0947: GetVariable
+  0948: Push 'y', 'wy'
+  0955: GetVariable
+  0956: Push 'wy'
+  0961: GetVariable
+  0962: Push 'myPos'
+  0967: GetVariable
+  0968: Push 'y'
+  0973: GetMember
+  0974: Subtract
+  0975: Push 90, 'myPos'
+  0985: GetVariable
+  0986: Push 'z'
+  0991: GetMember
+  0992: Push 'varA'
+  0997: GetVariable
+  0998: Divide
+  0999: Push 1, 'Math'
+  1009: GetVariable
+  1010: Push 'atan'
+  1015: CallMethod
+  1016: Push 180
+  1024: Multiply
+  1025: Push 3.141592653589793
+  1037: Divide
+  1038: Subtract
+  1039: Push 90
+  1047: Divide
+  1048: Multiply
+  1049: Subtract
+  1050: SetMember
+  1051: Push '', 0.0, 'VisPos'
+  1067: GetVariable
+  1068: Push 'x'
+  1073: GetMember
+  1074: SetProperty
+  1075: Push '', 1, 'VisPos'
+  1087: GetVariable
+  1088: Push 'y'
+  1093: GetMember
+  1094: SetProperty
+  1095: Push '', 8, 'swidth'
+  1107: GetVariable
+  1108: Push 90, 'myPos'
+  1118: GetVariable
+  1119: Push 'z'
+  1124: GetMember
+  1125: Push 'varA'
+  1130: GetVariable
+  1131: Divide
+  1132: Push 1, 'Math'
+  1142: GetVariable
+  1143: Push 'atan'
+  1148: CallMethod
+  1149: Push 180
+  1157: Multiply
+  1158: Push 3.141592653589793
+  1170: Divide
+  1171: Subtract
+  1172: Push 90
+  1180: Divide
+  1181: Multiply
+  1182: SetProperty
+  1183: Push '', 9, 'sheight'
+  1195: GetVariable
+  1196: Push 90, 'myPos'
+  1206: GetVariable
+  1207: Push 'z'
+  1212: GetMember
+  1213: Push 'varA'
+  1218: GetVariable
+  1219: Divide
+  1220: Push 1, 'Math'
+  1230: GetVariable
+  1231: Push 'atan'
+  1236: CallMethod
+  1237: Push 180
+  1245: Multiply
+  1246: Push 3.141592653589793
+  1258: Divide
+  1259: Subtract
+  1260: Push 90
+  1268: Divide
+  1269: Multiply
+  1270: SetProperty
+  1271: Push 'mySpeed'
+  1276: GetVariable
+  1277: Push 'x', 'myPos'
+  1284: GetVariable
+  1285: Push 'x'
+  1290: GetMember
+  1291: Push 'oldPos'
+  1296: GetVariable
+  1297: Push 'x'
+  1302: GetMember
+  1303: Subtract
+  1304: SetMember
+  1305: Push 'mySpeed'
+  1310: GetVariable
+  1311: Push 'y', 'myPos'
+  1318: GetVariable
+  1319: Push 'y'
+  1324: GetMember
+  1325: Push 'oldPos'
+  1330: GetVariable
+  1331: Push 'y'
+  1336: GetMember
+  1337: Subtract
+  1338: SetMember
+  1339: Push 'oldPos'
+  1344: GetVariable
+  1345: Push 'x', 'myPos'
+  1352: GetVariable
+  1353: Push 'x'
+  1358: GetMember
+  1359: SetMember
+  1360: Push 'oldPos'
+  1365: GetVariable
+  1366: Push 'y', 'myPos'
+  1373: GetVariable
+  1374: Push 'y'
+  1379: GetMember
+  1380: SetMember
+  1381: Push '_parent'
+  1386: GetVariable
+  1387: Push 'world'
+  1392: GetMember
+  1393: Push 'enemyPosX', 'myPos'
+  1400: GetVariable
+  1401: Push 'x'
+  1406: GetMember
+  1407: SetMember
+  1408: Push '_parent'
+  1413: GetVariable
+  1414: Push 'world'
+  1419: GetMember
+  1420: Push 'enemyPosY', 'myPos'
+  1427: GetVariable
+  1428: Push 'y'
+  1433: GetMember
+  1434: SetMember
+  1435: Push '_parent'
+  1440: GetVariable
+  1441: Push 'world'
+  1446: GetMember
+  1447: Push 'enemySpeedX', 'mySpeed'
+  1454: GetVariable
+  1455: Push 'x'
+  1460: GetMember
+  1461: SetMember
+  1462: Push '_parent'
+  1467: GetVariable
+  1468: Push 'world'
+  1473: GetMember
+  1474: Push 'enemySpeedY', 'mySpeed'
+  1481: GetVariable
+  1482: Push 'y'
+  1487: GetMember
+  1488: SetMember
+  1489: End
+
+================ Main_Frame_92_Clip_char77_d11_on_load (907 bytes) ================
+  0000: ConstantPool (35 strings)
+  0184: Push 'wleft', '_parent'
+  0191: GetVariable
+  0192: Push 'world'
+  0197: GetMember
+  0198: Push 'left'
+  0203: GetMember
+  0204: SetVariable
+  0205: Push 'wright', '_parent'
+  0212: GetVariable
+  0213: Push 'world'
+  0218: GetMember
+  0219: Push 'right'
+  0224: GetMember
+  0225: SetVariable
+  0226: Push 'wtop', '_parent'
+  0233: GetVariable
+  0234: Push 'world'
+  0239: GetMember
+  0240: Push 'top'
+  0245: GetMember
+  0246: SetVariable
+  0247: Push 'wbottom', '_parent'
+  0254: GetVariable
+  0255: Push 'world'
+  0260: GetMember
+  0261: Push 'bottom'
+  0266: GetMember
+  0267: SetVariable
+  0268: Push 'wdepth', '_parent'
+  0275: GetVariable
+  0276: Push 'world'
+  0281: GetMember
+  0282: Push 'depth'
+  0287: GetMember
+  0288: SetVariable
+  0289: Push 'wl', 'wleft'
+  0296: GetVariable
+  0297: SetVariable
+  0298: Push 'wr', 'wright'
+  0305: GetVariable
+  0306: SetVariable
+  0307: Push 'wt', 'wtop'
+  0314: GetVariable
+  0315: SetVariable
+  0316: Push 'wb', 'wbottom'
+  0323: GetVariable
+  0324: SetVariable
+  0325: Push 'wx', 'wright'
+  0332: GetVariable
+  0333: Push 'wleft'
+  0338: GetVariable
+  0339: Subtract
+  0340: Push 2
+  0348: Divide
+  0349: Push 'wleft'
+  0354: GetVariable
+  0355: Add2
+  0356: SetVariable
+  0357: Push 'wy', 'wbottom'
+  0364: GetVariable
+  0365: Push 'wtop'
+  0370: GetVariable
+  0371: Subtract
+  0372: Push 2
+  0380: Divide
+  0381: Push 'wtop'
+  0386: GetVariable
+  0387: Add2
+  0388: SetVariable
+  0389: Push 'speed', '_parent'
+  0396: GetVariable
+  0397: Push 'world'
+  0402: GetMember
+  0403: Push 'speed'
+  0408: GetMember
+  0409: SetVariable
+  0410: Push 'myPos', 0.0, 'Object'
+  0426: NewObject
+  0427: SetVariable
+  0428: Push 'myPos'
+  0433: GetVariable
+  0434: Push 'x', 'wl'
+  0441: GetVariable
+  0442: SetMember
+  0443: Push 'myPos'
+  0448: GetVariable
+  0449: Push 'y', 'wt'
+  0456: GetVariable
+  0457: SetMember
+  0458: Push 'myPos'
+  0463: GetVariable
+  0464: Push 'z', 0.0
+  0478: SetMember
+  0479: Push 'VisPos', 0.0, 'Object'
+  0495: NewObject
+  0496: SetVariable
+  0497: Push 'VisPos'
+  0502: GetVariable
+  0503: Push 'x', 'myPos'
+  0510: GetVariable
+  0511: Push 'x'
+  0516: GetMember
+  0517: SetMember
+  0518: Push 'VisPos'
+  0523: GetVariable
+  0524: Push 'y', 'myPos'
+  0531: GetVariable
+  0532: Push 'y'
+  0537: GetMember
+  0538: SetMember
+  0539: Push 'mySpeed', 0.0, 'Object'
+  0555: NewObject
+  0556: SetVariable
+  0557: Push 'mySpeed'
+  0562: GetVariable
+  0563: Push 'x', 'speed'
+  0570: GetVariable
+  0571: SetMember
+  0572: Push 'mySpeed'
+  0577: GetVariable
+  0578: Push 'y', 'speed'
+  0585: GetVariable
+  0586: SetMember
+  0587: Push 'mySpeed'
+  0592: GetVariable
+  0593: Push 'z', 'speed'
+  0600: GetVariable
+  0601: SetMember
+  0602: Push 'm', 100
+  0612: SetVariable
+  0613: Push 'f', 0.8
+  0627: SetVariable
+  0628: Push 'swidth', '', 8
+  0640: GetProperty
+  0641: SetVariable
+  0642: Push 'sheight', '', 9
+  0654: GetProperty
+  0655: SetVariable
+  0656: Push '', 0.0, 'myPos'
+  0672: GetVariable
+  0673: Push 'x'
+  0678: GetMember
+  0679: SetProperty
+  0680: Push '', 1, 'myPos'
+  0692: GetVariable
+  0693: Push 'y'
+  0698: GetMember
+  0699: SetProperty
+  0700: Push 'varA', 31.066017
+  0714: SetVariable
+  0715: Push '', 8, 'swidth'
+  0727: GetVariable
+  0728: Push 90, 'myPos'
+  0738: GetVariable
+  0739: Push 'z'
+  0744: GetMember
+  0745: Push 'varA'
+  0750: GetVariable
+  0751: Divide
+  0752: Push 1, 'Math'
+  0762: GetVariable
+  0763: Push 'atan'
+  0768: CallMethod
+  0769: Push 180
+  0777: Multiply
+  0778: Push 3.141592653589793
+  0790: Divide
+  0791: Subtract
+  0792: Push 90
+  0800: Divide
+  0801: Multiply
+  0802: SetProperty
+  0803: Push '', 9, 'sheight'
+  0815: GetVariable
+  0816: Push 90, 'myPos'
+  0826: GetVariable
+  0827: Push 'z'
+  0832: GetMember
+  0833: Push 'varA'
+  0838: GetVariable
+  0839: Divide
+  0840: Push 1, 'Math'
+  0850: GetVariable
+  0851: Push 'atan'
+  0856: CallMethod
+  0857: Push 180
+  0865: Multiply
+  0866: Push 3.141592653589793
+  0878: Divide
+  0879: Subtract
+  0880: Push 90
+  0888: Divide
+  0889: Multiply
+  0890: SetProperty
+  0891: Push 'growshrink', 0.0
+  0905: SetVariable
+  0906: End
+
+================ Main_Frame_92_Clip_char77_d11_on_enterFrame (628 bytes) ================
+  0000: ConstantPool (15 strings)
+  0078: Push 'myPos'
+  0083: GetVariable
+  0084: Push 'z', '_parent'
+  0091: GetVariable
+  0092: Push 'ballPosZ'
+  0097: GetMember
+  0098: SetMember
+  0099: Push 'myPos'
+  0104: GetVariable
+  0105: Push 'z'
+  0110: GetMember
+  0111: Push 0.0
+  0123: Less2
+  0124: Not
+  0125: If 151
+  0130: Push 'myPos'
+  0135: GetVariable
+  0136: Push 'z', 0.0
+  0150: SetMember
+  0151: Push 'VisPos'
+  0156: GetVariable
+  0157: Push 'x', 'wx'
+  0164: GetVariable
+  0165: Push 'wx'
+  0170: GetVariable
+  0171: Push 'myPos'
+  0176: GetVariable
+  0177: Push 'x'
+  0182: GetMember
+  0183: Subtract
+  0184: Push 90, 'myPos'
+  0194: GetVariable
+  0195: Push 'z'
+  0200: GetMember
+  0201: Push 'varA'
+  0206: GetVariable
+  0207: Divide
+  0208: Push 1, 'Math'
+  0218: GetVariable
+  0219: Push 'atan'
+  0224: CallMethod
+  0225: Push 180
+  0233: Multiply
+  0234: Push 3.141592653589793
+  0246: Divide
+  0247: Subtract
+  0248: Push 90
+  0256: Divide
+  0257: Multiply
+  0258: Subtract
+  0259: SetMember
+  0260: Push 'VisPos'
+  0265: GetVariable
+  0266: Push 'y', 'wy'
+  0273: GetVariable
+  0274: Push 'wy'
+  0279: GetVariable
+  0280: Push 'myPos'
+  0285: GetVariable
+  0286: Push 'y'
+  0291: GetMember
+  0292: Subtract
+  0293: Push 90, 'myPos'
+  0303: GetVariable
+  0304: Push 'z'
+  0309: GetMember
+  0310: Push 'varA'
+  0315: GetVariable
+  0316: Divide
+  0317: Push 1, 'Math'
+  0327: GetVariable
+  0328: Push 'atan'
+  0333: CallMethod
+  0334: Push 180
+  0342: Multiply
+  0343: Push 3.141592653589793
+  0355: Divide
+  0356: Subtract
+  0357: Push 90
+  0365: Divide
+  0366: Multiply
+  0367: Subtract
+  0368: SetMember
+  0369: Push '', 0.0, 'VisPos'
+  0385: GetVariable
+  0386: Push 'x'
+  0391: GetMember
+  0392: SetProperty
+  0393: Push '', 1, 'VisPos'
+  0405: GetVariable
+  0406: Push 'y'
+  0411: GetMember
+  0412: SetProperty
+  0413: Push '', 6, 'myPos'
+  0425: GetVariable
+  0426: Push 'z'
+  0431: GetMember
+  0432: Push 100
+  0440: Subtract
+  0441: Push -1
+  0449: Divide
+  0450: SetProperty
+  0451: Push '', 8, 'swidth'
+  0463: GetVariable
+  0464: Push 90, 'myPos'
+  0474: GetVariable
+  0475: Push 'z'
+  0480: GetMember
+  0481: Push 'varA'
+  0486: GetVariable
+  0487: Divide
+  0488: Push 1, 'Math'
+  0498: GetVariable
+  0499: Push 'atan'
+  0504: CallMethod
+  0505: Push 180
+  0513: Multiply
+  0514: Push 3.141592653589793
+  0526: Divide
+  0527: Subtract
+  0528: Push 90
+  0536: Divide
+  0537: Multiply
+  0538: SetProperty
+  0539: Push '', 9, 'sheight'
+  0551: GetVariable
+  0552: Push 90, 'myPos'
+  0562: GetVariable
+  0563: Push 'z'
+  0568: GetMember
+  0569: Push 'varA'
+  0574: GetVariable
+  0575: Divide
+  0576: Push 1, 'Math'
+  0586: GetVariable
+  0587: Push 'atan'
+  0592: CallMethod
+  0593: Push 180
+  0601: Multiply
+  0602: Push 3.141592653589793
+  0614: Divide
+  0615: Subtract
+  0616: Push 90
+  0624: Divide
+  0625: Multiply
+  0626: SetProperty
+  0627: End
+
+================ Main_Frame_92_Clip_char80_d20_on_load (959 bytes) ================
+  0000: ConstantPool (37 strings)
+  0207: Push 'wleft', '_parent'
+  0214: GetVariable
+  0215: Push 'world'
+  0220: GetMember
+  0221: Push 'left'
+  0226: GetMember
+  0227: SetVariable
+  0228: Push 'wright', '_parent'
+  0235: GetVariable
+  0236: Push 'world'
+  0241: GetMember
+  0242: Push 'right'
+  0247: GetMember
+  0248: SetVariable
+  0249: Push 'wtop', '_parent'
+  0256: GetVariable
+  0257: Push 'world'
+  0262: GetMember
+  0263: Push 'top'
+  0268: GetMember
+  0269: SetVariable
+  0270: Push 'wbottom', '_parent'
+  0277: GetVariable
+  0278: Push 'world'
+  0283: GetMember
+  0284: Push 'bottom'
+  0289: GetMember
+  0290: SetVariable
+  0291: Push 'wdepth', '_parent'
+  0298: GetVariable
+  0299: Push 'world'
+  0304: GetMember
+  0305: Push 'depth'
+  0310: GetMember
+  0311: SetVariable
+  0312: Push 'wl', 'wleft'
+  0319: GetVariable
+  0320: SetVariable
+  0321: Push 'wr', 'wright'
+  0328: GetVariable
+  0329: SetVariable
+  0330: Push 'wt', 'wtop'
+  0337: GetVariable
+  0338: SetVariable
+  0339: Push 'wb', 'wbottom'
+  0346: GetVariable
+  0347: SetVariable
+  0348: Push 'wx', 'wright'
+  0355: GetVariable
+  0356: Push 'wleft'
+  0361: GetVariable
+  0362: Subtract
+  0363: Push 2
+  0371: Divide
+  0372: Push 'wleft'
+  0377: GetVariable
+  0378: Add2
+  0379: SetVariable
+  0380: Push 'wy', 'wbottom'
+  0387: GetVariable
+  0388: Push 'wtop'
+  0393: GetVariable
+  0394: Subtract
+  0395: Push 2
+  0403: Divide
+  0404: Push 'wtop'
+  0409: GetVariable
+  0410: Add2
+  0411: SetVariable
+  0412: Push 'speed', '_parent'
+  0419: GetVariable
+  0420: Push 'world'
+  0425: GetMember
+  0426: Push 'speed'
+  0431: GetMember
+  0432: SetVariable
+  0433: Push 'curveAmount', '_parent'
+  0440: GetVariable
+  0441: Push 'world'
+  0446: GetMember
+  0447: Push 'curveAmount'
+  0452: GetMember
+  0453: SetVariable
+  0454: Push 'curveDecay', 1.004
+  0468: SetVariable
+  0469: Push 'myPos', 0.0, 'Object'
+  0485: NewObject
+  0486: SetVariable
+  0487: Push 'myPos'
+  0492: GetVariable
+  0493: Push 'x', 'wx'
+  0500: GetVariable
+  0501: SetMember
+  0502: Push 'myPos'
+  0507: GetVariable
+  0508: Push 'y', 'wy'
+  0515: GetVariable
+  0516: SetMember
+  0517: Push 'myPos'
+  0522: GetVariable
+  0523: Push 'z', 0.0
+  0537: SetMember
+  0538: Push 'myCurve', 0.0, 'Object'
+  0554: NewObject
+  0555: SetVariable
+  0556: Push 'myCurve'
+  0561: GetVariable
+  0562: Push 'x', 0.0
+  0576: SetMember
+  0577: Push 'myCurve'
+  0582: GetVariable
+  0583: Push 'y', 0.0
+  0597: SetMember
+  0598: Push 'VisPos', 0.0, 'Object'
+  0614: NewObject
+  0615: SetVariable
+  0616: Push 'VisPos'
+  0621: GetVariable
+  0622: Push 'x', 'myPos'
+  0629: GetVariable
+  0630: Push 'x'
+  0635: GetMember
+  0636: SetMember
+  0637: Push 'VisPos'
+  0642: GetVariable
+  0643: Push 'y', 'myPos'
+  0650: GetVariable
+  0651: Push 'y'
+  0656: GetMember
+  0657: SetMember
+  0658: Push 'mySpeed', 0.0, 'Object'
+  0674: NewObject
+  0675: SetVariable
+  0676: Push 'mySpeed'
+  0681: GetVariable
+  0682: Push 'x', 0.0
+  0696: SetMember
+  0697: Push 'mySpeed'
+  0702: GetVariable
+  0703: Push 'y', 0.0
+  0717: SetMember
+  0718: Push 'mySpeed'
+  0723: GetVariable
+  0724: Push 'z', 0.0
+  0738: SetMember
+  0739: Push 'm', 100
+  0749: SetVariable
+  0750: Push 'f', 0.8
+  0764: SetVariable
+  0765: Push 'swidth', '', 8
+  0777: GetProperty
+  0778: SetVariable
+  0779: Push '', 0.0, 'myPos'
+  0795: GetVariable
+  0796: Push 'x'
+  0801: GetMember
+  0802: SetProperty
+  0803: Push '', 1, 'myPos'
+  0815: GetVariable
+  0816: Push 'y'
+  0821: GetMember
+  0822: SetProperty
+  0823: Push 'varA', 31.066017
+  0837: SetVariable
+  0838: Push '', 9, '', 8, 'swidth'
+  0857: GetVariable
+  0858: Push 90, 'myPos'
+  0868: GetVariable
+  0869: Push 'z'
+  0874: GetMember
+  0875: Push 'varA'
+  0880: GetVariable
+  0881: Divide
+  0882: Push 1, 'Math'
+  0892: GetVariable
+  0893: Push 'atan'
+  0898: CallMethod
+  0899: Push 180
+  0907: Multiply
+  0908: Push 3.141592653589793
+  0920: Divide
+  0921: Subtract
+  0922: Push 90
+  0930: Divide
+  0931: Multiply
+  0932: StoreRegister 0
+  0936: SetProperty
+  0937: Push r0
+  0942: SetProperty
+  0943: Push 'growshrink', 0.0
+  0957: SetVariable
+  0958: End
+
+================ Main_Frame_92_Clip_char80_d20_on_enterFrame (6180 bytes) ================
+  0000: ConstantPool (75 strings)
+  0677: Push 'ballStop'
+  0682: GetVariable
+  0683: Push 1
+  0691: Equals2
+  0692: Not
+  0693: Not
+  0694: If 6179
+  0699: Push 'pSpeedX', '_parent'
+  0706: GetVariable
+  0707: Push 'world'
+  0712: GetMember
+  0713: Push 'paddleSpeedX'
+  0718: GetMember
+  0719: SetVariable
+  0720: Push 'pSpeedY', '_parent'
+  0727: GetVariable
+  0728: Push 'world'
+  0733: GetMember
+  0734: Push 'paddleSpeedY'
+  0739: GetMember
+  0740: SetVariable
+  0741: Push 'pPosX', '_parent'
+  0748: GetVariable
+  0749: Push 'world'
+  0754: GetMember
+  0755: Push 'paddlePosX'
+  0760: GetMember
+  0761: SetVariable
+  0762: Push 'pPosY', '_parent'
+  0769: GetVariable
+  0770: Push 'world'
+  0775: GetMember
+  0776: Push 'paddlePosY'
+  0781: GetMember
+  0782: SetVariable
+  0783: Push 'eSpeedX', '_parent'
+  0790: GetVariable
+  0791: Push 'world'
+  0796: GetMember
+  0797: Push 'enemySpeedX'
+  0802: GetMember
+  0803: SetVariable
+  0804: Push 'eSpeedY', '_parent'
+  0811: GetVariable
+  0812: Push 'world'
+  0817: GetMember
+  0818: Push 'enemySpeedY'
+  0823: GetMember
+  0824: SetVariable
+  0825: Push 'ePosX', '_parent'
+  0832: GetVariable
+  0833: Push 'world'
+  0838: GetMember
+  0839: Push 'enemyPosX'
+  0844: GetMember
+  0845: SetVariable
+  0846: Push 'ePosY', '_parent'
+  0853: GetVariable
+  0854: Push 'world'
+  0859: GetMember
+  0860: Push 'enemyPosY'
+  0865: GetMember
+  0866: SetVariable
+  0867: Push 'mySpeed'
+  0872: GetVariable
+  0873: Push 'x', 'mySpeed'
+  0880: GetVariable
+  0881: Push 'x'
+  0886: GetMember
+  0887: Push 'myCurve'
+  0892: GetVariable
+  0893: Push 'x'
+  0898: GetMember
+  0899: Add2
+  0900: SetMember
+  0901: Push 'mySpeed'
+  0906: GetVariable
+  0907: Push 'y', 'mySpeed'
+  0914: GetVariable
+  0915: Push 'y'
+  0920: GetMember
+  0921: Push 'myCurve'
+  0926: GetVariable
+  0927: Push 'y'
+  0932: GetMember
+  0933: Add2
+  0934: SetMember
+  0935: Push 'myPos'
+  0940: GetVariable
+  0941: Push 'z', 'myPos'
+  0948: GetVariable
+  0949: Push 'z'
+  0954: GetMember
+  0955: Push 'mySpeed'
+  0960: GetVariable
+  0961: Push 'z'
+  0966: GetMember
+  0967: Add2
+  0968: SetMember
+  0969: Push 'myPos'
+  0974: GetVariable
+  0975: Push 'x', 'myPos'
+  0982: GetVariable
+  0983: Push 'x'
+  0988: GetMember
+  0989: Push 'mySpeed'
+  0994: GetVariable
+  0995: Push 'x'
+  1000: GetMember
+  1001: Add2
+  1002: SetMember
+  1003: Push 'myPos'
+  1008: GetVariable
+  1009: Push 'y', 'myPos'
+  1016: GetVariable
+  1017: Push 'y'
+  1022: GetMember
+  1023: Push 'mySpeed'
+  1028: GetVariable
+  1029: Push 'y'
+  1034: GetMember
+  1035: Subtract
+  1036: SetMember
+  1037: Push 'myCurve'
+  1042: GetVariable
+  1043: Push 'x'
+  1048: GetMember
+  1049: Push 0.0
+  1061: Equals2
+  1062: Not
+  1063: Not
+  1064: If 1097
+  1069: Push 'myCurve'
+  1074: GetVariable
+  1075: Push 'x', 'myCurve'
+  1082: GetVariable
+  1083: Push 'x'
+  1088: GetMember
+  1089: Push 'curveDecay'
+  1094: GetVariable
+  1095: Divide
+  1096: SetMember
+  1097: Push 'myCurve'
+  1102: GetVariable
+  1103: Push 'y'
+  1108: GetMember
+  1109: Push 0.0
+  1121: Equals2
+  1122: Not
+  1123: Not
+  1124: If 1157
+  1129: Push 'myCurve'
+  1134: GetVariable
+  1135: Push 'y', 'myCurve'
+  1142: GetVariable
+  1143: Push 'y'
+  1148: GetMember
+  1149: Push 'curveDecay'
+  1154: GetVariable
+  1155: Divide
+  1156: SetMember
+  1157: Push 'radius', 'swidth'
+  1164: GetVariable
+  1165: Push 2
+  1173: Divide
+  1174: SetVariable
+  1175: Push 'myPos'
+  1180: GetVariable
+  1181: Push 'y'
+  1186: GetMember
+  1187: Push 'radius'
+  1192: GetVariable
+  1193: Subtract
+  1194: Push 'wtop'
+  1199: GetVariable
+  1200: Less2
+  1201: Not
+  1202: If 1358
+  1207: Push 'myPos'
+  1212: GetVariable
+  1213: Push 'y', 'wtop'
+  1220: GetVariable
+  1221: Push 'radius'
+  1226: GetVariable
+  1227: Add2
+  1228: SetMember
+  1229: Push 'myCurve'
+  1234: GetVariable
+  1235: Push 'y', 'myCurve'
+  1242: GetVariable
+  1243: Push 'y'
+  1248: GetMember
+  1249: Push 'curveDecay'
+  1254: GetVariable
+  1255: Push 1
+  1263: Subtract
+  1264: Push 50
+  1272: Multiply
+  1273: Push 1
+  1281: Add2
+  1282: Divide
+  1283: SetMember
+  1284: Push 'mySpeed'
+  1289: GetVariable
+  1290: Push 'y', 0.0, 'mySpeed'
+  1306: GetVariable
+  1307: Push 'y'
+  1312: GetMember
+  1313: Subtract
+  1314: SetMember
+  1315: Push 1, 0.0, 2, '_parent'
+  1339: GetVariable
+  1340: Push 'wallBounce2'
+  1345: GetMember
+  1346: Push 'start'
+  1351: CallMethod
+  1352: Pop
+  1353: Jump 1536
+  1358: Push 'wbottom'
+  1363: GetVariable
+  1364: Push 'myPos'
+  1369: GetVariable
+  1370: Push 'y'
+  1375: GetMember
+  1376: Push 'radius'
+  1381: GetVariable
+  1382: Add2
+  1383: Less2
+  1384: Not
+  1385: If 1536
+  1390: Push 'myPos'
+  1395: GetVariable
+  1396: Push 'y', 'wbottom'
+  1403: GetVariable
+  1404: Push 'radius'
+  1409: GetVariable
+  1410: Subtract
+  1411: SetMember
+  1412: Push 'myCurve'
+  1417: GetVariable
+  1418: Push 'y', 'myCurve'
+  1425: GetVariable
+  1426: Push 'y'
+  1431: GetMember
+  1432: Push 'curveDecay'
+  1437: GetVariable
+  1438: Push 1
+  1446: Subtract
+  1447: Push 50
+  1455: Multiply
+  1456: Push 1
+  1464: Add2
+  1465: Divide
+  1466: SetMember
+  1467: Push 'mySpeed'
+  1472: GetVariable
+  1473: Push 'y', 0.0, 'mySpeed'
+  1489: GetVariable
+  1490: Push 'y'
+  1495: GetMember
+  1496: Subtract
+  1497: SetMember
+  1498: Push 1, 0.0, 2, '_parent'
+  1522: GetVariable
+  1523: Push 'wallBounce2'
+  1528: GetMember
+  1529: Push 'start'
+  1534: CallMethod
+  1535: Pop
+  1536: Push 'myPos'
+  1541: GetVariable
+  1542: Push 'x'
+  1547: GetMember
+  1548: Push 'radius'
+  1553: GetVariable
+  1554: Subtract
+  1555: Push 'wleft'
+  1560: GetVariable
+  1561: Less2
+  1562: Not
+  1563: If 1719
+  1568: Push 'myPos'
+  1573: GetVariable
+  1574: Push 'x', 'wleft'
+  1581: GetVariable
+  1582: Push 'radius'
+  1587: GetVariable
+  1588: Add2
+  1589: SetMember
+  1590: Push 'myCurve'
+  1595: GetVariable
+  1596: Push 'x', 'myCurve'
+  1603: GetVariable
+  1604: Push 'x'
+  1609: GetMember
+  1610: Push 'curveDecay'
+  1615: GetVariable
+  1616: Push 1
+  1624: Subtract
+  1625: Push 50
+  1633: Multiply
+  1634: Push 1
+  1642: Add2
+  1643: Divide
+  1644: SetMember
+  1645: Push 'mySpeed'
+  1650: GetVariable
+  1651: Push 'x', 0.0, 'mySpeed'
+  1667: GetVariable
+  1668: Push 'x'
+  1673: GetMember
+  1674: Subtract
+  1675: SetMember
+  1676: Push 1, 0.0, 2, '_parent'
+  1700: GetVariable
+  1701: Push 'wallBounce1'
+  1706: GetMember
+  1707: Push 'start'
+  1712: CallMethod
+  1713: Pop
+  1714: Jump 1897
+  1719: Push 'wright'
+  1724: GetVariable
+  1725: Push 'myPos'
+  1730: GetVariable
+  1731: Push 'x'
+  1736: GetMember
+  1737: Push 'radius'
+  1742: GetVariable
+  1743: Add2
+  1744: Less2
+  1745: Not
+  1746: If 1897
+  1751: Push 'myPos'
+  1756: GetVariable
+  1757: Push 'x', 'wright'
+  1764: GetVariable
+  1765: Push 'radius'
+  1770: GetVariable
+  1771: Subtract
+  1772: SetMember
+  1773: Push 'myCurve'
+  1778: GetVariable
+  1779: Push 'x', 'myCurve'
+  1786: GetVariable
+  1787: Push 'x'
+  1792: GetMember
+  1793: Push 'curveDecay'
+  1798: GetVariable
+  1799: Push 1
+  1807: Subtract
+  1808: Push 50
+  1816: Multiply
+  1817: Push 1
+  1825: Add2
+  1826: Divide
+  1827: SetMember
+  1828: Push 'mySpeed'
+  1833: GetVariable
+  1834: Push 'x', 0.0, 'mySpeed'
+  1850: GetVariable
+  1851: Push 'x'
+  1856: GetMember
+  1857: Subtract
+  1858: SetMember
+  1859: Push 1, 0.0, 2, '_parent'
+  1883: GetVariable
+  1884: Push 'wallBounce1'
+  1889: GetMember
+  1890: Push 'start'
+  1895: CallMethod
+  1896: Pop
+  1897: Push 'wdepth'
+  1902: GetVariable
+  1903: Push 'myPos'
+  1908: GetVariable
+  1909: Push 'z'
+  1914: GetMember
+  1915: Less2
+  1916: Not
+  1917: If 2920
+  1922: Push '_parent'
+  1927: GetVariable
+  1928: Push 'enemyPaddle'
+  1933: GetMember
+  1934: Push 1, 'hitTest'
+  1944: CallFunction
+  1945: Not
+  1946: If 2676
+  1951: Push 'ePosX'
+  1956: GetVariable
+  1957: Push 7
+  1965: Add2
+  1966: Push 'myPos'
+  1971: GetVariable
+  1972: Push 'x'
+  1977: GetMember
+  1978: Less2
+  1979: Not
+  1980: If 2094
+  1985: Push 'myPos'
+  1990: GetVariable
+  1991: Push 'y'
+  1996: GetMember
+  1997: Push 'ePosY'
+  2002: GetVariable
+  2003: Less2
+  2004: Not
+  2005: If 2039
+  2010: Push '_parent'
+  2015: GetVariable
+  2016: Push 'enemyPaddle'
+  2021: GetMember
+  2022: SetTarget2
+  2023: GoToLabel 'UR'
+  2029: Play
+  2030: SetTarget ''
+  2034: Jump 2089
+  2039: Push 'myPos'
+  2044: GetVariable
+  2045: Push 'y'
+  2050: GetMember
+  2051: Push 'ePosY'
+  2056: GetVariable
+  2057: Less2
+  2058: Not
+  2059: Not
+  2060: If 2089
+  2065: Push '_parent'
+  2070: GetVariable
+  2071: Push 'enemyPaddle'
+  2076: GetMember
+  2077: SetTarget2
+  2078: GoToLabel 'BR'
+  2084: Play
+  2085: SetTarget ''
+  2089: Jump 2533
+  2094: Push 'myPos'
+  2099: GetVariable
+  2100: Push 'x'
+  2105: GetMember
+  2106: Push 'ePosX'
+  2111: GetVariable
+  2112: Push 7
+  2120: Subtract
+  2121: Less2
+  2122: Not
+  2123: If 2237
+  2128: Push 'myPos'
+  2133: GetVariable
+  2134: Push 'y'
+  2139: GetMember
+  2140: Push 'ePosY'
+  2145: GetVariable
+  2146: Less2
+  2147: Not
+  2148: If 2182
+  2153: Push '_parent'
+  2158: GetVariable
+  2159: Push 'enemyPaddle'
+  2164: GetMember
+  2165: SetTarget2
+  2166: GoToLabel 'UL'
+  2172: Play
+  2173: SetTarget ''
+  2177: Jump 2232
+  2182: Push 'myPos'
+  2187: GetVariable
+  2188: Push 'y'
+  2193: GetMember
+  2194: Push 'ePosY'
+  2199: GetVariable
+  2200: Less2
+  2201: Not
+  2202: Not
+  2203: If 2232
+  2208: Push '_parent'
+  2213: GetVariable
+  2214: Push 'enemyPaddle'
+  2219: GetMember
+  2220: SetTarget2
+  2221: GoToLabel 'BL'
+  2227: Play
+  2228: SetTarget ''
+  2232: Jump 2533
+  2237: Push 'ePosX'
+  2242: GetVariable
+  2243: Push 7
+  2251: Add2
+  2252: Push 'myPos'
+  2257: GetVariable
+  2258: Push 'x'
+  2263: GetMember
+  2264: Less2
+  2265: Not
+  2266: Not
+  2267: If 2533
+  2272: Push 'ePosY'
+  2277: GetVariable
+  2278: Push 5
+  2286: Add2
+  2287: Push 'myPos'
+  2292: GetVariable
+  2293: Push 'y'
+  2298: GetMember
+  2299: Less2
+  2300: Not
+  2301: Not
+  2302: If 2454
+  2307: Push 'myPos'
+  2312: GetVariable
+  2313: Push 'y'
+  2318: GetMember
+  2319: Push 'ePosY'
+  2324: GetVariable
+  2325: Push 5
+  2333: Subtract
+  2334: Less2
+  2335: Not
+  2336: Not
+  2337: If 2370
+  2342: Push '_parent'
+  2347: GetVariable
+  2348: Push 'enemyPaddle'
+  2353: GetMember
+  2354: SetTarget2
+  2355: GoToLabel 'C'
+  2360: Play
+  2361: SetTarget ''
+  2365: Jump 2449
+  2370: Push 'myPos'
+  2375: GetVariable
+  2376: Push 'x'
+  2381: GetMember
+  2382: Push 'ePosX'
+  2387: GetVariable
+  2388: Less2
+  2389: Not
+  2390: Not
+  2391: If 2425
+  2396: Push '_parent'
+  2401: GetVariable
+  2402: Push 'enemyPaddle'
+  2407: GetMember
+  2408: SetTarget2
+  2409: GoToLabel 'UR'
+  2415: Play
+  2416: SetTarget ''
+  2420: Jump 2449
+  2425: Push '_parent'
+  2430: GetVariable
+  2431: Push 'enemyPaddle'
+  2436: GetMember
+  2437: SetTarget2
+  2438: GoToLabel 'UL'
+  2444: Play
+  2445: SetTarget ''
+  2449: Jump 2533
+  2454: Push 'myPos'
+  2459: GetVariable
+  2460: Push 'x'
+  2465: GetMember
+  2466: Push 'ePosX'
+  2471: GetVariable
+  2472: Less2
+  2473: Not
+  2474: Not
+  2475: If 2509
+  2480: Push '_parent'
+  2485: GetVariable
+  2486: Push 'enemyPaddle'
+  2491: GetMember
+  2492: SetTarget2
+  2493: GoToLabel 'BR'
+  2499: Play
+  2500: SetTarget ''
+  2504: Jump 2533
+  2509: Push '_parent'
+  2514: GetVariable
+  2515: Push 'enemyPaddle'
+  2520: GetMember
+  2521: SetTarget2
+  2522: GoToLabel 'BL'
+  2528: Play
+  2529: SetTarget ''
+  2533: Push 'myPos'
+  2538: GetVariable
+  2539: Push 'z', 'wdepth'
+  2546: GetVariable
+  2547: SetMember
+  2548: Push 'myCurve'
+  2553: GetVariable
+  2554: Push 'x', 'eSpeedX'
+  2561: GetVariable
+  2562: Push 'curveAmount'
+  2567: GetVariable
+  2568: Divide
+  2569: SetMember
+  2570: Push 'myCurve'
+  2575: GetVariable
+  2576: Push 'y', 0.0, 'eSpeedY'
+  2592: GetVariable
+  2593: Subtract
+  2594: Push 'curveAmount'
+  2599: GetVariable
+  2600: Divide
+  2601: SetMember
+  2602: Push 'mySpeed'
+  2607: GetVariable
+  2608: Push 'z', 0.0, 'mySpeed'
+  2624: GetVariable
+  2625: Push 'z'
+  2630: GetMember
+  2631: Subtract
+  2632: SetMember
+  2633: Push 1, 0.0, 2, '_parent'
+  2657: GetVariable
+  2658: Push 'ePaddleBounce'
+  2663: GetMember
+  2664: Push 'start'
+  2669: CallMethod
+  2670: Pop
+  2671: Jump 2915
+  2676: Push 'mySpeed'
+  2681: GetVariable
+  2682: Push 'x', 0.0
+  2696: SetMember
+  2697: Push 'mySpeed'
+  2702: GetVariable
+  2703: Push 'y', 0.0
+  2717: SetMember
+  2718: Push 'mySpeed'
+  2723: GetVariable
+  2724: Push 'z', 0.0
+  2738: SetMember
+  2739: Push 'myCurve'
+  2744: GetVariable
+  2745: Push 'x', 0.0
+  2759: SetMember
+  2760: Push 'myCurve'
+  2765: GetVariable
+  2766: Push 'y', 0.0
+  2780: SetMember
+  2781: Play
+  2782: Push '_parent'
+  2787: GetVariable
+  2788: Push 'world'
+  2793: GetMember
+  2794: Push 'enemyLives', '_parent'
+  2801: GetVariable
+  2802: Push 'world'
+  2807: GetMember
+  2808: Push 'enemyLives'
+  2813: GetMember
+  2814: Push 1
+  2822: Subtract
+  2823: SetMember
+  2824: Push '_parent'
+  2829: GetVariable
+  2830: Push 'enemyLives'
+  2835: GetMember
+  2836: SetTarget2
+  2837: Push 'L', '_parent'
+  2844: GetVariable
+  2845: Push 'world'
+  2850: GetMember
+  2851: Push 'enemyLives'
+  2856: GetMember
+  2857: Add2
+  2858: GotoFrame2 (1, 0)
+  2862: SetTarget ''
+  2866: Push 1, 0.0, 2, '_parent'
+  2890: GetVariable
+  2891: Push 'missSound'
+  2896: GetMember
+  2897: Push 'start'
+  2902: CallMethod
+  2903: Pop
+  2904: Push 'ballStop', 1
+  2914: SetVariable
+  2915: Jump 5447
+  2920: Push 'myPos'
+  2925: GetVariable
+  2926: Push 'z'
+  2931: GetMember
+  2932: Push 0.0
+  2944: Less2
+  2945: Not
+  2946: If 5447
+  2951: Push '_parent'
+  2956: GetVariable
+  2957: Push 'userPaddle'
+  2962: GetMember
+  2963: Push 1, 'hitTest'
+  2973: CallFunction
+  2974: Not
+  2975: If 5116
+  2980: Push 'pPosX'
+  2985: GetVariable
+  2986: Push 7
+  2994: Add2
+  2995: Push 'myPos'
+  3000: GetVariable
+  3001: Push 'x'
+  3006: GetMember
+  3007: Less2
+  3008: Not
+  3009: If 3123
+  3014: Push 'myPos'
+  3019: GetVariable
+  3020: Push 'y'
+  3025: GetMember
+  3026: Push 'pPosY'
+  3031: GetVariable
+  3032: Less2
+  3033: Not
+  3034: If 3068
+  3039: Push '_parent'
+  3044: GetVariable
+  3045: Push 'userPaddle'
+  3050: GetMember
+  3051: SetTarget2
+  3052: GoToLabel 'UR'
+  3058: Play
+  3059: SetTarget ''
+  3063: Jump 3118
+  3068: Push 'myPos'
+  3073: GetVariable
+  3074: Push 'y'
+  3079: GetMember
+  3080: Push 'pPosY'
+  3085: GetVariable
+  3086: Less2
+  3087: Not
+  3088: Not
+  3089: If 3118
+  3094: Push '_parent'
+  3099: GetVariable
+  3100: Push 'userPaddle'
+  3105: GetMember
+  3106: SetTarget2
+  3107: GoToLabel 'BR'
+  3113: Play
+  3114: SetTarget ''
+  3118: Jump 3765
+  3123: Push 'myPos'
+  3128: GetVariable
+  3129: Push 'x'
+  3134: GetMember
+  3135: Push 'pPosX'
+  3140: GetVariable
+  3141: Push 7
+  3149: Subtract
+  3150: Less2
+  3151: Not
+  3152: If 3266
+  3157: Push 'myPos'
+  3162: GetVariable
+  3163: Push 'y'
+  3168: GetMember
+  3169: Push 'pPosY'
+  3174: GetVariable
+  3175: Less2
+  3176: Not
+  3177: If 3211
+  3182: Push '_parent'
+  3187: GetVariable
+  3188: Push 'userPaddle'
+  3193: GetMember
+  3194: SetTarget2
+  3195: GoToLabel 'UL'
+  3201: Play
+  3202: SetTarget ''
+  3206: Jump 3261
+  3211: Push 'myPos'
+  3216: GetVariable
+  3217: Push 'y'
+  3222: GetMember
+  3223: Push 'pPosY'
+  3228: GetVariable
+  3229: Less2
+  3230: Not
+  3231: Not
+  3232: If 3261
+  3237: Push '_parent'
+  3242: GetVariable
+  3243: Push 'userPaddle'
+  3248: GetMember
+  3249: SetTarget2
+  3250: GoToLabel 'BL'
+  3256: Play
+  3257: SetTarget ''
+  3261: Jump 3765
+  3266: Push 'pPosX'
+  3271: GetVariable
+  3272: Push 7
+  3280: Add2
+  3281: Push 'myPos'
+  3286: GetVariable
+  3287: Push 'x'
+  3292: GetMember
+  3293: Less2
+  3294: Not
+  3295: Not
+  3296: If 3765
+  3301: Push 'pPosY'
+  3306: GetVariable
+  3307: Push 5
+  3315: Add2
+  3316: Push 'myPos'
+  3321: GetVariable
+  3322: Push 'y'
+  3327: GetMember
+  3328: Less2
+  3329: Not
+  3330: Not
+  3331: If 3686
+  3336: Push 'myPos'
+  3341: GetVariable
+  3342: Push 'y'
+  3347: GetMember
+  3348: Push 'pPosY'
+  3353: GetVariable
+  3354: Push 5
+  3362: Subtract
+  3363: Less2
+  3364: Not
+  3365: Not
+  3366: If 3602
+  3371: Push '_parent'
+  3376: GetVariable
+  3377: Push 'userPaddle'
+  3382: GetMember
+  3383: SetTarget2
+  3384: GoToLabel 'C'
+  3389: Play
+  3390: SetTarget ''
+  3394: Push '_parent'
+  3399: GetVariable
+  3400: Push 'world'
+  3405: GetMember
+  3406: Push 'score', '_parent'
+  3413: GetVariable
+  3414: Push 'world'
+  3419: GetMember
+  3420: Push 'score'
+  3425: GetMember
+  3426: Push '_parent'
+  3431: GetVariable
+  3432: Push 'world'
+  3437: GetMember
+  3438: Push 'accuracyBonus'
+  3443: GetMember
+  3444: Add2
+  3445: SetMember
+  3446: Push '_parent'
+  3451: GetVariable
+  3452: Push 'world'
+  3457: GetMember
+  3458: Push 'accuracyBonus', '_parent'
+  3465: GetVariable
+  3466: Push 'world'
+  3471: GetMember
+  3472: Push 'accuracyBonus'
+  3477: GetMember
+  3478: Push '_parent'
+  3483: GetVariable
+  3484: Push 'world'
+  3489: GetMember
+  3490: Push 'accuracyDegrade'
+  3495: GetMember
+  3496: Subtract
+  3497: SetMember
+  3498: Push '_parent'
+  3503: GetVariable
+  3504: Push 'world'
+  3509: GetMember
+  3510: Push 'accuracyBonus'
+  3515: GetMember
+  3516: Push 0.0
+  3528: Less2
+  3529: Not
+  3530: If 3562
+  3535: Push '_parent'
+  3540: GetVariable
+  3541: Push 'world'
+  3546: GetMember
+  3547: Push 'accuracyBonus', 0.0
+  3561: SetMember
+  3562: Push '_parent'
+  3567: GetVariable
+  3568: Push 'bonus'
+  3573: GetMember
+  3574: SetTarget2
+  3575: Push 'bonus', 'Accuracy Bonus!'
+  3582: SetVariable
+  3583: GoToLabel 'bonus'
+  3592: Play
+  3593: SetTarget ''
+  3597: Jump 3681
+  3602: Push 'myPos'
+  3607: GetVariable
+  3608: Push 'x'
+  3613: GetMember
+  3614: Push 'pPosX'
+  3619: GetVariable
+  3620: Less2
+  3621: Not
+  3622: Not
+  3623: If 3657
+  3628: Push '_parent'
+  3633: GetVariable
+  3634: Push 'userPaddle'
+  3639: GetMember
+  3640: SetTarget2
+  3641: GoToLabel 'UR'
+  3647: Play
+  3648: SetTarget ''
+  3652: Jump 3681
+  3657: Push '_parent'
+  3662: GetVariable
+  3663: Push 'userPaddle'
+  3668: GetMember
+  3669: SetTarget2
+  3670: GoToLabel 'UL'
+  3676: Play
+  3677: SetTarget ''
+  3681: Jump 3765
+  3686: Push 'myPos'
+  3691: GetVariable
+  3692: Push 'x'
+  3697: GetMember
+  3698: Push 'pPosX'
+  3703: GetVariable
+  3704: Less2
+  3705: Not
+  3706: Not
+  3707: If 3741
+  3712: Push '_parent'
+  3717: GetVariable
+  3718: Push 'userPaddle'
+  3723: GetMember
+  3724: SetTarget2
+  3725: GoToLabel 'BR'
+  3731: Play
+  3732: SetTarget ''
+  3736: Jump 3765
+  3741: Push '_parent'
+  3746: GetVariable
+  3747: Push 'userPaddle'
+  3752: GetMember
+  3753: SetTarget2
+  3754: GoToLabel 'BL'
+  3760: Play
+  3761: SetTarget ''
+  3765: Push 'myPos'
+  3770: GetVariable
+  3771: Push 'z', 0.0
+  3785: SetMember
+  3786: Push 'myCurve'
+  3791: GetVariable
+  3792: Push 'x', 0.0, 'pSpeedX'
+  3808: GetVariable
+  3809: Subtract
+  3810: Push 'curveAmount'
+  3815: GetVariable
+  3816: Divide
+  3817: SetMember
+  3818: Push 'myCurve'
+  3823: GetVariable
+  3824: Push 'y', 'pSpeedY'
+  3831: GetVariable
+  3832: Push 'curveAmount'
+  3837: GetVariable
+  3838: Divide
+  3839: SetMember
+  3840: Push 'mySpeed'
+  3845: GetVariable
+  3846: Push 'z', 0.0, 'mySpeed'
+  3862: GetVariable
+  3863: Push 'z'
+  3868: GetMember
+  3869: Subtract
+  3870: SetMember
+  3871: Push '_parent'
+  3876: GetVariable
+  3877: Push 'world'
+  3882: GetMember
+  3883: Push 'score', '_parent'
+  3890: GetVariable
+  3891: Push 'world'
+  3896: GetMember
+  3897: Push 'score'
+  3902: GetMember
+  3903: Push '_parent'
+  3908: GetVariable
+  3909: Push 'world'
+  3914: GetMember
+  3915: Push 'hitScore'
+  3920: GetMember
+  3921: Add2
+  3922: SetMember
+  3923: Push '_parent'
+  3928: GetVariable
+  3929: Push 'world'
+  3934: GetMember
+  3935: Push 'hitScore', '_parent'
+  3942: GetVariable
+  3943: Push 'world'
+  3948: GetMember
+  3949: Push 'hitScore'
+  3954: GetMember
+  3955: Push '_parent'
+  3960: GetVariable
+  3961: Push 'world'
+  3966: GetMember
+  3967: Push 'hitDegrade'
+  3972: GetMember
+  3973: Subtract
+  3974: SetMember
+  3975: Push '_parent'
+  3980: GetVariable
+  3981: Push 'world'
+  3986: GetMember
+  3987: Push 'hitScore'
+  3992: GetMember
+  3993: Push 0.0
+  4005: Less2
+  4006: Not
+  4007: If 4039
+  4012: Push '_parent'
+  4017: GetVariable
+  4018: Push 'world'
+  4023: GetMember
+  4024: Push 'hitScore', 0.0
+  4038: SetMember
+  4039: Push 0.1, 'myCurve'
+  4053: GetVariable
+  4054: Push 'x'
+  4059: GetMember
+  4060: Push 1, 'Math'
+  4070: GetVariable
+  4071: Push 'abs'
+  4076: CallMethod
+  4077: Less2
+  4078: Not
+  4079: If 4545
+  4084: Push 0.1, 'myCurve'
+  4098: GetVariable
+  4099: Push 'y'
+  4104: GetMember
+  4105: Push 1, 'Math'
+  4115: GetVariable
+  4116: Push 'abs'
+  4121: CallMethod
+  4122: Less2
+  4123: Not
+  4124: If 4337
+  4129: Push '_parent'
+  4134: GetVariable
+  4135: Push 'world'
+  4140: GetMember
+  4141: Push 'score', '_parent'
+  4148: GetVariable
+  4149: Push 'world'
+  4154: GetMember
+  4155: Push 'score'
+  4160: GetMember
+  4161: Push '_parent'
+  4166: GetVariable
+  4167: Push 'world'
+  4172: GetMember
+  4173: Push 'superCurveBonus'
+  4178: GetMember
+  4179: Add2
+  4180: SetMember
+  4181: Push '_parent'
+  4186: GetVariable
+  4187: Push 'world'
+  4192: GetMember
+  4193: Push 'superCurveBonus', '_parent'
+  4200: GetVariable
+  4201: Push 'world'
+  4206: GetMember
+  4207: Push 'superCurveBonus'
+  4212: GetMember
+  4213: Push '_parent'
+  4218: GetVariable
+  4219: Push 'world'
+  4224: GetMember
+  4225: Push 'superCurveDegrade'
+  4230: GetMember
+  4231: Subtract
+  4232: SetMember
+  4233: Push '_parent'
+  4238: GetVariable
+  4239: Push 'world'
+  4244: GetMember
+  4245: Push 'superCurveBonus'
+  4250: GetMember
+  4251: Push 0.0
+  4263: Less2
+  4264: Not
+  4265: If 4297
+  4270: Push '_parent'
+  4275: GetVariable
+  4276: Push 'world'
+  4281: GetMember
+  4282: Push 'superCurveBonus', 0.0
+  4296: SetMember
+  4297: Push '_parent'
+  4302: GetVariable
+  4303: Push 'bonus'
+  4308: GetMember
+  4309: SetTarget2
+  4310: Push 'bonus', 'Super Curve Bonus!'
+  4317: SetVariable
+  4318: GoToLabel 'bonus'
+  4327: Play
+  4328: SetTarget ''
+  4332: Jump 4540
+  4337: Push '_parent'
+  4342: GetVariable
+  4343: Push 'world'
+  4348: GetMember
+  4349: Push 'score', '_parent'
+  4356: GetVariable
+  4357: Push 'world'
+  4362: GetMember
+  4363: Push 'score'
+  4368: GetMember
+  4369: Push '_parent'
+  4374: GetVariable
+  4375: Push 'world'
+  4380: GetMember
+  4381: Push 'curveBonus'
+  4386: GetMember
+  4387: Add2
+  4388: SetMember
+  4389: Push '_parent'
+  4394: GetVariable
+  4395: Push 'world'
+  4400: GetMember
+  4401: Push 'curveBonus', '_parent'
+  4408: GetVariable
+  4409: Push 'world'
+  4414: GetMember
+  4415: Push 'curveBonus'
+  4420: GetMember
+  4421: Push '_parent'
+  4426: GetVariable
+  4427: Push 'world'
+  4432: GetMember
+  4433: Push 'curveDegrade'
+  4438: GetMember
+  4439: Subtract
+  4440: SetMember
+  4441: Push '_parent'
+  4446: GetVariable
+  4447: Push 'world'
+  4452: GetMember
+  4453: Push 'curveBonus'
+  4458: GetMember
+  4459: Push 0.0
+  4471: Less2
+  4472: Not
+  4473: If 4505
+  4478: Push '_parent'
+  4483: GetVariable
+  4484: Push 'world'
+  4489: GetMember
+  4490: Push 'curveBonus', 0.0
+  4504: SetMember
+  4505: Push '_parent'
+  4510: GetVariable
+  4511: Push 'bonus'
+  4516: GetMember
+  4517: SetTarget2
+  4518: Push 'bonus', 'Curve Bonus!'
+  4525: SetVariable
+  4526: GoToLabel 'bonus'
+  4535: Play
+  4536: SetTarget ''
+  4540: Jump 5046
+  4545: Push 0.05, 'myCurve'
+  4559: GetVariable
+  4560: Push 'y'
+  4565: GetMember
+  4566: Push 1, 'Math'
+  4576: GetVariable
+  4577: Push 'abs'
+  4582: CallMethod
+  4583: Less2
+  4584: Not
+  4585: If 4798
+  4590: Push '_parent'
+  4595: GetVariable
+  4596: Push 'world'
+  4601: GetMember
+  4602: Push 'score', '_parent'
+  4609: GetVariable
+  4610: Push 'world'
+  4615: GetMember
+  4616: Push 'score'
+  4621: GetMember
+  4622: Push '_parent'
+  4627: GetVariable
+  4628: Push 'world'
+  4633: GetMember
+  4634: Push 'curveBonus'
+  4639: GetMember
+  4640: Add2
+  4641: SetMember
+  4642: Push '_parent'
+  4647: GetVariable
+  4648: Push 'world'
+  4653: GetMember
+  4654: Push 'curveBonus', '_parent'
+  4661: GetVariable
+  4662: Push 'world'
+  4667: GetMember
+  4668: Push 'curveBonus'
+  4673: GetMember
+  4674: Push '_parent'
+  4679: GetVariable
+  4680: Push 'world'
+  4685: GetMember
+  4686: Push 'curveDegrade'
+  4691: GetMember
+  4692: Subtract
+  4693: SetMember
+  4694: Push '_parent'
+  4699: GetVariable
+  4700: Push 'world'
+  4705: GetMember
+  4706: Push 'curveBonus'
+  4711: GetMember
+  4712: Push 0.0
+  4724: Less2
+  4725: Not
+  4726: If 4758
+  4731: Push '_parent'
+  4736: GetVariable
+  4737: Push 'world'
+  4742: GetMember
+  4743: Push 'curveBonus', 0.0
+  4757: SetMember
+  4758: Push '_parent'
+  4763: GetVariable
+  4764: Push 'bonus'
+  4769: GetMember
+  4770: SetTarget2
+  4771: Push 'bonus', 'Curve Bonus!'
+  4778: SetVariable
+  4779: GoToLabel 'bonus'
+  4788: Play
+  4789: SetTarget ''
+  4793: Jump 5046
+  4798: Push 0.05, 'myCurve'
+  4812: GetVariable
+  4813: Push 'x'
+  4818: GetMember
+  4819: Push 1, 'Math'
+  4829: GetVariable
+  4830: Push 'abs'
+  4835: CallMethod
+  4836: Less2
+  4837: Not
+  4838: If 5046
+  4843: Push '_parent'
+  4848: GetVariable
+  4849: Push 'world'
+  4854: GetMember
+  4855: Push 'score', '_parent'
+  4862: GetVariable
+  4863: Push 'world'
+  4868: GetMember
+  4869: Push 'score'
+  4874: GetMember
+  4875: Push '_parent'
+  4880: GetVariable
+  4881: Push 'world'
+  4886: GetMember
+  4887: Push 'curveBonus'
+  4892: GetMember
+  4893: Add2
+  4894: SetMember
+  4895: Push '_parent'
+  4900: GetVariable
+  4901: Push 'world'
+  4906: GetMember
+  4907: Push 'curveBonus', '_parent'
+  4914: GetVariable
+  4915: Push 'world'
+  4920: GetMember
+  4921: Push 'curveBonus'
+  4926: GetMember
+  4927: Push '_parent'
+  4932: GetVariable
+  4933: Push 'world'
+  4938: GetMember
+  4939: Push 'curveDegrade'
+  4944: GetMember
+  4945: Subtract
+  4946: SetMember
+  4947: Push '_parent'
+  4952: GetVariable
+  4953: Push 'world'
+  4958: GetMember
+  4959: Push 'curveBonus'
+  4964: GetMember
+  4965: Push 0.0
+  4977: Less2
+  4978: Not
+  4979: If 5011
+  4984: Push '_parent'
+  4989: GetVariable
+  4990: Push 'world'
+  4995: GetMember
+  4996: Push 'curveBonus', 0.0
+  5010: SetMember
+  5011: Push '_parent'
+  5016: GetVariable
+  5017: Push 'bonus'
+  5022: GetMember
+  5023: SetTarget2
+  5024: Push 'bonus', 'Curve Bonus!'
+  5031: SetVariable
+  5032: GoToLabel 'bonus'
+  5041: Play
+  5042: SetTarget ''
+  5046: Push '_parent'
+  5051: GetVariable
+  5052: Push 'score', '_parent'
+  5059: GetVariable
+  5060: Push 'world'
+  5065: GetMember
+  5066: Push 'score'
+  5071: GetMember
+  5072: SetMember
+  5073: Push 1, 0.0, 2, '_parent'
+  5097: GetVariable
+  5098: Push 'pPaddleBounce'
+  5103: GetMember
+  5104: Push 'start'
+  5109: CallMethod
+  5110: Pop
+  5111: Jump 5447
+  5116: Push 'mySpeed'
+  5121: GetVariable
+  5122: Push 'x', 0.0
+  5136: SetMember
+  5137: Push 'mySpeed'
+  5142: GetVariable
+  5143: Push 'y', 0.0
+  5157: SetMember
+  5158: Push 'mySpeed'
+  5163: GetVariable
+  5164: Push 'z', 0.0
+  5178: SetMember
+  5179: Push 'myCurve'
+  5184: GetVariable
+  5185: Push 'x', 0.0
+  5199: SetMember
+  5200: Push 'myCurve'
+  5205: GetVariable
+  5206: Push 'y', 0.0
+  5220: SetMember
+  5221: Play
+  5222: Push '_parent'
+  5227: GetVariable
+  5228: Push 'world'
+  5233: GetMember
+  5234: Push 'playerLives', '_parent'
+  5241: GetVariable
+  5242: Push 'world'
+  5247: GetMember
+  5248: Push 'playerLives'
+  5253: GetMember
+  5254: Push 1
+  5262: Subtract
+  5263: SetMember
+  5264: Push '_parent'
+  5269: GetVariable
+  5270: Push 'playerLives'
+  5275: GetMember
+  5276: SetTarget2
+  5277: Push 'L', '_parent'
+  5284: GetVariable
+  5285: Push 'world'
+  5290: GetMember
+  5291: Push 'playerLives'
+  5296: GetMember
+  5297: Add2
+  5298: GotoFrame2 (1, 0)
+  5302: SetTarget ''
+  5306: Push '_parent'
+  5311: GetVariable
+  5312: Push 'world'
+  5317: GetMember
+  5318: Push 'hitScore', 100
+  5328: SetMember
+  5329: Push '_parent'
+  5334: GetVariable
+  5335: Push 'world'
+  5340: GetMember
+  5341: Push 'curveBonus', 50
+  5351: SetMember
+  5352: Push '_parent'
+  5357: GetVariable
+  5358: Push 'world'
+  5363: GetMember
+  5364: Push 'superCurveBonus', 150
+  5374: SetMember
+  5375: Push '_parent'
+  5380: GetVariable
+  5381: Push 'world'
+  5386: GetMember
+  5387: Push 'accuracyBonus', 100
+  5397: SetMember
+  5398: Push 'ballStop', 1
+  5408: SetVariable
+  5409: Push 1, 0.0, 2, '_parent'
+  5433: GetVariable
+  5434: Push 'missSound'
+  5439: GetMember
+  5440: Push 'start'
+  5445: CallMethod
+  5446: Pop
+  5447: Push 'VisPos'
+  5452: GetVariable
+  5453: Push 'x', 'wx'
+  5460: GetVariable
+  5461: Push 'wx'
+  5466: GetVariable
+  5467: Push 'myPos'
+  5472: GetVariable
+  5473: Push 'x'
+  5478: GetMember
+  5479: Subtract
+  5480: Push 90, 'myPos'
+  5490: GetVariable
+  5491: Push 'z'
+  5496: GetMember
+  5497: Push 'varA'
+  5502: GetVariable
+  5503: Divide
+  5504: Push 1, 'Math'
+  5514: GetVariable
+  5515: Push 'atan'
+  5520: CallMethod
+  5521: Push 180
+  5529: Multiply
+  5530: Push 3.141592653589793
+  5542: Divide
+  5543: Subtract
+  5544: Push 90
+  5552: Divide
+  5553: Multiply
+  5554: Subtract
+  5555: SetMember
+  5556: Push 'VisPos'
+  5561: GetVariable
+  5562: Push 'y', 'wy'
+  5569: GetVariable
+  5570: Push 'wy'
+  5575: GetVariable
+  5576: Push 'myPos'
+  5581: GetVariable
+  5582: Push 'y'
+  5587: GetMember
+  5588: Subtract
+  5589: Push 90, 'myPos'
+  5599: GetVariable
+  5600: Push 'z'
+  5605: GetMember
+  5606: Push 'varA'
+  5611: GetVariable
+  5612: Divide
+  5613: Push 1, 'Math'
+  5623: GetVariable
+  5624: Push 'atan'
+  5629: CallMethod
+  5630: Push 180
+  5638: Multiply
+  5639: Push 3.141592653589793
+  5651: Divide
+  5652: Subtract
+  5653: Push 90
+  5661: Divide
+  5662: Multiply
+  5663: Subtract
+  5664: SetMember
+  5665: Push '', 0.0, 'VisPos'
+  5681: GetVariable
+  5682: Push 'x'
+  5687: GetMember
+  5688: SetProperty
+  5689: Push '', 1, 'VisPos'
+  5701: GetVariable
+  5702: Push 'y'
+  5707: GetMember
+  5708: SetProperty
+  5709: Push '', 9, '', 8, 'swidth'
+  5728: GetVariable
+  5729: Push 90, 'myPos'
+  5739: GetVariable
+  5740: Push 'z'
+  5745: GetMember
+  5746: Push 'varA'
+  5751: GetVariable
+  5752: Divide
+  5753: Push 1, 'Math'
+  5763: GetVariable
+  5764: Push 'atan'
+  5769: CallMethod
+  5770: Push 180
+  5778: Multiply
+  5779: Push 3.141592653589793
+  5791: Divide
+  5792: Subtract
+  5793: Push 90
+  5801: Divide
+  5802: Multiply
+  5803: StoreRegister 0
+  5807: SetProperty
+  5808: Push r0
+  5813: SetProperty
+  5814: Push '_parent'
+  5819: GetVariable
+  5820: Push 'ballPosX', 'myPos'
+  5827: GetVariable
+  5828: Push 'x'
+  5833: GetMember
+  5834: SetMember
+  5835: Push '_parent'
+  5840: GetVariable
+  5841: Push 'ballPosY', 'myPos'
+  5848: GetVariable
+  5849: Push 'y'
+  5854: GetMember
+  5855: SetMember
+  5856: Push '_parent'
+  5861: GetVariable
+  5862: Push 'ballPosZ', 'myPos'
+  5869: GetVariable
+  5870: Push 'z'
+  5875: GetMember
+  5876: SetMember
+  5877: Push '_parent'
+  5882: GetVariable
+  5883: Push 'ballDirX', 'mySpeed'
+  5890: GetVariable
+  5891: Push 'x'
+  5896: GetMember
+  5897: SetMember
+  5898: Push '_parent'
+  5903: GetVariable
+  5904: Push 'ballDirY', 'mySpeed'
+  5911: GetVariable
+  5912: Push 'y'
+  5917: GetMember
+  5918: SetMember
+  5919: Push '_parent'
+  5924: GetVariable
+  5925: Push 'ballDirZ', 'mySpeed'
+  5932: GetVariable
+  5933: Push 'z'
+  5938: GetMember
+  5939: SetMember
+  5940: Push 'mySpeed'
+  5945: GetVariable
+  5946: Push 'z'
+  5951: GetMember
+  5952: Push 0.0
+  5964: Equals2
+  5965: Not
+  5966: PushDuplicate
+  5967: Not
+  5968: If 6002
+  5973: Pop
+  5974: Push 0.0, '_parent'
+  5988: GetVariable
+  5989: Push 'world'
+  5994: GetMember
+  5995: Push 'bonusDisplay'
+  6000: GetMember
+  6001: Less2
+  6002: Not
+  6003: If 6050
+  6008: Push '_parent'
+  6013: GetVariable
+  6014: Push 'world'
+  6019: GetMember
+  6020: Push 'bonus', '_parent'
+  6027: GetVariable
+  6028: Push 'world'
+  6033: GetMember
+  6034: Push 'bonus'
+  6039: GetMember
+  6040: Push 1
+  6048: Subtract
+  6049: SetMember
+  6050: Push '_parent'
+  6055: GetVariable
+  6056: Push 'world'
+  6061: GetMember
+  6062: Push 'bonus'
+  6067: GetMember
+  6068: Push 0.0
+  6080: Less2
+  6081: Not
+  6082: If 6179
+  6087: Push '_parent'
+  6092: GetVariable
+  6093: Push 'world'
+  6098: GetMember
+  6099: Push 'bonus', 10
+  6109: SetMember
+  6110: Push '_parent'
+  6115: GetVariable
+  6116: Push 'world'
+  6121: GetMember
+  6122: Push 'bonusDisplay', '_parent'
+  6129: GetVariable
+  6130: Push 'world'
+  6135: GetMember
+  6136: Push 'bonusDisplay'
+  6141: GetMember
+  6142: Push 25
+  6150: Subtract
+  6151: SetMember
+  6152: Push '_parent'
+  6157: GetVariable
+  6158: Push 'bonusScore', '_parent'
+  6165: GetVariable
+  6166: Push 'world'
+  6171: GetMember
+  6172: Push 'bonusDisplay'
+  6177: GetMember
+  6178: SetMember
+  6179: End
+
+================ Main_Frame_92_Clip_char80_d20_on_mouseDown (2510 bytes) ================
+  0000: ConstantPool (33 strings)
+  0295: Push 'mySpeed'
+  0300: GetVariable
+  0301: Push 'z'
+  0306: GetMember
+  0307: Push 0.0
+  0319: Equals2
+  0320: Not
+  0321: If 2509
+  0326: Push '_parent'
+  0331: GetVariable
+  0332: Push 'userPaddle'
+  0337: GetMember
+  0338: Push 1, 'hitTest'
+  0348: CallFunction
+  0349: Not
+  0350: If 2509
+  0355: Push 'pPosX'
+  0360: GetVariable
+  0361: Push 7
+  0369: Add2
+  0370: Push 'myPos'
+  0375: GetVariable
+  0376: Push 'x'
+  0381: GetMember
+  0382: Less2
+  0383: Not
+  0384: If 498
+  0389: Push 'myPos'
+  0394: GetVariable
+  0395: Push 'y'
+  0400: GetMember
+  0401: Push 'pPosY'
+  0406: GetVariable
+  0407: Less2
+  0408: Not
+  0409: If 443
+  0414: Push '_parent'
+  0419: GetVariable
+  0420: Push 'userPaddle'
+  0425: GetMember
+  0426: SetTarget2
+  0427: GoToLabel 'UR'
+  0433: Play
+  0434: SetTarget ''
+  0438: Jump 493
+  0443: Push 'myPos'
+  0448: GetVariable
+  0449: Push 'y'
+  0454: GetMember
+  0455: Push 'pPosY'
+  0460: GetVariable
+  0461: Less2
+  0462: Not
+  0463: Not
+  0464: If 493
+  0469: Push '_parent'
+  0474: GetVariable
+  0475: Push 'userPaddle'
+  0480: GetMember
+  0481: SetTarget2
+  0482: GoToLabel 'BR'
+  0488: Play
+  0489: SetTarget ''
+  0493: Jump 1140
+  0498: Push 'myPos'
+  0503: GetVariable
+  0504: Push 'x'
+  0509: GetMember
+  0510: Push 'pPosX'
+  0515: GetVariable
+  0516: Push 7
+  0524: Subtract
+  0525: Less2
+  0526: Not
+  0527: If 641
+  0532: Push 'myPos'
+  0537: GetVariable
+  0538: Push 'y'
+  0543: GetMember
+  0544: Push 'pPosY'
+  0549: GetVariable
+  0550: Less2
+  0551: Not
+  0552: If 586
+  0557: Push '_parent'
+  0562: GetVariable
+  0563: Push 'userPaddle'
+  0568: GetMember
+  0569: SetTarget2
+  0570: GoToLabel 'UL'
+  0576: Play
+  0577: SetTarget ''
+  0581: Jump 636
+  0586: Push 'myPos'
+  0591: GetVariable
+  0592: Push 'y'
+  0597: GetMember
+  0598: Push 'pPosY'
+  0603: GetVariable
+  0604: Less2
+  0605: Not
+  0606: Not
+  0607: If 636
+  0612: Push '_parent'
+  0617: GetVariable
+  0618: Push 'userPaddle'
+  0623: GetMember
+  0624: SetTarget2
+  0625: GoToLabel 'BL'
+  0631: Play
+  0632: SetTarget ''
+  0636: Jump 1140
+  0641: Push 'pPosX'
+  0646: GetVariable
+  0647: Push 7
+  0655: Add2
+  0656: Push 'myPos'
+  0661: GetVariable
+  0662: Push 'x'
+  0667: GetMember
+  0668: Less2
+  0669: Not
+  0670: Not
+  0671: If 1140
+  0676: Push 'pPosY'
+  0681: GetVariable
+  0682: Push 5
+  0690: Add2
+  0691: Push 'myPos'
+  0696: GetVariable
+  0697: Push 'y'
+  0702: GetMember
+  0703: Less2
+  0704: Not
+  0705: Not
+  0706: If 1061
+  0711: Push 'myPos'
+  0716: GetVariable
+  0717: Push 'y'
+  0722: GetMember
+  0723: Push 'pPosY'
+  0728: GetVariable
+  0729: Push 5
+  0737: Subtract
+  0738: Less2
+  0739: Not
+  0740: Not
+  0741: If 977
+  0746: Push '_parent'
+  0751: GetVariable
+  0752: Push 'userPaddle'
+  0757: GetMember
+  0758: SetTarget2
+  0759: GoToLabel 'C'
+  0764: Play
+  0765: SetTarget ''
+  0769: Push '_parent'
+  0774: GetVariable
+  0775: Push 'world'
+  0780: GetMember
+  0781: Push 'score', '_parent'
+  0788: GetVariable
+  0789: Push 'world'
+  0794: GetMember
+  0795: Push 'score'
+  0800: GetMember
+  0801: Push '_parent'
+  0806: GetVariable
+  0807: Push 'world'
+  0812: GetMember
+  0813: Push 'accuracyBonus'
+  0818: GetMember
+  0819: Add2
+  0820: SetMember
+  0821: Push '_parent'
+  0826: GetVariable
+  0827: Push 'world'
+  0832: GetMember
+  0833: Push 'accuracyBonus', '_parent'
+  0840: GetVariable
+  0841: Push 'world'
+  0846: GetMember
+  0847: Push 'accuracyBonus'
+  0852: GetMember
+  0853: Push '_parent'
+  0858: GetVariable
+  0859: Push 'world'
+  0864: GetMember
+  0865: Push 'accuracyDegrade'
+  0870: GetMember
+  0871: Subtract
+  0872: SetMember
+  0873: Push '_parent'
+  0878: GetVariable
+  0879: Push 'world'
+  0884: GetMember
+  0885: Push 'accuracyBonus'
+  0890: GetMember
+  0891: Push 0.0
+  0903: Less2
+  0904: Not
+  0905: If 937
+  0910: Push '_parent'
+  0915: GetVariable
+  0916: Push 'world'
+  0921: GetMember
+  0922: Push 'accuracyBonus', 0.0
+  0936: SetMember
+  0937: Push '_parent'
+  0942: GetVariable
+  0943: Push 'bonus'
+  0948: GetMember
+  0949: SetTarget2
+  0950: Push 'bonus', 'Accuracy Bonus!'
+  0957: SetVariable
+  0958: GoToLabel 'bonus'
+  0967: Play
+  0968: SetTarget ''
+  0972: Jump 1056
+  0977: Push 'myPos'
+  0982: GetVariable
+  0983: Push 'x'
+  0988: GetMember
+  0989: Push 'pPosX'
+  0994: GetVariable
+  0995: Less2
+  0996: Not
+  0997: Not
+  0998: If 1032
+  1003: Push '_parent'
+  1008: GetVariable
+  1009: Push 'userPaddle'
+  1014: GetMember
+  1015: SetTarget2
+  1016: GoToLabel 'UR'
+  1022: Play
+  1023: SetTarget ''
+  1027: Jump 1056
+  1032: Push '_parent'
+  1037: GetVariable
+  1038: Push 'userPaddle'
+  1043: GetMember
+  1044: SetTarget2
+  1045: GoToLabel 'UL'
+  1051: Play
+  1052: SetTarget ''
+  1056: Jump 1140
+  1061: Push 'myPos'
+  1066: GetVariable
+  1067: Push 'x'
+  1072: GetMember
+  1073: Push 'pPosX'
+  1078: GetVariable
+  1079: Less2
+  1080: Not
+  1081: Not
+  1082: If 1116
+  1087: Push '_parent'
+  1092: GetVariable
+  1093: Push 'userPaddle'
+  1098: GetMember
+  1099: SetTarget2
+  1100: GoToLabel 'BR'
+  1106: Play
+  1107: SetTarget ''
+  1111: Jump 1140
+  1116: Push '_parent'
+  1121: GetVariable
+  1122: Push 'userPaddle'
+  1127: GetMember
+  1128: SetTarget2
+  1129: GoToLabel 'BL'
+  1135: Play
+  1136: SetTarget ''
+  1140: Push 'mySpeed'
+  1145: GetVariable
+  1146: Push 'z', 'speed'
+  1153: GetVariable
+  1154: SetMember
+  1155: Push 'myCurve'
+  1160: GetVariable
+  1161: Push 'x', 0.0, 'pSpeedX'
+  1177: GetVariable
+  1178: Subtract
+  1179: Push 'curveAmount'
+  1184: GetVariable
+  1185: Divide
+  1186: SetMember
+  1187: Push 'myCurve'
+  1192: GetVariable
+  1193: Push 'y', 'pSpeedY'
+  1200: GetVariable
+  1201: Push 'curveAmount'
+  1206: GetVariable
+  1207: Divide
+  1208: SetMember
+  1209: Push 'myCurve'
+  1214: GetVariable
+  1215: Push 'x'
+  1220: GetMember
+  1221: Push 1, 'Math'
+  1231: GetVariable
+  1232: Push 'abs'
+  1237: CallMethod
+  1238: Push 0.01
+  1250: Less2
+  1251: Not
+  1252: If 1323
+  1257: Push 'pPosX'
+  1262: GetVariable
+  1263: Push 'wx'
+  1268: GetVariable
+  1269: Less2
+  1270: Not
+  1271: If 1302
+  1276: Push 'myCurve'
+  1281: GetVariable
+  1282: Push 'x', 0.01
+  1296: SetMember
+  1297: Jump 1323
+  1302: Push 'myCurve'
+  1307: GetVariable
+  1308: Push 'x', -0.01
+  1322: SetMember
+  1323: Push 'myCurve'
+  1328: GetVariable
+  1329: Push 'y'
+  1334: GetMember
+  1335: Push 1, 'Math'
+  1345: GetVariable
+  1346: Push 'abs'
+  1351: CallMethod
+  1352: Push 0.01
+  1364: Less2
+  1365: Not
+  1366: If 1437
+  1371: Push 'wy'
+  1376: GetVariable
+  1377: Push 'pPosY'
+  1382: GetVariable
+  1383: Less2
+  1384: Not
+  1385: If 1416
+  1390: Push 'myCurve'
+  1395: GetVariable
+  1396: Push 'y', 0.01
+  1410: SetMember
+  1411: Jump 1437
+  1416: Push 'myCurve'
+  1421: GetVariable
+  1422: Push 'y', -0.01
+  1436: SetMember
+  1437: Push 0.1, 'myCurve'
+  1451: GetVariable
+  1452: Push 'x'
+  1457: GetMember
+  1458: Push 1, 'Math'
+  1468: GetVariable
+  1469: Push 'abs'
+  1474: CallMethod
+  1475: Less2
+  1476: Not
+  1477: If 1943
+  1482: Push 0.1, 'myCurve'
+  1496: GetVariable
+  1497: Push 'y'
+  1502: GetMember
+  1503: Push 1, 'Math'
+  1513: GetVariable
+  1514: Push 'abs'
+  1519: CallMethod
+  1520: Less2
+  1521: Not
+  1522: If 1735
+  1527: Push '_parent'
+  1532: GetVariable
+  1533: Push 'world'
+  1538: GetMember
+  1539: Push 'score', '_parent'
+  1546: GetVariable
+  1547: Push 'world'
+  1552: GetMember
+  1553: Push 'score'
+  1558: GetMember
+  1559: Push '_parent'
+  1564: GetVariable
+  1565: Push 'world'
+  1570: GetMember
+  1571: Push 'superCurveBonus'
+  1576: GetMember
+  1577: Add2
+  1578: SetMember
+  1579: Push '_parent'
+  1584: GetVariable
+  1585: Push 'world'
+  1590: GetMember
+  1591: Push 'superCurveBonus', '_parent'
+  1598: GetVariable
+  1599: Push 'world'
+  1604: GetMember
+  1605: Push 'superCurveBonus'
+  1610: GetMember
+  1611: Push '_parent'
+  1616: GetVariable
+  1617: Push 'world'
+  1622: GetMember
+  1623: Push 'superCurveDegrade'
+  1628: GetMember
+  1629: Subtract
+  1630: SetMember
+  1631: Push '_parent'
+  1636: GetVariable
+  1637: Push 'world'
+  1642: GetMember
+  1643: Push 'superCurveBonus'
+  1648: GetMember
+  1649: Push 0.0
+  1661: Less2
+  1662: Not
+  1663: If 1695
+  1668: Push '_parent'
+  1673: GetVariable
+  1674: Push 'world'
+  1679: GetMember
+  1680: Push 'superCurveBonus', 0.0
+  1694: SetMember
+  1695: Push '_parent'
+  1700: GetVariable
+  1701: Push 'bonus'
+  1706: GetMember
+  1707: SetTarget2
+  1708: Push 'bonus', 'Super Curve Bonus!'
+  1715: SetVariable
+  1716: GoToLabel 'bonus'
+  1725: Play
+  1726: SetTarget ''
+  1730: Jump 1938
+  1735: Push '_parent'
+  1740: GetVariable
+  1741: Push 'world'
+  1746: GetMember
+  1747: Push 'score', '_parent'
+  1754: GetVariable
+  1755: Push 'world'
+  1760: GetMember
+  1761: Push 'score'
+  1766: GetMember
+  1767: Push '_parent'
+  1772: GetVariable
+  1773: Push 'world'
+  1778: GetMember
+  1779: Push 'curveBonus'
+  1784: GetMember
+  1785: Add2
+  1786: SetMember
+  1787: Push '_parent'
+  1792: GetVariable
+  1793: Push 'world'
+  1798: GetMember
+  1799: Push 'curveBonus', '_parent'
+  1806: GetVariable
+  1807: Push 'world'
+  1812: GetMember
+  1813: Push 'curveBonus'
+  1818: GetMember
+  1819: Push '_parent'
+  1824: GetVariable
+  1825: Push 'world'
+  1830: GetMember
+  1831: Push 'curveDegrade'
+  1836: GetMember
+  1837: Subtract
+  1838: SetMember
+  1839: Push '_parent'
+  1844: GetVariable
+  1845: Push 'world'
+  1850: GetMember
+  1851: Push 'curveBonus'
+  1856: GetMember
+  1857: Push 0.0
+  1869: Less2
+  1870: Not
+  1871: If 1903
+  1876: Push '_parent'
+  1881: GetVariable
+  1882: Push 'world'
+  1887: GetMember
+  1888: Push 'curveBonus', 0.0
+  1902: SetMember
+  1903: Push '_parent'
+  1908: GetVariable
+  1909: Push 'bonus'
+  1914: GetMember
+  1915: SetTarget2
+  1916: Push 'bonus', 'Curve Bonus!'
+  1923: SetVariable
+  1924: GoToLabel 'bonus'
+  1933: Play
+  1934: SetTarget ''
+  1938: Jump 2444
+  1943: Push 0.05, 'myCurve'
+  1957: GetVariable
+  1958: Push 'y'
+  1963: GetMember
+  1964: Push 1, 'Math'
+  1974: GetVariable
+  1975: Push 'abs'
+  1980: CallMethod
+  1981: Less2
+  1982: Not
+  1983: If 2196
+  1988: Push '_parent'
+  1993: GetVariable
+  1994: Push 'world'
+  1999: GetMember
+  2000: Push 'score', '_parent'
+  2007: GetVariable
+  2008: Push 'world'
+  2013: GetMember
+  2014: Push 'score'
+  2019: GetMember
+  2020: Push '_parent'
+  2025: GetVariable
+  2026: Push 'world'
+  2031: GetMember
+  2032: Push 'curveBonus'
+  2037: GetMember
+  2038: Add2
+  2039: SetMember
+  2040: Push '_parent'
+  2045: GetVariable
+  2046: Push 'world'
+  2051: GetMember
+  2052: Push 'curveBonus', '_parent'
+  2059: GetVariable
+  2060: Push 'world'
+  2065: GetMember
+  2066: Push 'curveBonus'
+  2071: GetMember
+  2072: Push '_parent'
+  2077: GetVariable
+  2078: Push 'world'
+  2083: GetMember
+  2084: Push 'curveDegrade'
+  2089: GetMember
+  2090: Subtract
+  2091: SetMember
+  2092: Push '_parent'
+  2097: GetVariable
+  2098: Push 'world'
+  2103: GetMember
+  2104: Push 'curveBonus'
+  2109: GetMember
+  2110: Push 0.0
+  2122: Less2
+  2123: Not
+  2124: If 2156
+  2129: Push '_parent'
+  2134: GetVariable
+  2135: Push 'world'
+  2140: GetMember
+  2141: Push 'curveBonus', 0.0
+  2155: SetMember
+  2156: Push '_parent'
+  2161: GetVariable
+  2162: Push 'bonus'
+  2167: GetMember
+  2168: SetTarget2
+  2169: Push 'bonus', 'Curve Bonus!'
+  2176: SetVariable
+  2177: GoToLabel 'bonus'
+  2186: Play
+  2187: SetTarget ''
+  2191: Jump 2444
+  2196: Push 0.05, 'myCurve'
+  2210: GetVariable
+  2211: Push 'x'
+  2216: GetMember
+  2217: Push 1, 'Math'
+  2227: GetVariable
+  2228: Push 'abs'
+  2233: CallMethod
+  2234: Less2
+  2235: Not
+  2236: If 2444
+  2241: Push '_parent'
+  2246: GetVariable
+  2247: Push 'world'
+  2252: GetMember
+  2253: Push 'score', '_parent'
+  2260: GetVariable
+  2261: Push 'world'
+  2266: GetMember
+  2267: Push 'score'
+  2272: GetMember
+  2273: Push '_parent'
+  2278: GetVariable
+  2279: Push 'world'
+  2284: GetMember
+  2285: Push 'curveBonus'
+  2290: GetMember
+  2291: Add2
+  2292: SetMember
+  2293: Push '_parent'
+  2298: GetVariable
+  2299: Push 'world'
+  2304: GetMember
+  2305: Push 'curveBonus', '_parent'
+  2312: GetVariable
+  2313: Push 'world'
+  2318: GetMember
+  2319: Push 'curveBonus'
+  2324: GetMember
+  2325: Push '_parent'
+  2330: GetVariable
+  2331: Push 'world'
+  2336: GetMember
+  2337: Push 'curveDegrade'
+  2342: GetMember
+  2343: Subtract
+  2344: SetMember
+  2345: Push '_parent'
+  2350: GetVariable
+  2351: Push 'world'
+  2356: GetMember
+  2357: Push 'curveBonus'
+  2362: GetMember
+  2363: Push 0.0
+  2375: Less2
+  2376: Not
+  2377: If 2409
+  2382: Push '_parent'
+  2387: GetVariable
+  2388: Push 'world'
+  2393: GetMember
+  2394: Push 'curveBonus', 0.0
+  2408: SetMember
+  2409: Push '_parent'
+  2414: GetVariable
+  2415: Push 'bonus'
+  2420: GetMember
+  2421: SetTarget2
+  2422: Push 'bonus', 'Curve Bonus!'
+  2429: SetVariable
+  2430: GoToLabel 'bonus'
+  2439: Play
+  2440: SetTarget ''
+  2444: Push '_parent'
+  2449: GetVariable
+  2450: Push 'score', '_parent'
+  2457: GetVariable
+  2458: Push 'world'
+  2463: GetMember
+  2464: Push 'score'
+  2469: GetMember
+  2470: SetMember
+  2471: Push 1, 0.0, 2, '_parent'
+  2495: GetVariable
+  2496: Push 'pPaddleBounce'
+  2501: GetMember
+  2502: Push 'start'
+  2507: CallMethod
+  2508: Pop
+  2509: End
+
+================ Main_Frame_96_Serve (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Main_Frame_101_GameOver (126 bytes) ================
+  0000: ConstantPool (8 strings)
+  0073: Push 'loading', 'yes'
+  0080: SetVariable
+  0081: Push 'checkscore.php?Score=', 'world'
+  0088: GetVariable
+  0089: Push 'score'
+  0094: GetMember
+  0095: Add2
+  0096: Push '&Level='
+  0101: Add2
+  0102: Push 'world'
+  0107: GetVariable
+  0108: Push 'level'
+  0113: GetMember
+  0114: Add2
+  0115: Push '_parent'
+  0120: GetVariable
+  0121: GetURL2 192
+  0125: End
+
+================ Main_Frame_103_GameOver (150 bytes) ================
+  0000: ConstantPool (4 strings)
+  0024: Push 'loading'
+  0029: GetVariable
+  0030: Push 'no'
+  0035: Equals2
+  0036: Not
+  0037: If 125
+  0042: Push 0.0, 'winner'
+  0056: GetVariable
+  0057: Less2
+  0058: Not
+  0059: If 82
+  0064: Push 'winner', null
+  0070: SetVariable
+  0071: GotoFrame 103
+  0076: Play
+  0077: Jump 120
+  0082: Push 'winner'
+  0087: GetVariable
+  0088: Push 0.0
+  0100: Equals2
+  0101: Not
+  0102: If 120
+  0107: Push 'winner', null
+  0113: SetVariable
+  0114: GotoFrame 110
+  0119: Play
+  0120: Jump 149
+  0125: Push '', 4
+  0135: GetProperty
+  0136: Push 1
+  0144: Subtract
+  0145: GotoFrame2 (1, 0)
+  0149: End
+
+================ Main_Frame_108_Winner (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Main_Frame_110_Submit (63 bytes) ================
+  0000: Push 'loading'
+  0012: GetVariable
+  0013: Push 'no'
+  0020: Equals2
+  0021: Not
+  0022: If 38
+  0027: GotoFrame 13
+  0032: Play
+  0033: Jump 62
+  0038: Push '', 4
+  0048: GetProperty
+  0049: Push 1
+  0057: Subtract
+  0058: GotoFrame2 (1, 0)
+  0062: End
+
+================ Main_Frame_115_End (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_59_Frame_9_N (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_59_Frame_19_UR (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_59_Frame_29_UL (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_59_Frame_39_BL (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_59_Frame_49_BR (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_59_Frame_59_C (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_62_Frame_1_ (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_62_Frame_70_bonus (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_66_Frame_5_L5 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_66_Frame_10_L4 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_66_Frame_15_L3 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_66_Frame_20_L2 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_66_Frame_25_L1 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_66_Frame_30_L0 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_5_L5 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_10_L4 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_15_L3 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_20_L2 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_25_L1 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_68_Frame_30_L0 (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_75_Frame_9_N (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_75_Frame_19_UR (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_75_Frame_29_UL (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_75_Frame_39_BL (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_75_Frame_49_BR (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_75_Frame_59_C (7 bytes) ================
+  0000: GotoFrame 0
+  0005: Play
+  0006: End
+
+================ Sprite_80_Frame_1_ (2 bytes) ================
+  0000: Stop
+  0001: End
+
+================ Sprite_80_Frame_20_ (396 bytes) ================
+  0000: ConstantPool (12 strings)
+  0108: Push '_parent'
+  0113: GetVariable
+  0114: Push 'world'
+  0119: GetMember
+  0120: Push 'enemyLives'
+  0125: GetMember
+  0126: Push 1
+  0134: Less2
+  0135: Not
+  0136: If 296
+  0141: Push '_parent'
+  0146: GetVariable
+  0147: SetTarget2
+  0148: Push 'world'
+  0153: GetVariable
+  0154: Push 'level', 'world'
+  0161: GetVariable
+  0162: Push 'level'
+  0167: GetMember
+  0168: Push 1
+  0176: Add2
+  0177: SetMember
+  0178: Push 'level', 'Level ', 'world'
+  0187: GetVariable
+  0188: Push 'level'
+  0193: GetMember
+  0194: Add2
+  0195: SetVariable
+  0196: Push 'levelNumber', 'world'
+  0203: GetVariable
+  0204: Push 'level'
+  0209: GetMember
+  0210: SetVariable
+  0211: Push 'world'
+  0216: GetVariable
+  0217: Push 'enemyLives', 3
+  0227: SetMember
+  0228: Push 'world'
+  0233: GetVariable
+  0234: Push 'score', 'world'
+  0241: GetVariable
+  0242: Push 'score'
+  0247: GetMember
+  0248: Push 'world'
+  0253: GetVariable
+  0254: Push 'bonusDisplay'
+  0259: GetMember
+  0260: Add2
+  0261: SetMember
+  0262: Push 'score', 'world'
+  0269: GetVariable
+  0270: Push 'score'
+  0275: GetMember
+  0276: SetVariable
+  0277: GoToLabel 'Level'
+  0286: Play
+  0287: SetTarget ''
+  0291: Jump 395
+  0296: Push '_parent'
+  0301: GetVariable
+  0302: Push 'world'
+  0307: GetMember
+  0308: Push 'playerLives'
+  0313: GetMember
+  0314: Push 1
+  0322: Less2
+  0323: Not
+  0324: If 374
+  0329: Push '_parent'
+  0334: GetVariable
+  0335: SetTarget2
+  0336: Push 'bonusScore', ''
+  0343: SetVariable
+  0344: Push 'bonusWord', ''
+  0351: SetVariable
+  0352: GoToLabel 'GameOver'
+  0364: Play
+  0365: SetTarget ''
+  0369: Jump 395
+  0374: Push '_parent'
+  0379: GetVariable
+  0380: SetTarget2
+  0381: GoToLabel 'Serve'
+  0390: Play
+  0391: SetTarget ''
+  0395: End

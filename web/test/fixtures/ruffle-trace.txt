@@ -1,0 +1,305 @@
+AUTOSERVE
+EF ring f=96
+EF enemy f=96 x=175.5 y=125.5
+EF user f=96 x=55
+EF ball f=96 z=2 x=175.8 stop= pX=55 _x=175.75
+EF ring f=96
+EF enemy f=96 x=175.517647058824 y=125.488235294118
+EF user f=96 x=55
+EF ball f=96 z=4 x=176.398804780877 stop= pX=55 _x=176.3
+EF ring f=96
+EF enemy f=96 x=175.569479866003 y=125.453680089331
+EF user f=96 x=55
+EF ball f=96 z=6 x=177.295223885335 stop= pX=55 _x=177.05
+EF ring f=96
+EF enemy f=96 x=175.670994220081 y=125.386003853279
+EF user f=96 x=55
+EF ball f=96 z=8 x=178.488071598939 stop= pX=55 _x=178
+EF ring f=96
+EF enemy f=96 x=175.836704654132 y=125.275530230579
+EF user f=96 x=55
+EF ball f=96 z=10 x=179.976166931215 stop= pX=55 _x=179.05
+EF ring f=96
+EF enemy f=96 x=176.080202435137 y=125.113198376575
+EF user f=96 x=55
+EF ball f=96 z=12 x=181.758333596827 stop= pX=55 _x=180.25
+EF ring f=96
+EF enemy f=96 x=176.41421015053 y=124.890526566313
+EF user f=96 x=55
+EF ball f=96 z=14 x=183.83339999684 stop= pX=55 _x=181.55
+EF ring f=96
+EF enemy f=96 x=176.850633082666 y=124.599577944889
+EF user f=96 x=55
+EF ball f=96 z=16 x=186.20019920004 stop= pX=55 _x=182.95
+EF ring f=96
+EF enemy f=96 x=177.400607560159 y=124.232928293227
+EF user f=96 x=55
+EF ball f=96 z=18 x=188.857568924342 stop= pX=55 _x=184.35
+EF ring f=96
+EF enemy f=96 x=178.074546463934 y=123.78363569071
+EF user f=96 x=55
+EF ball f=96 z=20 x=191.804351518269 stop= pX=55 _x=185.85
+EF ring f=96
+EF enemy f=96 x=178.882182055366 y=123.24521196309
+EF user f=96 x=55
+EF ball f=96 z=22 x=195.039393942499 stop= pX=55 _x=187.35
+EF ring f=96
+EF enemy f=96 x=179.832606284021 y=122.611595810653
+EF user f=96 x=55
+EF ball f=96 z=24 x=198.561547751493 stop= pX=55 _x=188.9
+EF ring f=96
+EF enemy f=96 x=180.934308723284 y=121.877127517811
+EF user f=96 x=55
+EF ball f=96 z=26 x=202.369669075193 stop= pX=55 _x=190.4
+EF ring f=96
+EF enemy f=96 x=182.195212273396 y=121.036525151069
+EF user f=96 x=55
+EF ball f=96 z=28 x=206.462618600789 stop= pX=55 _x=192
+EF ring f=96
+EF enemy f=96 x=183.622706763243 y=120.084862157838
+EF user f=96 x=55
+EF ball f=96 z=30 x=210.839261554571 stop= pX=55 _x=193.55
+EF ring f=96
+EF enemy f=96 x=185.223680574497 y=119.017546283668
+EF user f=96 x=55
+EF ball f=96 z=32 x=215.498467683836 stop= pX=55 _x=195.1
+EF ring f=96
+EF enemy f=96 x=187.004550404458 y=117.830299730361
+EF user f=96 x=55
+EF ball f=96 z=34 x=220.43911123888 stop= pX=55 _x=196.65
+EF ring f=96
+EF enemy f=96 x=188.971289277072 y=116.519140481952
+EF user f=96 x=55
+EF ball f=96 z=36 x=225.66007095506 stop= pX=55 _x=198.2
+EF ring f=96
+EF enemy f=96 x=191.129452905188 y=115.080364729874
+EF user f=96 x=55
+EF ball f=96 z=38 x=231.16023003492 stop= pX=55 _x=199.75
+EF ring f=96
+EF enemy f=96 x=193.484204501055 y=113.51053033263
+EF user f=96 x=55
+EF ball f=96 z=40 x=236.938476130399 stop= pX=55 _x=201.3
+EF ring f=96
+EF enemy f=96 x=196.040338126311 y=111.806441249126
+EF user f=96 x=55
+EF ball f=96 z=42 x=242.993701325098 stop= pX=55 _x=202.85
+EF ring f=96
+EF enemy f=96 x=198.802300667416 y=109.96513288839
+EF user f=96 x=55
+EF ball f=96 z=44 x=249.324802116632 stop= pX=55 _x=204.35
+EF ring f=96
+EF enemy f=96 x=201.77421251737 y=107.983858321754
+EF user f=96 x=55
+EF ball f=96 z=46 x=255.930679399036 stop= pX=55 _x=205.9
+EF ring f=96
+EF enemy f=96 x=204.959887039821 y=105.860075306786
+EF user f=96 x=55
+EF ball f=96 z=48 x=262.810238445255 stop= pX=55 _x=207.4
+EF ring f=96
+EF enemy f=96 x=208.362848887199 y=103.591434075201
+EF user f=96 x=55
+EF ball f=96 z=50 x=269.962388889696 stop= pX=55 _x=208.9
+EF ring f=96
+EF enemy f=96 x=211.986351240287 y=101.175765839809
+EF user f=96 x=55
+EF ball f=96 z=52 x=277.386044710852 stop= pX=55 _x=210.4
+EF ring f=96
+EF enemy f=96 x=215.833392032673 y=98.6110719782178
+EF user f=96 x=55
+EF ball f=96 z=54 x=285.080124213996 stop= pX=55 _x=211.9
+EF ring f=96
+EF enemy f=96 x=219.90672921981 y=95.8955138534601
+EF user f=96 x=55
+EF ball f=96 z=56 x=293.043550013941 stop= pX=55 _x=213.4
+EF ring f=96
+EF enemy f=96 x=224.208895148876 y=93.0274032340824
+EF user f=96 x=55
+EF ball f=96 z=58 x=301.275249017869 stop= pX=55 _x=214.85
+EF ring f=96
+EF enemy f=96 x=228.742210082347 y=90.0051932784356
+EF user f=96 x=55
+EF ball f=96 z=60 x=309.774152408236 stop= pX=55 _x=216.3
+EF ring f=96
+EF enemy f=96 x=233.508794925046 y=87.0637113208806
+EF user f=96 x=55
+EF ball f=96 z=62 x=311 stop= pX=55 _x=215.55
+EF ring f=96
+EF enemy f=96 x=238.067101105926 y=84.6198506628324
+EF user f=96 x=55
+EF ball f=96 z=64 x=302.455856373414 stop= pX=55 _x=212
+EF ring f=96
+EF enemy f=96 x=241.85467494519 y=82.6356767340882
+EF user f=96 x=55
+EF ball f=96 z=66 x=294.131732259689 stop= pX=55 _x=208.7
+EF ring f=96
+EF enemy f=96 x=244.92979596369 y=81.0755209226161
+EF user f=96 x=55
+EF ball f=96 z=68 x=286.026751087058 stop= pX=55 _x=205.65
+EF ring f=96
+EF enemy f=96 x=247.347263912123 y=79.9058471453963
+EF user f=96 x=55
+EF ball f=96 z=70 x=278.140039776077 stop= pX=55 _x=202.75
+EF ring f=96
+EF enemy f=96 x=249.158603668826 y=79.0951262685845
+EF user f=96 x=55
+EF ball f=96 z=72 x=270.470728725702 stop= pX=55 _x=200.1
+EF ring f=96
+EF enemy f=96 x=250.412258083937 y=78.6137179152703
+EF user f=96 x=55
+EF ball f=96 z=74 x=263.017951799438 stop= pX=55 _x=197.6
+EF ring f=96
+EF enemy f=96 x=251.153769478966 y=78.4337592262632
+EF user f=96 x=55
+EF ball f=96 z=75 x=255.78084631153 stop= pX=55 _x=195.55
+EF ring f=96
+EF enemy f=96 x=246.110184847035 y=81.571508611179
+EF user f=96 x=55
+EF ball f=96 z=73 x=248.573401279423 stop= pX=55 _x=194.2
+EF ring f=96
+EF enemy f=96 x=241.402839190566 y=84.5000747037671
+EF user f=96 x=55
+EF ball f=96 z=71 x=241.39549853397 stop= pX=55 _x=192.8
+EF ring f=96
+EF enemy f=96 x=237.009316577862 y=87.2334030568493
+EF user f=96 x=55
+EF ball f=96 z=69 x=234.247020376819 stop= pX=55 _x=191.3
+EF ring f=96
+EF enemy f=96 x=232.908695472671 y=89.784509519726
+EF user f=96 x=55
+EF ball f=96 z=67 x=227.127849578534 stop= pX=55 _x=189.75
+EF ring f=96
+EF enemy f=96 x=229.081449107826 y=92.1655422184109
+EF user f=96 x=55
+EF ball f=96 z=65 x=220.037869376729 stop= pX=55 _x=188.1
+EF ring f=96
+EF enemy f=96 x=225.509352500638 y=94.3878394038502
+EF user f=96 x=55
+EF ball f=96 z=63 x=212.976963474207 stop= pX=55 _x=186.4
+EF ring f=96
+EF enemy f=96 x=222.175395667262 y=96.4619834435935
+EF user f=96 x=55
+EF ball f=96 z=61 x=205.945016037106 stop= pX=55 _x=184.6
+EF ring f=96
+EF enemy f=96 x=219.063702622778 y=98.3978512140206
+EF user f=96 x=55
+EF ball f=96 z=59 x=198.941911693054 stop= pX=55 _x=182.7
+EF ring f=96
+EF enemy f=96 x=216.159455781259 y=100.204661133086
+EF user f=96 x=55
+EF ball f=96 z=57 x=191.967535529329 stop= pX=55 _x=180.7
+EF ring f=96
+EF enemy f=96 x=213.448825395842 y=101.891017057547
+EF user f=96 x=55
+EF ball f=96 z=55 x=185.021773091031 stop= pX=55 _x=178.6
+EF ring f=96
+EF enemy f=96 x=210.918903702786 y=103.46494925371
+EF user f=96 x=55
+EF ball f=96 z=53 x=178.104510379252 stop= pX=55 _x=176.35
+EF ring f=96
+EF enemy f=96 x=208.557643455933 y=104.933952636796
+EF user f=96 x=55
+EF ball f=96 z=51 x=171.215633849266 stop= pX=55 _x=174
+EF ring f=96
+EF enemy f=96 x=206.353800558871 y=106.30502246101
+EF user f=96 x=55
+EF ball f=96 z=49 x=164.355030408715 stop= pX=55 _x=171.45
+EF ring f=96
+EF enemy f=96 x=204.296880521613 y=107.584687630276
+EF user f=96 x=55
+EF ball f=96 z=47 x=157.522587415809 stop= pX=55 _x=168.8
+EF ring f=96
+EF enemy f=96 x=202.377088486839 y=108.779041788258
+EF user f=96 x=55
+EF ball f=96 z=45 x=150.718192677528 stop= pX=55 _x=165.95
+EF ring f=96
+EF enemy f=96 x=200.585282587716 y=109.893772335707
+EF user f=96 x=55
+EF ball f=96 z=43 x=143.941734447839 stop= pX=55 _x=162.9
+EF ring f=96
+EF enemy f=96 x=198.912930415202 y=110.934187513327
+EF user f=96 x=55
+EF ball f=96 z=41 x=137.19310142591 stop= pX=55 _x=159.65
+EF ring f=96
+EF enemy f=96 x=197.352068387522 y=111.905241679105
+EF user f=96 x=55
+EF ball f=96 z=39 x=130.47218275434 stop= pX=55 _x=156.2
+EF ring f=96
+EF enemy f=96 x=195.895263828354 y=112.811558900498
+EF user f=96 x=55
+EF ball f=96 z=37 x=123.778868017391 stop= pX=55 _x=152.5
+EF ring f=96
+EF enemy f=96 x=194.53557957313 y=113.657454973798
+EF user f=96 x=55
+EF ball f=96 z=35 x=117.113047239227 stop= pX=55 _x=148.5
+EF ring f=96
+EF enemy f=96 x=193.266540934921 y=114.446957975545
+EF user f=96 x=55
+EF ball f=96 z=33 x=110.474610882164 stop= pX=55 _x=144.2
+EF ring f=96
+EF enemy f=96 x=192.082104872593 y=115.183827443842
+EF user f=96 x=55
+EF ball f=96 z=31 x=103.863449844923 stop= pX=55 _x=139.6
+EF ring f=96
+EF enemy f=96 x=190.97663121442 y=115.871572280919
+EF user f=96 x=55
+EF ball f=96 z=29 x=97.2794554608911 stop= pX=55 _x=134.65
+EF ring f=96
+EF enemy f=96 x=189.944855800126 y=116.513467462191
+EF user f=96 x=55
+EF ball f=96 z=27 x=90.7225194963896 stop= pX=55 _x=129.3
+EF ring f=96
+EF enemy f=96 x=188.981865413451 y=117.112569631378
+EF user f=96 x=55
+EF ball f=96 z=25 x=84.1925341489507 stop= pX=55 _x=123.55
+EF ring f=96
+EF enemy f=96 x=188.083074385887 y=117.671731655953
+EF user f=96 x=55
+EF ball f=96 z=23 x=77.6893920455979 stop= pX=55 _x=117.35
+EF ring f=96
+EF enemy f=96 x=187.244202760161 y=118.193616212223
+EF user f=96 x=55
+EF ball f=96 z=21 x=71.2129862411357 stop= pX=55 _x=110.65
+EF ring f=96
+EF enemy f=96 x=186.461255909484 y=118.680708464741
+EF user f=96 x=55
+EF ball f=96 z=19 x=64.7632102164451 stop= pX=55 _x=103.45
+EF ring f=96
+EF enemy f=96 x=185.730505515518 y=119.135327900425
+EF user f=96 x=55
+EF ball f=96 z=17 x=58.3399578767858 stop= pX=55 _x=95.65
+EF ring f=96
+EF enemy f=96 x=185.048471814484 y=119.55963937373
+EF user f=96 x=55
+EF ball f=96 z=15 x=51.943123550106 stop= pX=55 _x=87.3
+EF ring f=96
+EF enemy f=96 x=184.411907026852 y=119.955663415482
+EF user f=96 x=55
+EF ball f=96 z=13 x=45.572601985358 stop= pX=55 _x=78.35
+EF ring f=96
+EF enemy f=96 x=183.817779891728 y=120.325285854449
+EF user f=96 x=55
+EF ball f=96 z=11 x=40 stop= pX=55 _x=69.35
+EF ring f=96
+EF enemy f=96 x=183.26326123228 y=120.670266797486
+EF user f=96 x=55
+EF ball f=96 z=9 x=46.3660665646591 stop= pX=55 _x=69.5
+EF ring f=96
+EF enemy f=96 x=182.745710483461 y=120.992249010987
+EF user f=96 x=55
+EF ball f=96 z=7 x=52.7537993943798 stop= pX=55 _x=70.05
+EF ring f=96
+EF enemy f=96 x=182.262663117897 y=121.292765743588
+EF user f=96 x=55
+EF ball f=96 z=5 x=59.1631121693812 stop= pX=55 _x=70.95
+EF ring f=96
+EF enemy f=96 x=181.811818910037 y=121.573248027349
+EF user f=96 x=55
+EF ball f=96 z=3 x=65.5939189137854 stop= pX=55 _x=72.3
+EF ring f=96
+EF enemy f=96 x=181.391030982701 y=121.835031492192
+EF user f=96 x=55
+EF ball f=96 z=1 x=72.0461339942484 stop= pX=55 _x=74.15
+EF ring f=96
+EF enemy f=96 x=180.998295583855 y=122.079362726046
+EF user f=96 x=55
+EF ball f=96 z=-1 x=78.5196721185946 stop=1 pX=55 _x=76.5

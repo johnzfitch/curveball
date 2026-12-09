@@ -1,0 +1,1051 @@
+{
+  "swf": {
+    "signature": "FWS",
+    "version": 5,
+    "file_size_bytes": 59360,
+    "stage_width": 350.0,
+    "stage_height": 250.0,
+    "frame_rate": 30.0,
+    "frame_count": 115,
+    "background_color": "#000000",
+    "font": "BankGothicBT-Medium"
+  },
+  "main_frame_labels": {
+    "4": "Start",
+    "14": "HighScores",
+    "36": "StartGame",
+    "45": "Level",
+    "91": "Serve",
+    "97": "GameOver",
+    "104": "Winner",
+    "109": "Submit",
+    "111": "End"
+  },
+  "sprite_frame_labels": {
+    "7": {},
+    "59": {
+      "1": "N",
+      "10": "UR",
+      "20": "UL",
+      "30": "BL",
+      "40": "BR",
+      "50": "C"
+    },
+    "62": {
+      "10": "bonus"
+    },
+    "66": {
+      "1": "L5",
+      "6": "L4",
+      "11": "L3",
+      "16": "L2",
+      "21": "L1",
+      "26": "L0"
+    },
+    "68": {
+      "1": "L5",
+      "6": "L4",
+      "11": "L3",
+      "16": "L2",
+      "21": "L1",
+      "26": "L0"
+    },
+    "75": {
+      "1": "N",
+      "10": "UR",
+      "20": "UL",
+      "30": "BL",
+      "40": "BR",
+      "50": "C"
+    },
+    "77": {},
+    "80": {},
+    "90": {}
+  },
+  "sounds": [
+    {
+      "id": 1,
+      "export_name": "wallBounce2",
+      "file": "sounds/wallBounce2.mp3",
+      "format": "MP3",
+      "sample_rate_hz": 11025,
+      "bits": 16,
+      "channels": 1,
+      "samples": 5487,
+      "seek_samples": 1661,
+      "mp3_bytes": 1456
+    },
+    {
+      "id": 2,
+      "export_name": "wallBounce1",
+      "file": "sounds/wallBounce1.mp3",
+      "format": "MP3",
+      "sample_rate_hz": 11025,
+      "bits": 16,
+      "channels": 1,
+      "samples": 4688,
+      "seek_samples": 1661,
+      "mp3_bytes": 1352
+    },
+    {
+      "id": 3,
+      "export_name": "pPaddleBounce",
+      "file": "sounds/pPaddleBounce.mp3",
+      "format": "MP3",
+      "sample_rate_hz": 11025,
+      "bits": 16,
+      "channels": 1,
+      "samples": 6732,
+      "seek_samples": 1661,
+      "mp3_bytes": 1664
+    },
+    {
+      "id": 4,
+      "export_name": "missSound",
+      "file": "sounds/missSound.mp3",
+      "format": "MP3",
+      "sample_rate_hz": 11025,
+      "bits": 16,
+      "channels": 1,
+      "samples": 4674,
+      "seek_samples": 1661,
+      "mp3_bytes": 1352
+    },
+    {
+      "id": 5,
+      "export_name": "ePaddleBounce",
+      "file": "sounds/ePaddleBounce.mp3",
+      "format": "MP3",
+      "sample_rate_hz": 11025,
+      "bits": 16,
+      "channels": 1,
+      "samples": 3472,
+      "seek_samples": 1661,
+      "mp3_bytes": 1144
+    }
+  ],
+  "shapes": [
+    {
+      "id": 6,
+      "width": 301.0,
+      "height": 201.0,
+      "rect": [
+        -0.5,
+        300.5,
+        -0.5,
+        200.5
+      ],
+      "fills": [],
+      "strokes": [
+        "1.0px #00ff66"
+      ]
+    },
+    {
+      "id": 10,
+      "width": 64.0,
+      "height": 11.3,
+      "rect": [
+        -32.0,
+        32.0,
+        -5.65,
+        5.65
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 15,
+      "width": 215.95,
+      "height": 144.0,
+      "rect": [
+        66.5,
+        282.45,
+        53.0,
+        197.0
+      ],
+      "fills": [
+        "#000000"
+      ],
+      "strokes": [
+        "1.0px #ffffff"
+      ]
+    },
+    {
+      "id": 52,
+      "width": 240.0,
+      "height": 18.0,
+      "rect": [
+        -120.0,
+        120.0,
+        -18.0,
+        0.0
+      ],
+      "fills": [
+        "#000000"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 53,
+      "width": 60.0,
+      "height": 40.0,
+      "rect": [
+        -30.0,
+        30.0,
+        -20.0,
+        20.0
+      ],
+      "fills": [
+        "#0000ff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 54,
+      "width": 27.8,
+      "height": 17.8,
+      "rect": [
+        -13.9,
+        13.9,
+        -8.9,
+        8.9
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 55,
+      "width": 27.8,
+      "height": 17.8,
+      "rect": [
+        -13.9,
+        13.9,
+        -8.9,
+        8.9
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 56,
+      "width": 27.8,
+      "height": 17.8,
+      "rect": [
+        -13.9,
+        13.9,
+        -8.9,
+        8.9
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 57,
+      "width": 27.8,
+      "height": 17.8,
+      "rect": [
+        -13.9,
+        13.9,
+        -8.9,
+        8.9
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 58,
+      "width": 12.0,
+      "height": 8.0,
+      "rect": [
+        -6.0,
+        6.0,
+        -4.0,
+        4.0
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 64,
+      "width": 5.0,
+      "height": 5.0,
+      "rect": [
+        18.75,
+        23.75,
+        -2.5,
+        2.5
+      ],
+      "fills": [
+        "gradient(#ffffff@0, #ff0000@255)"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 65,
+      "width": 5.0,
+      "height": 5.0,
+      "rect": [
+        25.75,
+        30.75,
+        -2.5,
+        2.5
+      ],
+      "fills": [
+        "gradient(#ffffff@0, #ff0000@255)"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 67,
+      "width": 5.0,
+      "height": 5.0,
+      "rect": [
+        -2.5,
+        2.5,
+        -2.5,
+        2.5
+      ],
+      "fills": [
+        "gradient(#ffffff@0, #0000ff@255)"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 74,
+      "width": 60.0,
+      "height": 40.0,
+      "rect": [
+        -30.0,
+        30.0,
+        -20.0,
+        20.0
+      ],
+      "fills": [
+        "#ff0000"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 76,
+      "width": 301.0,
+      "height": 201.0,
+      "rect": [
+        -0.5,
+        300.5,
+        -0.45,
+        200.55
+      ],
+      "fills": [],
+      "strokes": [
+        "1.0px #77fffc"
+      ]
+    },
+    {
+      "id": 78,
+      "width": 30.0,
+      "height": 30.0,
+      "rect": [
+        -15.0,
+        15.0,
+        -15.0,
+        15.0
+      ],
+      "fills": [
+        "gradient(#ffffff@33, #3fff11@255)"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 79,
+      "width": 30.0,
+      "height": 30.0,
+      "rect": [
+        -15.0,
+        15.0,
+        -15.0,
+        15.0
+      ],
+      "fills": [
+        "gradient(#ffffff@0, #ff0000@255)"
+      ],
+      "strokes": []
+    },
+    {
+      "id": 82,
+      "width": 183.0,
+      "height": 76.0,
+      "rect": [
+        -90.0,
+        93.0,
+        -42.0,
+        34.0
+      ],
+      "fills": [
+        "#000000"
+      ],
+      "strokes": [
+        "1.0px #ffffff"
+      ]
+    },
+    {
+      "id": 85,
+      "width": 57.25,
+      "height": 15.25,
+      "rect": [
+        -28.25,
+        29.0,
+        -6.75,
+        8.5
+      ],
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": []
+    }
+  ],
+  "edit_texts": [
+    {
+      "id": 22,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel1",
+      "initial_text": "00"
+    },
+    {
+      "id": 23,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore1",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 24,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel2",
+      "initial_text": "00"
+    },
+    {
+      "id": 25,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore2",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 26,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName2",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 27,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName1",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 28,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel3",
+      "initial_text": "00"
+    },
+    {
+      "id": 29,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore3",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 30,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName3",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 31,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel4",
+      "initial_text": "00"
+    },
+    {
+      "id": 32,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore4",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 33,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName4",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 34,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel5",
+      "initial_text": "00"
+    },
+    {
+      "id": 35,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore5",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 36,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName5",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 37,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel6",
+      "initial_text": "00"
+    },
+    {
+      "id": 38,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore6",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 39,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName6",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 40,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel7",
+      "initial_text": "00"
+    },
+    {
+      "id": 41,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore7",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 42,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName7",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 43,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel8",
+      "initial_text": "00"
+    },
+    {
+      "id": 44,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore8",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 45,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName8",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 46,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel9",
+      "initial_text": "00"
+    },
+    {
+      "id": 47,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore9",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 48,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName9",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 49,
+      "rect": [
+        64.5,
+        79.5,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsLevel0",
+      "initial_text": "00"
+    },
+    {
+      "id": 50,
+      "rect": [
+        45.6,
+        98.4,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsScore0",
+      "initial_text": "000000000"
+    },
+    {
+      "id": 51,
+      "rect": [
+        25.8,
+        118.2,
+        -2.0,
+        10.3
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 7.0,
+      "color": "#ffffff (a=255)",
+      "variable": "hsName0",
+      "initial_text": "---------------none---------------"
+    },
+    {
+      "id": 60,
+      "rect": [
+        -2.0,
+        232.5,
+        -2.0,
+        43.45
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 40.0,
+      "color": "#ffffff (a=255)",
+      "variable": "level",
+      "initial_text": "Level 1"
+    },
+    {
+      "id": 61,
+      "rect": [
+        -2.0,
+        331.85,
+        -2.0,
+        16.5
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 14.0,
+      "color": "#ffffff (a=255)",
+      "variable": "bonus",
+      "initial_text": "Curve Bonus!"
+    },
+    {
+      "id": 63,
+      "rect": [
+        72.4,
+        171.95,
+        -2.0,
+        14.45
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 12.0,
+      "color": "#00ffff (a=255)",
+      "variable": "score",
+      "initial_text": "0"
+    },
+    {
+      "id": 69,
+      "rect": [
+        -2.0,
+        47.5,
+        -2.0,
+        14.45
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 12.0,
+      "color": "#00ffff (a=255)",
+      "variable": "bonusWord",
+      "initial_text": "bonus:"
+    },
+    {
+      "id": 70,
+      "rect": [
+        -2.0,
+        42.5,
+        -2.0,
+        14.45
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 12.0,
+      "color": "#00ffff (a=255)",
+      "variable": "bonusScore",
+      "initial_text": "3000"
+    },
+    {
+      "id": 73,
+      "rect": [
+        -2.0,
+        21.0,
+        -2.0,
+        14.45
+      ],
+      "read_only": true,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 12.0,
+      "color": "#00ffff (a=255)",
+      "variable": "levelNumber",
+      "initial_text": "00"
+    },
+    {
+      "id": 83,
+      "rect": [
+        33.05,
+        150.5,
+        -2.0,
+        14.45
+      ],
+      "read_only": false,
+      "multiline": false,
+      "html": false,
+      "font_id": 8,
+      "font_height": 12.0,
+      "color": "#ffffff (a=255)",
+      "max_length": 15,
+      "variable": "Name",
+      "initial_text": "enter here"
+    }
+  ],
+  "script_block_count": 53
+}

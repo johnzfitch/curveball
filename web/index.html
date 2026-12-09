@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Curveball: 3D pong with spin.">
+<title>Curveball</title>
+<link rel="preload" href="/fonts/bankgothic-md-bt-medium-webfont.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="touch"></div>
+<canvas id="stage"></canvas>
+<div id="ui">
+  <div id="hud" hidden>
+    <div class="hud score">score: <span id="score">0</span></div>
+    <div class="hud level">level: <span id="level">01</span></div>
+    <div class="lives enemy" id="enemy-lives"></div>
+    <div class="lives player" id="player-lives"></div>
+    <div class="hud bonus">bonus: <span id="bonus">3000</span></div>
+    <div id="banner"></div>
+    <div id="level-banner"></div>
+    <div id="hint"></div>
+  </div>
+  <div id="title" class="screen">
+    <h1>Curveball</h1>
+    <button id="start">start game</button>
+    <div id="best" class="small"></div>
+  </div>
+  <div id="over" class="screen" hidden>
+    <h2>Game Over</h2>
+    <div class="row">score: <span id="over-score"></span></div>
+    <div class="row">level: <span id="over-level"></span></div>
+    <div class="row small" id="over-best"></div>
+    <button id="menu">main menu</button>
+  </div>
+  <div id="paused" class="screen" hidden>
+    <h2>Paused</h2>
+    <button id="resume">resume</button>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
