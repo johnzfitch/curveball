@@ -15,7 +15,7 @@ const TICK = 1 / cfg.tickRate;
 
 const gpuCanvas = $<HTMLCanvasElement>('stage-gpu');
 const classic: Renderer = new ClassicRenderer(canvas);
-let gpu: Renderer | null = null;
+let gpu: GpuRenderer | null = null;
 let renderer: Renderer = classic;
 let layoutArgs: [number, number, number] = [1, 1, 1];
 
@@ -34,16 +34,18 @@ interface Settings {
   unlimitedLives: boolean;
   sound: boolean;
   classic: boolean;
+  hdr: boolean;
 }
 const MAX_START_LEVEL = ORIGINAL.levels.length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, sound: true, classic: false };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, sound: true, classic: false, hdr: false };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.min(MAX_START_LEVEL, Math.max(1, Math.floor(v.startLevel)));
     if (typeof v.unlimitedLives === 'boolean') s.unlimitedLives = v.unlimitedLives;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
+    if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
     if (typeof v.classic === 'boolean') s.classic = v.classic;
     else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
@@ -67,6 +69,7 @@ void GpuRenderer.create(gpuCanvas, () => {
   useRenderer(false);
 }).then((r) => {
   gpu = r;
+  if (r && settings.hdr) r.setHdr(true);
   if (r && !settings.classic) useRenderer(true);
   refreshSettings();
 });
@@ -151,7 +154,7 @@ function saveBest(b: Best): void {
 
 const el = {
   hud: $('hud'), title: $('title'), over: $('over'), paused: $('paused'), settings: $('settings'),
-  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setNote: $('set-note'),
+  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setHdr: $<HTMLButtonElement>('set-hdr'), setNote: $('set-note'),
   score: $('score'), level: $('level'), bonus: $('bonus'),
   enemyLives: $('enemy-lives'), playerLives: $('player-lives'),
   banner: $('banner'), levelBanner: $('level-banner'), hint: $('hint'),
@@ -178,9 +181,14 @@ function refreshSettings(): void {
   el.setSound.textContent = settings.sound ? 'on' : 'off';
   el.setGfx.textContent = gpu && !settings.classic ? 'webgpu' : 'classic';
   el.setGfx.disabled = !gpu;
+  const hdrPossible = !!gpu && !settings.classic && GpuRenderer.displayIsHdr();
+  el.setHdr.textContent = gpu?.hdr ? 'on' : 'off';
+  el.setHdr.disabled = !hdrPossible;
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push('webgpu is not available in this browser');
+  else if (!GpuRenderer.displayIsHdr()) notes.push('hdr: this display is not reporting hdr');
+  else if (settings.hdr && !gpu.hdr && !settings.classic) notes.push('hdr: the browser refused extended range');
   el.setNote.textContent = notes.join(' / ');
 }
 
@@ -296,6 +304,13 @@ function setClassic(on: boolean): void {
 }
 $('set-sound').addEventListener('click', () => setSound(!settings.sound));
 $('set-gfx').addEventListener('click', () => setClassic(!settings.classic));
+function setHdr(on: boolean): void {
+  settings.hdr = on;
+  gpu?.setHdr(on);
+  saveSettings();
+  refreshSettings();
+}
+$('set-hdr').addEventListener('click', () => setHdr(!settings.hdr));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
@@ -304,6 +319,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') mode === 'paused' ? resume() : pause();
   else if (e.key === 'm' || e.key === 'M') setSound(!settings.sound);
   else if (e.key === 'i' || e.key === 'I') interpolate = !interpolate;
+  else if (e.key === 'h' || e.key === 'H') setHdr(!settings.hdr);
   else if (e.key === 'c' || e.key === 'C') {
     if (gpu) setClassic(!settings.classic);
   }

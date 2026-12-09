@@ -9,6 +9,8 @@ import postSrc from './post.wgsl?raw';
 
 const HDR: GPUTextureFormat = 'rgba16float';
 const BLOOM_LEVELS = 6;
+/** In HDR, the brightest parts go up to (1 + this) times SDR white. */
+const HDR_BOOST = 1.5;
 
 // Sprite 59/75 flash alphas, as in the classic renderer.
 const HIT_ALPHA = [256, 238, 219, 201, 182, 164, 145, 127, 108, 90];
@@ -36,6 +38,11 @@ export class GpuRenderer implements Renderer {
   private downPipeline!: GPURenderPipeline;
   private upPipeline!: GPURenderPipeline;
   private compositePipeline!: GPURenderPipeline;
+  private compositePipelines = new Map<GPUTextureFormat, GPURenderPipeline>();
+  private postModule!: GPUShaderModule;
+  private sdrFormat: GPUTextureFormat;
+  /** True while the canvas is in HDR (extended range) mode. */
+  hdr = false;
   private sampler!: GPUSampler;
   private uniforms = new Float32Array(40);
   private uniformBuf!: GPUBuffer;
@@ -55,7 +62,9 @@ export class GpuRenderer implements Renderer {
     private device: GPUDevice,
     private context: GPUCanvasContext,
     private format: GPUTextureFormat,
-  ) {}
+  ) {
+    this.sdrFormat = format;
+  }
 
   /** Resolves to null when WebGPU is unavailable or anything fails to build. */
   static async create(canvas: HTMLCanvasElement, onLost: () => void): Promise<GpuRenderer | null> {
@@ -110,16 +119,85 @@ export class GpuRenderer implements Renderer {
     this.prefilterPipeline = fullscreen(post, 'prefilter', HDR);
     this.downPipeline = fullscreen(post, 'down', HDR);
     this.upPipeline = fullscreen(post, 'up', HDR, true);
-    this.compositePipeline = fullscreen(post, 'composite', this.format);
+    this.postModule = post;
+    this.compositePipeline = this.compositeFor(this.format);
     this.sampler = d.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
     this.uniformBuf = d.createBuffer({ size: this.uniforms.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.postParams = d.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     // The canvas format is not an -srgb one, so the shader encodes.
-    d.queue.writeBuffer(this.postParams, 0, new Float32Array([0.3, this.format.endsWith('-srgb') ? 0 : 1, 0, 0]));
+    this.writePostParams();
     this.sceneBind = d.createBindGroup({
       layout: this.scenePipeline.getBindGroupLayout(0),
       entries: [{ binding: 0, resource: { buffer: this.uniformBuf } }],
     });
+  }
+
+  private compositeFor(format: GPUTextureFormat): GPURenderPipeline {
+    let p = this.compositePipelines.get(format);
+    if (!p) {
+      p = this.device.createRenderPipeline({
+        layout: 'auto',
+        vertex: { module: this.postModule, entryPoint: 'vs' },
+        fragment: { module: this.postModule, entryPoint: 'composite', targets: [{ format }] },
+        primitive: { topology: 'triangle-list' },
+      });
+      this.compositePipelines.set(format, p);
+    }
+    return p;
+  }
+
+  private writePostParams(): void {
+    // bloom strength; sRGB-encode in the shader unless the format does it; HDR highlight boost
+    const encode = this.format.endsWith('-srgb') ? 0 : 1;
+    this.device.queue.writeBuffer(this.postParams, 0, new Float32Array([0.3, encode, this.hdr ? HDR_BOOST : 0, 0]));
+  }
+
+  private bindComposite(): void {
+    if (!this.sceneTex || this.mips.length === 0) return;
+    this.compositeBind = this.device.createBindGroup({
+      layout: this.compositePipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: this.sceneTex.createView() },
+        { binding: 1, resource: this.sampler },
+        { binding: 2, resource: this.mips[0].createView() },
+        { binding: 3, resource: { buffer: this.postParams } },
+      ],
+    });
+  }
+
+  /** Whether this display and browser can show brighter-than-white output. */
+  static displayIsHdr(): boolean {
+    // `?forcehdr` skips the display check, to exercise the HDR path on any screen.
+    if (location.search.includes('forcehdr')) return true;
+    return typeof matchMedia === 'function' && matchMedia('(dynamic-range: high)').matches;
+  }
+
+  /** Switch HDR output on or off. Returns the state actually in effect: the
+   *  browser may refuse extended range, in which case it stays SDR. */
+  setHdr(on: boolean): boolean {
+    if (!this.ok) return false;
+    const apply = (hdr: boolean): boolean => {
+      const format: GPUTextureFormat = hdr ? 'rgba16float' : this.sdrFormat;
+      const config: GPUCanvasConfiguration = { device: this.device, format, alphaMode: 'opaque' };
+      if (hdr) (config as GPUCanvasConfiguration & { toneMapping?: { mode: string } }).toneMapping = { mode: 'extended' };
+      try {
+        this.context.configure(config);
+      } catch {
+        return false;
+      }
+      if (hdr) {
+        const got = (this.context as GPUCanvasContext & { getConfiguration?: () => { toneMapping?: { mode?: string } } | null }).getConfiguration?.();
+        if (got && got.toneMapping?.mode !== 'extended') return false;
+      }
+      this.format = format;
+      this.hdr = hdr;
+      return true;
+    };
+    if (!(on && GpuRenderer.displayIsHdr() && apply(true))) apply(false);
+    this.compositePipeline = this.compositeFor(this.format);
+    this.writePostParams();
+    this.bindComposite();
+    return this.hdr;
   }
 
   resize(widthPx: number, heightPx: number, scale: number): void {
@@ -149,15 +227,7 @@ export class GpuRenderer implements Renderer {
     this.downBinds = this.mips.map((_, i) => (i === 0 ? sampled(prefilterLayout, this.sceneTex!) : sampled(downLayout, this.mips[i - 1])));
     // upBinds[i] samples mip i+1 while drawing into mip i
     this.upBinds = this.mips.slice(1).map((m) => sampled(upLayout, m));
-    this.compositeBind = d.createBindGroup({
-      layout: this.compositePipeline.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: this.sceneTex.createView() },
-        { binding: 1, resource: this.sampler },
-        { binding: 2, resource: this.mips[0].createView() },
-        { binding: 3, resource: { buffer: this.postParams } },
-      ],
-    });
+    this.bindComposite();
   }
 
   render(v: View): void {

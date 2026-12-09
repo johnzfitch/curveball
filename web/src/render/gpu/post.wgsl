@@ -60,7 +60,7 @@ fn tap(uv: vec2f) -> vec3f { return textureSampleLevel(src, samp, uv, 0.0).rgb; 
 }
 
 @group(0) @binding(2) var bloomTex: texture_2d<f32>;
-struct P { v: vec4f };   // x: bloom strength, y: 1 if the canvas wants sRGB-encoded output
+struct P { v: vec4f };   // x: bloom strength, y: 1 if the canvas wants sRGB-encoded output, z: HDR highlight boost (0 = SDR)
 @group(0) @binding(3) var<uniform> p: P;
 
 fn aces(x: vec3f) -> vec3f {
@@ -75,6 +75,12 @@ fn aces(x: vec3f) -> vec3f {
   col += textureSampleLevel(bloomTex, samp, uv, 0.0).rgb * p.v.x;
   col *= 1.0 - 0.35 * dot(dir, dir);
   col = aces(col);
+  // HDR: the picture up to mid-brightness is exactly the SDR one; only the
+  // brightest parts (neon cores, highlights) are pushed past SDR white.
+  if (p.v.z > 0.0) {
+    let l = max(col.r, max(col.g, col.b));
+    col *= 1.0 + p.v.z * smoothstep(0.55, 1.0, l);
+  }
   if (p.v.y > 0.5) { col = pow(col, vec3f(1.0 / 2.2)); }
   let n = fract(sin(dot(in.pos.xy, vec2f(12.9898, 78.233))) * 43758.5453);
   col += (n - 0.5) / 255.0;

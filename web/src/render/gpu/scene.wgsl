@@ -246,7 +246,7 @@ fn scene(rel: vec2f) -> vec3f {
       shade += RED * eOn * 0.6 * (1.0 - nz) * clamp(1.0 - (DEPTH - bz) / 30.0, 0.0, 1.0);
       // unpowered: a dark sphere, just enough shading and rim to find it
       let dim = ballCol * (0.035 + 0.09 * ndl) + ballCol * pow(1.0 - nz, 2.5) * 0.14 + vec3f(1.0) * pow(ndl, 14.0) * 0.08;
-      col = mix(col, mix(dim, shade * 0.431 * (1.0 + 0.5 * u.v[2].z), power), cov);
+      col = mix(col, mix(dim, shade * 1.15 * (1.0 + 0.5 * u.v[2].z), power), cov);
     }
   }
   return col;
