@@ -79,8 +79,9 @@ a settings toggle, off by default; it has not been seen on an HDR display.
 Still open: real phones (touch, portrait, iPhone audio, frame rate), desktop
 Firefox, and the HDR look. Then Phase 6, the difficulty and mechanics review
 with the author, using the original numbers until then. Measurements for it,
-from a bot that always reaches the ball and swipes at a set paddle speed
-(opponent misses per player return, 300,000 ticks per cell):
+from a bot that follows the ball and swipes at a set paddle speed as it
+arrives (opponent misses per player hit, serves included; 300,000 ticks per
+cell). The bot itself missed up to 3% of balls at levels 7-10 when swiping:
 
 | Level | no swipe | 4 px/tick | 8 px/tick | 16 px/tick |
 |---|---|---|---|---|
