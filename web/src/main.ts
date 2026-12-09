@@ -10,7 +10,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 const canvas = $<HTMLCanvasElement>('stage');
 const ui = $('ui');
-const cfg = ORIGINAL;
+let cfg = ORIGINAL;
 const TICK = 1 / cfg.tickRate;
 
 const gpuCanvas = $<HTMLCanvasElement>('stage-gpu');
@@ -26,25 +26,61 @@ function useRenderer(wantGpu: boolean): void {
   canvas.hidden = renderer === gpu;
   renderer.resize(...layoutArgs);
 }
-function prefersClassic(): boolean {
+
+// --- settings ---------------------------------------------------------------
+
+interface Settings {
+  startLevel: number;
+  unlimitedLives: boolean;
+  sound: boolean;
+  classic: boolean;
+}
+const MAX_START_LEVEL = ORIGINAL.levels.length;
+
+function loadSettings(): Settings {
+  const s: Settings = { startLevel: 1, unlimitedLives: false, sound: true, classic: false };
   try {
-    return localStorage.getItem('curveball.renderer') === 'classic';
+    const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
+    if (typeof v.startLevel === 'number') s.startLevel = Math.min(MAX_START_LEVEL, Math.max(1, Math.floor(v.startLevel)));
+    if (typeof v.unlimitedLives === 'boolean') s.unlimitedLives = v.unlimitedLives;
+    if (typeof v.sound === 'boolean') s.sound = v.sound;
+    if (typeof v.classic === 'boolean') s.classic = v.classic;
+    else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
-    return false;
+    /* defaults */
+  }
+  return s;
+}
+const settings = loadSettings();
+function saveSettings(): void {
+  try {
+    localStorage.setItem('curveball.settings', JSON.stringify(settings));
+  } catch {
+    /* private mode: settings last for this visit only */
   }
 }
+/** A game started above level 1 or with unlimited lives is practice: it does
+ *  not count toward the personal best. */
+let practice = false;
 void GpuRenderer.create(gpuCanvas, () => {
   gpu = null;
   useRenderer(false);
 }).then((r) => {
   gpu = r;
-  if (r && !prefersClassic()) useRenderer(true);
+  if (r && !settings.classic) useRenderer(true);
+  refreshSettings();
 });
 const audio = new Audio();
+audio.muted = !settings.sound;
 
 // --- layout -----------------------------------------------------------------
 
 const stageRect: StageRect = { left: 0, top: 0, scale: 1 };
+/** Resolution multiplier, stepped down by the frame-time watchdog below. */
+let quality = 1;
+const QUALITY_STEPS = [1, 0.75, 0.55];
+let slowTime = 0;
+let frameAvg = 1 / 60;
 
 function layout(): void {
   const vw = window.innerWidth;
@@ -57,7 +93,8 @@ function layout(): void {
   stageRect.scale = scale;
   stageRect.left = (vw - w) / 2;
   stageRect.top = portrait ? Math.min((vh - h) / 2, vh * 0.08) : (vh - h) / 2;
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  // `quality` lowers the drawing resolution on devices that cannot keep up.
+  const dpr = Math.min(window.devicePixelRatio || 1, 3) * quality;
   for (const cv of [canvas, gpuCanvas]) {
     cv.style.left = `${stageRect.left}px`;
     cv.style.top = `${stageRect.top}px`;
@@ -74,7 +111,7 @@ layout();
 
 // --- state ------------------------------------------------------------------
 
-type Mode = 'title' | 'playing' | 'paused' | 'over';
+type Mode = 'title' | 'settings' | 'playing' | 'paused' | 'over';
 let mode: Mode = 'title';
 let game: State | null = null;
 let prev: Snapshot | null = null;
@@ -83,6 +120,10 @@ let acc = 0;
 let last = 0;
 let interpolate = true;
 let served = false;
+/** How lit the ball is while it waits to be served (0 dark .. 1 full). */
+const BALL_IDLE_POWER = 0.75;
+/** Tick of the serve that powered the current ball, or -1 while it waits. */
+let powerTick = -1;
 const playerFlash = { zone: null as Flash['zone'], tick: -100 };
 const enemyFlash = { zone: null as Flash['zone'], tick: -100 };
 
@@ -109,7 +150,8 @@ function saveBest(b: Best): void {
 // --- UI ---------------------------------------------------------------------
 
 const el = {
-  hud: $('hud'), title: $('title'), over: $('over'), paused: $('paused'),
+  hud: $('hud'), title: $('title'), over: $('over'), paused: $('paused'), settings: $('settings'),
+  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setNote: $('set-note'),
   score: $('score'), level: $('level'), bonus: $('bonus'),
   enemyLives: $('enemy-lives'), playerLives: $('player-lives'),
   banner: $('banner'), levelBanner: $('level-banner'), hint: $('hint'),
@@ -122,11 +164,24 @@ function setMode(m: Mode): void {
   el.title.hidden = m !== 'title';
   el.over.hidden = m !== 'over';
   el.paused.hidden = m !== 'paused';
-  el.hud.hidden = m === 'title';
+  el.settings.hidden = m !== 'settings';
+  el.hud.hidden = m === 'title' || m === 'settings';
   if (m === 'title') {
     const b = loadBest();
     el.best.textContent = b ? `best: ${b.score}  (level ${b.level})` : '';
   }
+}
+
+function refreshSettings(): void {
+  el.lvl.textContent = String(settings.startLevel).padStart(2, '0');
+  el.setLives.textContent = settings.unlimitedLives ? 'on' : 'off';
+  el.setSound.textContent = settings.sound ? 'on' : 'off';
+  el.setGfx.textContent = gpu && !settings.classic ? 'webgpu' : 'classic';
+  el.setGfx.disabled = !gpu;
+  const notes: string[] = [];
+  if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
+  if (!gpu) notes.push('webgpu is not available in this browser');
+  el.setNote.textContent = notes.join(' / ');
 }
 
 function dots(n: number): string {
@@ -138,7 +193,10 @@ function updateHud(s: State): void {
   if (s.level !== shown.level) el.level.textContent = String((shown.level = s.level)).padStart(2, '0');
   if (s.bonusDisplay !== shown.bonus) el.bonus.textContent = String((shown.bonus = s.bonusDisplay));
   if (s.enemyLives !== shown.eLives) el.enemyLives.innerHTML = dots((shown.eLives = s.enemyLives));
-  if (s.playerLives !== shown.pLives) el.playerLives.innerHTML = dots((shown.pLives = s.playerLives));
+  if (s.playerLives !== shown.pLives) {
+    shown.pLives = s.playerLives;
+    el.playerLives.innerHTML = s.cfg.unlimitedLives ? '<i></i><span class="inf">&infin;</span>' : dots(s.playerLives);
+  }
 
   const banner = s.bannerTicks > 0 ? s.bannerText : '';
   if (banner !== shown.banner) el.banner.textContent = shown.banner = banner;
@@ -157,24 +215,31 @@ function updateHud(s: State): void {
 
 function startGame(): void {
   audio.unlock();
-  game = createGame(cfg);
+  cfg = { ...ORIGINAL, unlimitedLives: settings.unlimitedLives };
+  practice = settings.unlimitedLives || settings.startLevel > 1;
+  game = createGame(cfg, settings.startLevel);
   input.setTarget(centreX(cfg), centreY(cfg));
   input.takeServe();
   prev = cur = snapshot(game);
   acc = 0;
   served = false;
+  powerTick = -1;
   playerFlash.zone = enemyFlash.zone = null;
   Object.assign(shown, { score: -1, level: -1, bonus: -1, eLives: -1, pLives: -1 });
   setMode('playing');
 }
 
 function endGame(s: State): void {
-  const b = loadBest();
-  const isBest = !b || s.score > b.score;
-  if (isBest) saveBest({ score: s.score, level: s.level });
   el.overScore.textContent = String(s.score);
   el.overLevel.textContent = String(s.level);
-  el.overBest.textContent = isBest ? 'new personal best!' : `best: ${b!.score}  (level ${b!.level})`;
+  if (practice) {
+    el.overBest.textContent = 'practice game: score not kept';
+  } else {
+    const b = loadBest();
+    const isBest = !b || s.score > b.score;
+    if (isBest) saveBest({ score: s.score, level: s.level });
+    el.overBest.textContent = isBest ? 'new personal best!' : `best: ${b!.score}  (level ${b!.level})`;
+  }
   setMode('over');
 }
 
@@ -193,22 +258,54 @@ function resume(): void {
 $('start').addEventListener('click', startGame);
 $('menu').addEventListener('click', () => setMode('title'));
 $('resume').addEventListener('click', resume);
+$('pause-btn').addEventListener('click', pause);
+// Leaving from pause is the only way out of an unlimited-lives game.
+$('quit').addEventListener('click', () => {
+  game = null;
+  setMode('title');
+});
+$('open-settings').addEventListener('click', () => {
+  refreshSettings();
+  setMode('settings');
+});
+$('close-settings').addEventListener('click', () => setMode('title'));
+const changeLevel = (d: number): void => {
+  settings.startLevel = Math.min(MAX_START_LEVEL, Math.max(1, settings.startLevel + d));
+  saveSettings();
+  refreshSettings();
+};
+$('lvl-down').addEventListener('click', () => changeLevel(-1));
+$('lvl-up').addEventListener('click', () => changeLevel(1));
+$('set-lives').addEventListener('click', () => {
+  settings.unlimitedLives = !settings.unlimitedLives;
+  saveSettings();
+  refreshSettings();
+});
+function setSound(on: boolean): void {
+  settings.sound = on;
+  audio.muted = !on;
+  if (on) audio.unlock();
+  saveSettings();
+  refreshSettings();
+}
+function setClassic(on: boolean): void {
+  settings.classic = on;
+  useRenderer(!on);
+  saveSettings();
+  refreshSettings();
+}
+$('set-sound').addEventListener('click', () => setSound(!settings.sound));
+$('set-gfx').addEventListener('click', () => setClassic(!settings.classic));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
 window.addEventListener('blur', pause);
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') mode === 'paused' ? resume() : pause();
-  else if (e.key === 'm' || e.key === 'M') audio.muted = !audio.muted;
+  else if (e.key === 'm' || e.key === 'M') setSound(!settings.sound);
   else if (e.key === 'i' || e.key === 'I') interpolate = !interpolate;
   else if (e.key === 'c' || e.key === 'C') {
-    const toClassic = renderer !== classic;
-    useRenderer(!toClassic);
-    try {
-      localStorage.setItem('curveball.renderer', toClassic ? 'classic' : 'gpu');
-    } catch {
-      /* not kept */
-    }
+    if (gpu) setClassic(!settings.classic);
   }
   else if (e.key === 'f' || e.key === 'F') {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -228,8 +325,12 @@ function handle(events: SimEvent[], s: State): void {
       case 'wall':
         audio.play(e.axis === 'x' ? 'wallBounce1' : 'wallBounce2', pan(s.ballPosX));
         break;
+      case 'ballSpawn':
+        powerTick = -1;
+        break;
       case 'serve':
         served = true;
+        if (powerTick < 0) powerTick = s.tick;
         playerFlash.zone = e.zone;
         playerFlash.tick = s.tick;
         audio.play('pPaddleBounce', pan(s.paddlePosX));
@@ -267,6 +368,20 @@ function frame(now: number): void {
   const dt = last ? Math.min(t - last, 0.25) : 0;
   last = t;
 
+  // Watchdog: if the WebGPU renderer runs below about 45 fps for two seconds,
+  // drop the resolution one step. It never steps back up, so it cannot hunt.
+  if (mode === 'playing' && renderer === gpu && dt > 0 && dt < 0.2) {
+    frameAvg += (dt - frameAvg) * 0.05;
+    slowTime = frameAvg > 1 / 45 ? slowTime + dt : 0;
+    const i = QUALITY_STEPS.indexOf(quality);
+    if (slowTime > 2 && i < QUALITY_STEPS.length - 1) {
+      quality = QUALITY_STEPS[i + 1];
+      slowTime = 0;
+      frameAvg = 1 / 60;
+      layout();
+    }
+  }
+
   let view: View;
   if (game && cur && prev && mode !== 'title') {
     if (mode === 'playing') {
@@ -282,16 +397,19 @@ function frame(now: number): void {
     }
     const a = mode === 'playing' ? acc / TICK : 1;
     const snap = interpolate ? blend(prev, cur, a) : cur;
+    const powerAge = powerTick < 0 ? -1 : game.tick - powerTick + a;
     view = {
       ...snap,
       cfg,
       time: t,
+      ballPower: powerAge < 0 ? BALL_IDLE_POWER : Math.min(1, BALL_IDLE_POWER + (1 - BALL_IDLE_POWER) * (powerAge / 5)),
+      ballSurge: powerAge < 0 ? 0 : Math.exp(-powerAge / 5),
       playerFlash: { zone: playerFlash.zone, age: game.tick - playerFlash.tick + a },
       enemyFlash: { zone: enemyFlash.zone, age: game.tick - enemyFlash.tick + a },
     };
     if (mode === 'over') view.playerX = -1000; // the original removes the paddle on Game Over
   } else {
-    view = { ...idle, playerX: -1000, cfg, time: t, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 } };
+    view = { ...idle, playerX: -1000, cfg, time: t, ballPower: 0, ballSurge: 0, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 } };
   }
   renderer.render(view);
 }

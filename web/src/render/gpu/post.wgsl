@@ -36,6 +36,20 @@ fn tap(uv: vec2f) -> vec3f { return textureSampleLevel(src, samp, uv, 0.0).rgb; 
   return vec4f(col, 1.0);
 }
 
+// First bloom level: keep only what is brighter than the threshold (soft
+// knee), so neon lines glow but a large, moderately lit area adds no haze.
+@fragment fn prefilter(in: VOut) -> @location(0) vec4f {
+  let t = 1.0 / vec2f(textureDimensions(src));
+  let uv = in.uv;
+  var col = (tap(uv + t * vec2f(-1.0, -1.0)) + tap(uv + t * vec2f(1.0, -1.0)) + tap(uv + t * vec2f(-1.0, 1.0)) + tap(uv + t * vec2f(1.0, 1.0))) * 0.25;
+  let l = max(col.r, max(col.g, col.b));
+  let knee = 0.35;
+  let thr = 0.85;
+  let soft = clamp(l - thr + knee, 0.0, 2.0 * knee);
+  let gain = max(soft * soft / (4.0 * knee), l - thr) / max(l, 1e-4);
+  return vec4f(col * gain, 1.0);
+}
+
 @fragment fn up(in: VOut) -> @location(0) vec4f {
   let t = 1.0 / vec2f(textureDimensions(src));
   let uv = in.uv;

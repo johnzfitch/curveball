@@ -15,17 +15,24 @@ const HIT_ALPHA = [256, 238, 219, 201, 182, 164, 145, 127, 108, 90];
 const OTHER_ALPHA = [192, 181, 169, 158, 147, 135, 124, 113, 101, 90];
 const ZONES: Zone[] = ['UR', 'UL', 'BL', 'BR', 'C'];
 
+/** How much the zones that were not hit light up, relative to the original's
+ *  75%. The original's contrast (100% vs 75% white) is lost once the flash is
+ *  an HDR glow, so here the other zones are held back to keep the hit quadrant
+ *  readable. A centre hit lights the whole paddle. */
+const OTHER_ZONES = 0.18;
+
 /** Flash strength 0..1 for a zone, interpolated between the original's frames. */
 function flashAmount(f: Flash, zone: Zone): number {
   if (!f.zone || f.age < 0 || f.age >= 9) return 0;
-  const table = f.zone === zone ? HIT_ALPHA : OTHER_ALPHA;
   const i = Math.floor(f.age);
-  const a = table[i] + (table[i + 1] - table[i]) * (f.age - i);
-  return (a - 90) / 166;
+  const at = (table: number[]) => (table[i] + (table[i + 1] - table[i]) * (f.age - i) - 90) / 166;
+  if (f.zone === 'C' || f.zone === zone) return at(HIT_ALPHA);
+  return at(OTHER_ALPHA) * OTHER_ZONES;
 }
 
 export class GpuRenderer implements Renderer {
   private scenePipeline!: GPURenderPipeline;
+  private prefilterPipeline!: GPURenderPipeline;
   private downPipeline!: GPURenderPipeline;
   private upPipeline!: GPURenderPipeline;
   private compositePipeline!: GPURenderPipeline;
@@ -100,6 +107,7 @@ export class GpuRenderer implements Renderer {
         primitive: { topology: 'triangle-list' },
       });
     this.scenePipeline = fullscreen(scene, 'fs', HDR);
+    this.prefilterPipeline = fullscreen(post, 'prefilter', HDR);
     this.downPipeline = fullscreen(post, 'down', HDR);
     this.upPipeline = fullscreen(post, 'up', HDR, true);
     this.compositePipeline = fullscreen(post, 'composite', this.format);
@@ -107,7 +115,7 @@ export class GpuRenderer implements Renderer {
     this.uniformBuf = d.createBuffer({ size: this.uniforms.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.postParams = d.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     // The canvas format is not an -srgb one, so the shader encodes.
-    d.queue.writeBuffer(this.postParams, 0, new Float32Array([0.16, this.format.endsWith('-srgb') ? 0 : 1, 0, 0]));
+    d.queue.writeBuffer(this.postParams, 0, new Float32Array([0.3, this.format.endsWith('-srgb') ? 0 : 1, 0, 0]));
     this.sceneBind = d.createBindGroup({
       layout: this.scenePipeline.getBindGroupLayout(0),
       entries: [{ binding: 0, resource: { buffer: this.uniformBuf } }],
@@ -136,8 +144,9 @@ export class GpuRenderer implements Renderer {
     const sampled = (layout: GPUBindGroupLayout, tex: GPUTexture): GPUBindGroup =>
       d.createBindGroup({ layout, entries: [{ binding: 0, resource: tex.createView() }, { binding: 1, resource: this.sampler }] });
     const downLayout = this.downPipeline.getBindGroupLayout(0);
+    const prefilterLayout = this.prefilterPipeline.getBindGroupLayout(0);
     const upLayout = this.upPipeline.getBindGroupLayout(0);
-    this.downBinds = this.mips.map((_, i) => sampled(downLayout, i === 0 ? this.sceneTex! : this.mips[i - 1]));
+    this.downBinds = this.mips.map((_, i) => (i === 0 ? sampled(prefilterLayout, this.sceneTex!) : sampled(downLayout, this.mips[i - 1])));
     // upBinds[i] samples mip i+1 while drawing into mip i
     this.upBinds = this.mips.slice(1).map((m) => sampled(upLayout, m));
     this.compositeBind = d.createBindGroup({
@@ -158,7 +167,7 @@ export class GpuRenderer implements Renderer {
     const u = this.uniforms;
     u.set([this.canvas.width, this.canvas.height, this.scale, v.time], 0);
     u.set([v.ballX, v.ballY, v.ballZ, v.ball ? 1 : 0], 4);
-    u.set([v.ballStopped ? 1 : 0, 0, 0, 0], 8);
+    u.set([v.ballStopped ? 1 : 0, v.ballPower, v.ballSurge, 0], 8);
     const playerOn = v.playerX > -500 ? 1 : 0;
     u.set([v.playerX, v.playerY, playerOn, 0], 12);
     u.set([v.enemyX, v.enemyY, v.enemy ? 1 : 0, 0], 16);
@@ -178,7 +187,7 @@ export class GpuRenderer implements Renderer {
       p.end();
     };
     pass(this.sceneTex.createView(), this.scenePipeline, this.sceneBind);
-    for (let i = 0; i < this.mips.length; i++) pass(this.mips[i].createView(), this.downPipeline, this.downBinds[i]);
+    for (let i = 0; i < this.mips.length; i++) pass(this.mips[i].createView(), i === 0 ? this.prefilterPipeline : this.downPipeline, this.downBinds[i]);
     for (let i = this.mips.length - 2; i >= 0; i--) pass(this.mips[i].createView(), this.upPipeline, this.upBinds[i], 'load');
     pass(this.context.getCurrentTexture().createView(), this.compositePipeline, this.compositeBind);
     d.queue.submit([enc.finish()]);

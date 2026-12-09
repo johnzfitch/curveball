@@ -206,3 +206,30 @@ describe('whole games', () => {
     expect(Number.isFinite(s.ball!.z)).toBe(true);
   });
 });
+
+describe('practice options', () => {
+  it('starts at the chosen level with that level\'s speed', () => {
+    const s = createGame(ORIGINAL, 4);
+    expect(s.level).toBe(4);
+    toServe(s);
+    step(s, { ...still, serve: true });
+    expect(s.ball!.speedZ).toBe(3);
+    expect(s.ball!.curveAmount).toBe(17.5);
+    expect(s.enemy!.skillFactor).toBe(9);
+  });
+
+  it('unlimited lives: a miss costs no life but still resets the rally bonuses', () => {
+    const s = createGame({ ...ORIGINAL, unlimitedLives: true });
+    toServe(s);
+    step(s, { ...still, serve: true });
+    expect(s.accuracyBonus).toBe(90);
+    const corner: Input = { x: 0, y: 0, serve: false };
+    let missed = false;
+    for (let i = 0; i < 400 && !missed; i++) missed = step(s, corner).some((e) => e.type === 'miss' && e.who === 'player');
+    expect(missed).toBe(true);
+    expect(s.playerLives).toBe(5);
+    expect(s.accuracyBonus).toBe(100);
+    for (let i = 0; i < 40; i++) step(s, corner);
+    expect(s.phase).toBe('play');
+  });
+});

@@ -23,10 +23,12 @@
     <div id="banner"></div>
     <div id="level-banner"></div>
     <div id="hint"></div>
+    <button id="pause-btn" aria-label="pause">II</button>
   </div>
   <div id="title" class="screen">
     <h1>Curveball</h1>
     <button id="start">start game</button>
+    <button id="open-settings">settings</button>
     <div id="best" class="small"></div>
   </div>
   <div id="over" class="screen" hidden>
@@ -36,9 +38,19 @@
     <div class="row small" id="over-best"></div>
     <button id="menu">main menu</button>
   </div>
+  <div id="settings" class="screen" hidden>
+    <h2>Settings</h2>
+    <div class="set"><span>start level</span><span class="ctl"><button id="lvl-down" aria-label="lower start level">&minus;</button><b id="lvl">01</b><button id="lvl-up" aria-label="raise start level">+</button></span></div>
+    <div class="set"><span>unlimited lives</span><span class="ctl"><button id="set-lives" class="toggle">off</button></span></div>
+    <div class="set"><span>sound</span><span class="ctl"><button id="set-sound" class="toggle">on</button></span></div>
+    <div class="set"><span>graphics</span><span class="ctl"><button id="set-gfx" class="toggle">webgpu</button></span></div>
+    <div class="small" id="set-note"></div>
+    <button id="close-settings">back</button>
+  </div>
   <div id="paused" class="screen" hidden>
     <h2>Paused</h2>
     <button id="resume">resume</button>
+    <button id="quit">main menu</button>
   </div>
 </div>
 <script type="module" src="/src/main.ts"></script>

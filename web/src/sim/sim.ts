@@ -136,16 +136,18 @@ export function centreY(cfg: SimConfig): number {
   return (cfg.bottom - cfg.top) / 2 + cfg.top;
 }
 
-export function createGame(cfg: SimConfig = ORIGINAL): State {
+/** `startLevel` above 1 is a practice aid; the original always starts at 1. */
+export function createGame(cfg: SimConfig = ORIGINAL, startLevel = 1): State {
   const wx = centreX(cfg);
   const wy = centreY(cfg);
-  const row = levelRow(cfg, 1);
+  const level = Math.max(1, Math.floor(startLevel));
+  const row = levelRow(cfg, level);
   return {
     cfg,
     tick: 0,
     phase: 'levelIntro',
     phaseTicks: 0,
-    level: 1,
+    level,
     score: 0,
     playerLives: cfg.playerLives,
     enemyLives: cfg.enemyLives,
@@ -453,7 +455,7 @@ function tickBall(s: State, events: SimEvent[]): void {
     } else {
       b.speedX = b.speedY = b.speedZ = 0;
       b.curveX = b.curveY = 0;
-      s.playerLives -= 1;
+      if (!c.unlimitedLives) s.playerLives -= 1;
       s.hitScore = c.hitScore;
       s.curveBonus = c.curveBonus;
       s.superCurveBonus = c.superCurveBonus;

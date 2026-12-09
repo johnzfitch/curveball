@@ -70,7 +70,7 @@ fn paddle(p: vec2f, px: f32, col: vec3f, fl: vec4f, flc: f32) -> Glass {
   let sheen = 0.5 + 0.5 * (p.y / -20.0);  // brighter toward the top edge
   g.alpha = inside * (0.2 + 0.1 * sheen + 0.3 * flash);
   g.tint = mix(col, vec3f(1.0), 0.2 + 0.7 * flash);
-  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * flash * 0.45)
+  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * flash * 0.7)
     + col * (1.0 - inside) * exp(-max(sd, 0.0) * 0.45) * (0.35 + 1.2 * max(max(fl.x, fl.y), max(fl.z, max(fl.w, flc))));
   return g;
 }
@@ -97,6 +97,10 @@ fn scene(rel: vec2f) -> vec3f {
   let bS = scaleOf(u.v[1].z);
   let stopped = u.v[2].x;
   let ballCol = mix(vec3f(0.3, 1.0, 0.1), RED, stopped);
+  // The ball is dark until the serve powers it up; `glow` scales every bit of
+  // light it gives off, with a short surge at the moment it is hit.
+  let power = u.v[2].y;
+  let glow = power * (1.0 + 1.2 * u.v[2].z);
   let pRel = u.v[3].xy - centre;
   let pOn = u.v[3].z;
   let eRel = u.v[4].xy - centre;
@@ -144,7 +148,7 @@ fn scene(rel: vec2f) -> vec3f {
       let L = vec3f(bRel, bz * KZ) - P;
       let d2 = dot(L, L);
       let ndl = max(dot(n, L) / sqrt(d2 + 1e-3), 0.0);
-      light += ballCol * 7.0 * ndl / (1.0 + d2 / 2200.0);
+      light += ballCol * glow * 1.75 * ndl / (1.0 + d2 / 2200.0);
     }
     if (pOn > 0.5) {
       let L = vec3f(pRel, -12.0) - P;
@@ -174,7 +178,27 @@ fn scene(rel: vec2f) -> vec3f {
       if (along2 > 0.0) {
         let miss = length(w - R * along2);
         let fres = 0.08 + 0.92 * pow(1.0 - abs(dot(V, n)), 4.0);
-        col += ballCol * fres * (1.1 * exp(-miss * miss / 420.0) + 0.18 * exp(-miss * miss / 8000.0));
+        col += ballCol * glow * fres * (0.275 * exp(-miss * miss / 420.0) + 0.045 * exp(-miss * miss / 8000.0));
+      }
+    }
+
+    // --- the paddles mirrored in the walls, as soft colour ---
+    {
+      let V = normalize(vec3f(rel, F));
+      let R = reflect(V, n);
+      let here = vec3f(rel * (1.0 + t), t * F);
+      let fres = 0.08 + 0.92 * pow(1.0 - abs(dot(V, n)), 4.0);
+      if (pOn > 0.5) {
+        let w = vec3f(pRel, 0.0) - here;
+        let a = dot(w, R);
+        let miss = length(w - R * a);
+        col += BLUE * fres * (0.22 + 0.8 * pFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
+      }
+      if (eOn > 0.5) {
+        let w = vec3f(eRel, 3.0 * F) - here;
+        let a = dot(w, R);
+        let miss = length(w - R * a);
+        col += RED * fres * (0.22 + 0.8 * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
       }
     }
 
@@ -210,7 +234,7 @@ fn scene(rel: vec2f) -> vec3f {
     let d = length(dv);
     let aa = 0.75 / scale;
     let cov = 1.0 - smoothstep(r - aa, r + aa, d);
-    col += ballCol * 0.22 * exp(-max(d - r, 0.0) / (r * 0.45));
+    col += ballCol * glow * 0.0275 * exp(-max(d - r, 0.0) / (r * 0.45));
     if (cov > 0.0) {
       let nz = sqrt(max(r * r - d * d, 0.0)) / r;
       let nrm = vec3f(dv / r, -nz);
@@ -220,7 +244,9 @@ fn scene(rel: vec2f) -> vec3f {
       // the paddles' colours catch the ball as it nears them
       shade += BLUE * pOn * 0.6 * (1.0 - nz) * clamp(1.0 - bz / 30.0, 0.0, 1.0);
       shade += RED * eOn * 0.6 * (1.0 - nz) * clamp(1.0 - (DEPTH - bz) / 30.0, 0.0, 1.0);
-      col = mix(col, shade * 1.15, cov);
+      // unpowered: a dark sphere, just enough shading and rim to find it
+      let dim = ballCol * (0.035 + 0.09 * ndl) + ballCol * pow(1.0 - nz, 2.5) * 0.14 + vec3f(1.0) * pow(ndl, 14.0) * 0.08;
+      col = mix(col, mix(dim, shade * 0.431 * (1.0 + 0.5 * u.v[2].z), power), cov);
     }
   }
   return col;

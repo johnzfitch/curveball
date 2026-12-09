@@ -60,8 +60,17 @@ WebGPU, or if setup fails, the classic renderer is used. Checked in desktop
 Chrome only. Differences from the plan: edges are anti-aliased analytically in
 the shader, so there is no MSAA; HDR canvas output is not done yet.
 
-Next: tune the 3a look with the author, real-phone checks, then Phase 3b
-(particles, wall ripples, curve trail).
+The look has since been tuned with the author (ball and light levels, hit
+quadrant flash, haze removed, paddle reflections, ball power-up on serve).
+
+Since added: a settings screen (start level 1-10, unlimited lives, sound,
+graphics), a pause button for touch, "main menu" from pause, and a watchdog
+that lowers drawing resolution if the WebGPU renderer runs below about 45 fps.
+A game started above level 1 or with unlimited lives is a practice game and
+does not count toward the personal best. Touch drag and tap-to-serve were
+checked with synthetic touch events in desktop Chrome, not on a phone.
+
+Next: deploy (so it can be tried on real phones), then the difficulty review.
 
 ## 1. What "the feel" is, and how the port keeps it
 
@@ -88,7 +97,7 @@ modern implementation would quietly change the game.
    `z' = f * (1/scale(z) - 1)`, which under a real perspective camera with focal
    length `f` lands every object on exactly the original screen position and
    size, while the scene is still true 3D for lighting, reflections and
-   particles. The tunnel rings are placed through the same warp.
+   reflections. The tunnel rings are placed through the same warp.
 4. **Collision is ported literally.** The original uses Flash's bounding-box
    `hitTest` between the *projected* ball and paddle clips, evaluated before the
    ball's clip is updated for the current frame (so against the ball's
@@ -129,7 +138,7 @@ web/
 ```
 
 - **TypeScript + Vite, raw WebGPU, no engine.** The scene is one tunnel, two
-  paddles, one ball and particles. A library (three.js WebGPU, Babylon) would
+  paddles and one ball. A library (three.js WebGPU, Babylon) would
   add megabytes and hide the parts worth showing off. Recommendation: raw.
 - **Classic Canvas2D renderer** does three jobs: it is the fallback where WebGPU
   is unavailable, it is the check that the sim matches the original (compare
@@ -227,36 +236,28 @@ web/
   ambience is optional and off by default.
 
 ### Phase 3 — WebGPU renderer
-Split in two so a clean, playable WebGPU version exists early. **3a:** tunnel,
-ball as area light, glass paddles with hit flashes, depth ring, MSAA, HDR
-bloom. **3b:** particles, wall ripples, curve trail.
+**Rule for every visual (author, 2026-12-09):** nothing that pulls the eye
+off the ball. No curve trail, no particles or sparks, no ripples, no screen
+shake, no sudden flashes, no separate bonus effects: a jolt anywhere on
+screen, especially in peripheral vision, breaks the player's tracking of the
+ball. Only subtle, steady effects. The effects in the current build (hit-zone
+flashes, the ball powering up on the serve, soft wall light and reflections)
+have been play-tested by the author and stay as they are. The former Phase 3b
+(particles, wall ripples, curve trail) is dropped.
 
 Keep the identity: black void, green wire tunnel, translucent blue and red
-paddles with the white hit-zone flashes, the depth ring tracking the ball. Then
-push it:
+paddles with the white hit-zone flashes, the depth ring tracking the ball.
 
-- **HDR pipeline:** render to `rgba16float`, physically based bloom, filmic
-  tone map; HDR canvas output (`toneMapping: extended`) on displays that have it,
-  so the neon is actually bright.
-- **The ball as a light source:** emissive sphere lit analytically as a sphere
-  area light, so tunnel walls, paddles and the ring are lit by it and glossy
-  walls carry its reflection as it travels. This also makes depth easier to
-  read than the original.
-- **Compute-shader particles:** GPU particles concentrated in the ball's wake
-  and at impacts, not filling the tunnel: the enemy paddle is 15 px wide on the
-  original stage and must stay readable, and full-tunnel overdraw is what
-  kills phones. Count scales with quality tier. Curl-noise flow, stirred by
-  the ball; the spin vector twists the wake, so a curved shot visibly
-  looks curved. Spark bursts on paddle and wall hits, a shatter on a miss.
-- **Reactive walls:** a compute-driven wave simulation on the tunnel surfaces;
-  wall bounces and paddle hits send ripples down the grid lines.
-- **Curve trail:** a ribbon behind the ball showing the arc just flown, colour
-  shifting with curve strength; Curve / Super Curve / Accuracy bonuses get
-  distinct visual hits rather than only text.
+- **HDR pipeline:** render to `rgba16float`, thresholded bloom (only the neon
+  glows, so a large lit area cannot fog the frame), filmic tone map; HDR
+  canvas output (`toneMapping: extended`) on displays that have it.
+- **The ball as a light source:** it softly lights the walls and is mirrored
+  in them as it travels, which also makes depth easier to read than the
+  original. It waits at 75% and powers up to full on the serve.
 - **Glass paddles:** refraction of the scene behind, fresnel rim, the original
   five hit zones as light flashes at the contact point.
-- **Finish:** 4x MSAA (not TAA, which smears thin neon lines and a fast bright
-  ball), slight chromatic aberration and screen shake on a miss. Optional,
+- **Finish:** edges anti-aliased in the shader, slight chromatic aberration.
+  No screen shake. Optional,
   small, toggleable parallax from pointer/gyro, done as an off-axis frustum
   anchored at the player plane so the paddle stays locked to the pointer and
   only deeper geometry shifts.
@@ -267,13 +268,13 @@ push it:
   planes at contact and through the warped depth unevenly (the warp stretches
   about 2.3x more at the back than the front). The paddles are drawn slightly
   offset with compensating scale, the focal length is chosen to keep the sphere
-  from bulging at z = 0, and light falloff and particle speeds are computed in
+  from bulging at z = 0, and light falloff is computed in
   sim depth, not warped depth.
 
 Nothing in the renderer feeds back into the sim.
 
 ### Phase 4 — Performance, tiers, fallback
-- Quality tiers (particle count, bloom resolution, wave-sim resolution, render
+- Quality tiers (bloom resolution, render
   scale): initial tier from adapter limits, DPR and a mobile heuristic, then
   adjusted from rolling frame times. No startup benchmark; phone GPUs are
   clocked down for the first frames and get misjudged. Adjustable in settings.

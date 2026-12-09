@@ -41,6 +41,8 @@ export interface SimConfig {
 
   playerLives: number;
   enemyLives: number;
+  /** Practice aid, not in the original: a player miss costs no life. */
+  unlimitedLives: boolean;
 
   hitScore: number;
   hitDegrade: number;
@@ -115,6 +117,7 @@ export const ORIGINAL: SimConfig = {
   centreY: 5,
   playerLives: 5,
   enemyLives: 3,
+  unlimitedLives: false,
   hitScore: 100,
   hitDegrade: 10,
   accuracyBonus: 100,

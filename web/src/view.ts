@@ -42,6 +42,11 @@ export interface View extends Snapshot {
   cfg: SimConfig;
   playerFlash: Flash;
   enemyFlash: Flash;
+  /** 0 while the ball waits to be served, rising to 1 just after the serve:
+   *  the first hit powers the ball up. */
+  ballPower: number;
+  /** 1 at the moment of the serve, decaying to 0: a brief surge. */
+  ballSurge: number;
   /** Seconds since start, for renderers that animate. */
   time: number;
 }
