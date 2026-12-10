@@ -657,3 +657,27 @@ the flex shader is involved is unproven either way.
   works" report; HDR needs Chrome or Edge.
 - Tool: the scratchpad `ffx.mjs` drives Nightly over WebDriver BiDi (not kept
   in the repo). Headless Nightly has no WebGPU; it must run windowed.
+
+### Paddle flex, second pass (2026-12-10)
+The author's feedback on the first version: at the default it could not be
+seen at all, because the hit flash (0.3 s) outlasts the wave; turned up, it
+looked "jagged and unnatural". Changes:
+- The fine fast ripple is gone. `wavelet()` is now one broad swell (40-unit
+  wavelength); short ripples put kinks in the lines and read as jagged.
+- `ring()`: after the first wave the plate rings in its three lowest modes
+  (6, 8.5 and 11 Hz, dying over 0.35 to 0.5 s), so there is still movement
+  once the flash has faded. `RIPPLE_SECONDS` is 1.6.
+- The paddle's own markings shift too (`MARKS` = 0.6 of the view shift), so
+  the flex shows wherever the paddle is, not only over tunnel lines.
+- The outer `RIGID` = 10 units are held still, so the outline never moves.
+- `FLEX` raised to 1.3. Still to be judged in motion by the author.
+
+### HDR in Firefox (2026-12-10)
+The author believed HDR had worked in Firefox on an earlier build. Measured in
+Nightly 164: `configure()` throws "Canvas texture format `rgba16float` is not
+yet supported" (Mozilla bug 1834395), so no build of this game has shown HDR
+in Firefox. Kept anyway: the HDR row is no longer gated on
+`(dynamic-range: high)` (the user's switch decides; Firefox reports false for
+it and true for `video-dynamic-range`), a missing `toneMapping` in
+`getConfiguration()` no longer counts as a refusal, and the note reads "this
+browser cannot show hdr on a webgpu canvas yet".

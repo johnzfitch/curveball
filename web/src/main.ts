@@ -219,7 +219,8 @@ function refreshSettings(): void {
   el.setSound.textContent = settings.sound ? 'on' : 'off';
   el.setGfx.textContent = gpu && !settings.classic ? 'webgpu' : 'classic';
   el.setGfx.disabled = !gpu;
-  const hdrPossible = !!gpu && !settings.classic && GpuRenderer.displayIsHdr();
+  // Not gated on the display reporting HDR: Firefox does not report it.
+  const hdrPossible = !!gpu && !settings.classic;
   el.setHdr.textContent = gpu?.hdr ? 'on' : 'off';
   el.setHdr.disabled = !hdrPossible;
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
@@ -229,8 +230,8 @@ function refreshSettings(): void {
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
-  else if (!GpuRenderer.displayIsHdr()) notes.push('hdr: this display is not reporting hdr');
-  else if (settings.hdr && !gpu.hdr && !settings.classic) notes.push('hdr: the browser refused extended range');
+  else if (settings.hdr && !gpu.hdr && !settings.classic) notes.push('hdr: this browser cannot show hdr on a webgpu canvas yet');
+  else if (gpu.hdr && !GpuRenderer.displayIsHdr()) notes.push('hdr is on, but the browser does not report an hdr display: it may look the same');
   el.setNote.textContent = notes.join(' / ');
 }
 
