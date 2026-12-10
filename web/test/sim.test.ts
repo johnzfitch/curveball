@@ -246,7 +246,7 @@ describe('beta level table', () => {
   it('gets harder every level: faster ball, quicker opponent, same swipe-to-arc', () => {
     for (let i = 1; i < BETA_LEVELS.length; i++) {
       expect(BETA_LEVELS[i].speed).toBeGreaterThan(BETA_LEVELS[i - 1].speed);
-      expect(BETA_LEVELS[i].skillFactor * BETA_LEVELS[i].speed).toBeLessThan(BETA_LEVELS[i - 1].skillFactor * BETA_LEVELS[i - 1].speed);
+      expect(BETA_LEVELS[i].skillFactor).toBeLessThan(BETA_LEVELS[i - 1].skillFactor);
     }
     for (const r of BETA_LEVELS.slice(6)) expect(r.curveAmount * r.speed ** 2).toBeCloseTo(165, 0);
   });

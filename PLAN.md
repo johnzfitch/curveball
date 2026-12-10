@@ -577,6 +577,16 @@ opponent at the original 9's pace. Whether that is "5% beatable" for the
 author is for the feel test; the lever to turn is level 12's lag (12; lower
 is harder, 11.5 measured 0.1%, 12.5 measured 0.7%).
 
+### Author's targets for levels 9-12 (same day)
+After candidate E the author set the opponent's miss rate (bot, swipe 16)
+directly: level 9 13.5%, level 10 7.5%, level 11 4.5%, level 12 2%.
+`tools/solve.ts` found each skillFactor by bisection over 1,000,000-tick
+runs: 3.86, 3.29, 2.94, 2.84 (speeds and bend unchanged). Measured after:
+13.5%, 7.5%, 4.6%, 2.0%. Levels 7 and 8 stay at 19.8% and 17.3%. This
+supersedes the table above for levels 9-12. The author is now steering by
+these percentages; to move a level, change its target in `solve.ts` and
+rerun.
+
 Settings in beta: "levels: new (12) / original (10)". Each has its own
 personal best. With "original" selected the beta plays the original table
 through the same sim code, which is what the author's stable-vs-beta feel

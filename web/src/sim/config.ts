@@ -113,15 +113,18 @@ export const ORIGINAL_LEVELS: LevelRow[] = [
  * the same swipe bends the ball along the same arc at every level;
  * skillFactor * speed (how far down the tunnel the opponent lags) 18.3 -> 12;
  * the opponent's own return curve keeps the original's divisor of 10.
+ * Then the author set the opponent's miss rate (bot, swipe 16) for levels
+ * 9-12 to 13.5%, 7.5%, 4.5% and 2%; tools/solve.ts found the skillFactor for
+ * each, so those four no longer follow the lag formula.
  */
 export const BETA_LEVELS: LevelRow[] = [
   ...ORIGINAL_LEVELS.slice(0, 6),
   { speed: 3.83, skillFactor: 4.46, curveAmount: 11.27, enemyCurveAmount: 10 },
   { speed: 3.99, skillFactor: 3.98, curveAmount: 10.35, enemyCurveAmount: 10 },
-  { speed: 4.16, skillFactor: 3.56, curveAmount: 9.53, enemyCurveAmount: 10 },
-  { speed: 4.33, skillFactor: 3.19, curveAmount: 8.81, enemyCurveAmount: 10 },
-  { speed: 4.49, skillFactor: 2.87, curveAmount: 8.17, enemyCurveAmount: 10 },
-  { speed: 4.66, skillFactor: 2.58, curveAmount: 7.6, enemyCurveAmount: 10 },
+  { speed: 4.16, skillFactor: 3.86, curveAmount: 9.53, enemyCurveAmount: 10 },
+  { speed: 4.33, skillFactor: 3.29, curveAmount: 8.81, enemyCurveAmount: 10 },
+  { speed: 4.49, skillFactor: 2.94, curveAmount: 8.17, enemyCurveAmount: 10 },
+  { speed: 4.66, skillFactor: 2.84, curveAmount: 7.6, enemyCurveAmount: 10 },
 ];
 
 export const ORIGINAL: SimConfig = {
