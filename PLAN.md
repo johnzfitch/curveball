@@ -617,3 +617,18 @@ lever toward an end value, which is what the generator does.
   Hardened on beta only: the HDR row toggles from the state on screen, and a
   change in the display's `dynamic-range` re-applies the saved setting. Which
   browser, and what the settings row and note read, are still to be learned.
+
+### Paddle flex (beta, 2026-12-10)
+The author asked for the paddles to feel like a thick clear plastic backboard:
+a hit sends a damped bending (flexural) wave through the plate. It is meant
+to be all but invisible unless looked at directly. This is a deliberate,
+narrow exception to the earlier "no ripples" rule: nothing is drawn, only the
+view through the paddle shifts by a fraction of a stage unit.
+- `scene.wgsl`: `wavelet()` is one source (a fine fast ripple leading a
+  broader slow swell, both gone in about 0.3 s); `flex()` adds one reflection
+  off each edge. `FLEX` is the largest shift in stage units.
+- The hit point, its age and strength (ball speed) come from `main.ts`
+  (`strike()`), through `View.playerRipple` / `enemyRipple` / `flex`.
+- Control: settings row "paddle flex", 0 (off) to 10, default 4 = as designed.
+- Dev only: `?flextest=age,x,y` freezes a full-strength ripple on a paddle at
+  stage point (x, y). WebGPU renderer only; the sim is untouched.

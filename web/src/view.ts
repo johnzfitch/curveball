@@ -38,10 +38,23 @@ export interface Flash {
   age: number;
 }
 
+/** A hit's bending wave in a paddle: where it struck (paddle units from the
+ *  paddle's centre), how long ago in seconds, and how hard (0..1). */
+export interface Ripple {
+  x: number;
+  y: number;
+  age: number;
+  strength: number;
+}
+
 export interface View extends Snapshot {
   cfg: SimConfig;
   playerFlash: Flash;
   enemyFlash: Flash;
+  playerRipple: Ripple;
+  enemyRipple: Ripple;
+  /** How pronounced the paddle flex is: 0 = off, 1 = as designed. */
+  flex: number;
   /** 0 while the ball waits to be served, rising to 1 just after the serve:
    *  the first hit powers the ball up. */
   ballPower: number;

@@ -6,7 +6,7 @@
 // depth z at  t = 1 / scale(z) - 1  puts it exactly where the original's
 // arctangent projection did, while walls stay flat planes that can be lit.
 
-struct U { v: array<vec4f, 10> };
+struct U { v: array<vec4f, 12> };
 @group(0) @binding(0) var<uniform> u: U;
 
 const PI = 3.14159265358979;
@@ -16,6 +16,10 @@ const F = 300.0;        // eye distance, only shapes reflections
 const KZ = 4.0;         // depth stretch of the space lighting is computed in
 const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
 const BEND = 7.0;     // how far the rim bends the view, stage units
+// Paddle flex: a hit sends a damped bending wave through the plate. Only the
+// view through the paddle shifts; nothing is drawn. FLEX is the largest shift
+// in stage units at flex setting 1 and a full-speed hit.
+const FLEX = 0.5;
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
@@ -48,6 +52,31 @@ fn neon(d: f32, halfWidth: f32) -> f32 {
 }
 
 fn ringColour(k: f32) -> vec3f { return mix(GREEN, GREEN_FAR, clamp(k / 8.0, 0.0, 1.0)); }
+
+// One source of the bending wave. p and src are in paddle units, t seconds
+// since the hit. Stiff plates are dispersive: a fine, fast ripple leads and a
+// broader, slower swell follows; both die within a few cycles.
+fn wavelet(p: vec2f, src: vec2f, t: f32) -> vec2f {
+  let d = p - src;
+  let r = length(d) + 1e-3;
+  let u1 = 430.0 * t - r;
+  let u2 = 210.0 * t - r;
+  let w = 0.6 * sin(u1 * (2.0 * PI / 5.0)) * smoothstep(0.0, 4.0, u1) * exp(-u1 / 14.0) * exp(-t / 0.10)
+    + sin(u2 * (2.0 * PI / 13.0)) * smoothstep(0.0, 8.0, u2) * exp(-u2 / 30.0) * exp(-t / 0.20);
+  return (d / r) * w / sqrt(1.0 + r / 8.0);
+}
+
+// The view shift at paddle point p, in stage units at the player's plane.
+// h: hit point (xy, paddle units), age in seconds, strength. The wave
+// reflects once off each of the four edges at half strength.
+fn flex(p: vec2f, h: vec4f) -> vec2f {
+  if (h.w <= 0.0) { return vec2f(0.0); }
+  let s = h.xy;
+  let w = wavelet(p, s, h.z)
+    + 0.5 * (wavelet(p, vec2f(60.0 - s.x, s.y), h.z) + wavelet(p, vec2f(-60.0 - s.x, s.y), h.z)
+      + wavelet(p, vec2f(s.x, 40.0 - s.y), h.z) + wavelet(p, vec2f(s.x, -40.0 - s.y), h.z));
+  return w * h.w * FLEX;
+}
 
 struct Glass { tint: vec3f, alpha: f32, emit: vec3f };
 
@@ -84,9 +113,16 @@ fn over(bg: vec3f, g: Glass) -> vec3f {
 fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.w, c))); }
 
 // Everything behind the player's paddle.
-fn scene(rel: vec2f) -> vec3f {
+fn scene(rel0: vec2f) -> vec3f {
   let scale = u.v[0].z;
   let centre = u.v[9].xy;
+  // What lies behind the enemy paddle is seen through it, flex included.
+  var rel = rel0;
+  if (u.v[4].z > 0.5 && u.v[11].w > 0.0) {
+    let pe = (rel0 - (u.v[4].xy - centre) * 0.25) / 0.25;
+    let sde = sdRoundRect(pe, vec2f(30.0, 20.0), 7.5);
+    rel = rel0 + flex(pe, u.v[11]) * 0.25 * (1.0 - smoothstep(-1.0, 1.0, sde));
+  }
   let hw = u.v[9].z;
   let hh = u.v[9].w;
   let ax = abs(rel.x);
@@ -224,7 +260,7 @@ fn scene(rel: vec2f) -> vec3f {
 
   // --- enemy paddle, on the far plane ---
   if (eOn > 0.5) {
-    let g = paddle((rel - eRel * 0.25) / 0.25, scale * 0.25, RED, u.v[7], u.v[8].x);
+    let g = paddle((rel0 - eRel * 0.25) / 0.25, scale * 0.25, RED, u.v[7], u.v[8].x);
     col = over(col, g);
   }
 
@@ -232,7 +268,7 @@ fn scene(rel: vec2f) -> vec3f {
   if (ballOn > 0.5) {
     let c = bRel * bS;
     let r = 15.0 * bS;
-    let dv = rel - c;
+    let dv = rel0 - c;
     let d = length(dv);
     let aa = 0.75 / scale;
     let cov = 1.0 - smoothstep(r - aa, r + aa, d);
@@ -267,7 +303,7 @@ fn scene(rel: vec2f) -> vec3f {
     // green and blue, so lines crossing the rim bend and split into colour.
     let sd = sdRoundRect(pl, vec2f(30.0, 20.0), 7.5);
     let inside = 1.0 - smoothstep(-1.0, 1.0, sd);
-    let base = rel - pl * 0.05 * inside;
+    let base = rel - pl * 0.05 * inside + flex(pl, u.v[10]) * inside;
     let bevel = inside * smoothstep(-BEVEL, 0.0, sd);
     if (bevel > 0.001) {
       let e = 0.25;
