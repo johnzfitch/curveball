@@ -727,8 +727,9 @@ on 2026-12-10.
 
 ### 8.2 Facts measured on 2026-12-10
 
-Probed with real pipelines, not just feature lists, in Chrome (headless, real
-GPU) and Firefox Nightly 164:
+Probed in Chrome (headless, real GPU) and Firefox Nightly 164. The first
+four rows ran a real pipeline. The last two are weaker: the `rgba32float`
+row only created the texture, and the timestamp row timed an empty pass.
 
 | Needed for | Capability | Chrome | Firefox Nightly |
 |---|---|---|---|
@@ -742,8 +743,10 @@ GPU) and Firefox Nightly 164:
 - Chrome reported 0 ns for an empty pass: its timestamps are coarse (steps of
   about 0.1 ms) and arrive a few frames late. Readings must be averaged.
 - Ball speed down the tunnel is constant per level: 2 units per tick at
-  level 1 (60 per second, 1.25 s per length) and 4.66 at level 12 (140 per
-  second, 0.54 s per length).
+  level 1 (60 per second, 1.25 s per length) and 4.66 at level 12 of the new
+  table (140 per second, 0.54 s per length). The fastest ball in the game is
+  level 10 of the original table, which beta players can still choose: 6
+  units per tick (180 per second, 0.42 s per length).
 - The tunnel is a convex box, so any wall point sees any other. Bounce light
   needs no visibility tests.
 - Wall albedo is about 0.05. True bounce at that value is as invisible as the
@@ -754,7 +757,8 @@ GPU) and Firefox Nightly 164:
 - The paused and game-over screens lay 60% black over the picture, settings
   82%. The title screen lays nothing over it.
 - No shader term depends on time, so a frozen `View` gives a repeatable
-  frame.
+  frame. `render()` still writes the time into the uniform block every
+  frame, although nothing reads it.
 - The game already has a watchdog that lowers resolution below 45 fps and
   never raises it again.
 
@@ -772,9 +776,14 @@ GPU) and Firefox Nightly 164:
   behind the 60% black overlay, so the title screen is where it shows most.
 - The dust stands still while the ball flies past, so each mote is lit only
   while the ball is near. With a lit zone of 10 to 20 units either side of
-  the ball, that is 0.33 to 0.67 s at level 1 and 0.14 to 0.29 s at level
-  12. The short end of that could read as sparks, which are ruled out. The
-  dust is the riskiest of the four and is judged in motion, not in stills.
+  the ball, that is 0.33 to 0.67 s at level 1, 0.14 to 0.29 s at level 12,
+  and 0.11 to 0.22 s at the original table's level 10. The short end of that
+  could read as sparks, which are ruled out. The dust is the riskiest of the
+  four and is judged in motion, not in stills.
+- Bounce light also has a motion risk the pitch missed. The near walls fill
+  the edges of the screen, and they would brighten and dim each time the
+  ball comes and goes. "Nothing at the screen edges" is one of the owner's
+  rules, so bounce light is judged in motion too.
 
 ### 8.4 Shape of the renderer when all four exist
 
@@ -818,6 +827,10 @@ No visual change.
      frame, a miss, game over;
    - a bot that plays real rallies at any level, for frame sequences and
      long soak runs;
+   - frame sequences rendered one sim step at a time, not in real time, so
+     a slow mock-up still gives a true-speed result, and turned into
+     something the owner can watch at full speed (a short video, or a page
+     that plays the frames);
    - switches for each effect and its strength;
    - on/off pixel statistics computed in the page, and read-back of the
      scene texture and the light map;
@@ -839,7 +852,8 @@ Done when:
 ### Phase 1: look tests for bounce light and dust (size: small)
 
 Both of the owner's favourites get their kill test first, before any compute
-code exists. Mock-ups only, on beta behind switches that default to off.
+code exists. Mock-ups only. Motion is tested at three ball speeds: level 1,
+level 12 of the new table, and level 10 of the original table (the fastest).
 
 **1A. Bounce light.**
 - Write the bounce as plain TypeScript: a pure function from a view to a
@@ -855,12 +869,20 @@ code exists. Mock-ups only, on beta behind switches that default to off.
 - Deliver a sheet of stills: every standard view at strength off, low,
   medium and high, with the measured wall difference and the brightest wall
   value for each.
+- Deliver full rallies in motion at the three speeds, bounce on and off, and
+  measure how much the walls at the screen edges change from frame to frame.
+- The TypeScript version does millions of evaluations per frame. Time it
+  first. If it cannot hold the frame rate, the watchdog would lower the
+  resolution, so 1A is then judged from rendered stills and sequences only
+  and goes on beta in Phase 2. If it can, it goes on beta behind a switch
+  that defaults to off.
 - Checks: walls stay under the bloom knee (0.5 linear); the picture in HDR
   mode (`?forcehdr`) gets no extra boost on the walls; a depth sweep shows no
   step.
 - **Owner decides:** a strength, or stop.
 - **Stop if** no strength both looks right to the owner and measures above
-  8/255 on the walls. Then the lookup comes out and the result is recorded.
+  8/255 on the walls, or if the walls at the screen edges pulse with the
+  rally in a way the owner finds distracting. Then the lookup comes out and the result is recorded.
 
 **1B. Dust.**
 - Mock-up in the fragment shader: motes that never move, placed by a hash in
@@ -870,14 +892,14 @@ code exists. Mock-ups only, on beta behind switches that default to off.
   flashes.
 - Each mote is at least a pixel and a half wide with a soft edge, and dimmer
   to compensate, so it cannot twinkle as it crosses pixel centres.
-- Deliver frame sequences of full rallies at level 1 and level 12 speeds,
-  and the same on beta behind a switch so the owner can play with it.
+- Deliver full rallies in motion at the three speeds, and the same on beta
+  behind a switch that defaults to off, so the owner can play with it.
 - Things to vary: how many, how bright, how far from the ball they stay lit,
   and whether the lit zone is stretched along the tunnel to lengthen the lit
   time at speed.
 - **Owner decides:** go, go with changes, or stop.
-- **Stop if** at level 12 it reads as sparks, a trail or noise around the
-  ball. One fallback to try first: fade the dust out as the level's ball
+- **Stop if** at the faster speeds it reads as sparks, a trail or noise
+  around the ball. One fallback to try first: fade the dust out as the level's ball
   speed rises, so it shows on the early levels and while waiting to serve.
 
 ### Phase 2: bounce light in compute (size: medium)
@@ -934,7 +956,7 @@ Only if 1B passed. The mock-up's static motes become a simulated cloud.
    push is given to the air.
 
 Done when:
-- frame sequences at levels 1 and 12 match the approved look of 1B, plus the
+- sequences at the three speeds match the approved look of 1B, plus the
   swirl;
 - the brightness of dust behind the ball is within a few percent of the dust
   ahead of it (no tail);
@@ -944,7 +966,8 @@ Done when:
 
 ### Phase 4: stillness sharpens (size: medium)
 
-1. `still.ts` watches the uniform block. When it is unchanged from the last
+1. `still.ts` watches the uniform block, leaving out the time slot (or the
+   renderer stops writing it). When the rest is unchanged from the last
    frame and the screen is title, paused or game over, it starts counting.
 2. Each still frame is drawn with a different sub-pixel offset and averaged
    into one texture. Up to about 256 frames, then drawing stops altogether
@@ -1012,6 +1035,9 @@ kept for the title and game-over screens only.
   fallback and a stop condition (1B).
 - **Bounce light changes the base look.** Stills at three strengths before
   any compute work (1A).
+- **Bounce light pulses at the screen edges.** The near walls brighten and
+  dim with every pass of the ball. Judged in motion at three speeds, with a
+  stop condition (1A).
 - **Firefox device loss.** Compute passes are new ground there. Soak runs
   each phase; the fall back to classic graphics stays as it is.
 - **A fast development machine hides cost.** Forced tiers and the software
