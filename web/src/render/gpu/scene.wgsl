@@ -6,7 +6,7 @@
 // depth z at  t = 1 / scale(z) - 1  puts it exactly where the original's
 // arctangent projection did, while walls stay flat planes that can be lit.
 
-struct U { v: array<vec4f, 12> };
+struct U { v: array<vec4f, 10> };
 @group(0) @binding(0) var<uniform> u: U;
 
 const PI = 3.14159265358979;
@@ -16,15 +16,6 @@ const F = 300.0;        // eye distance, only shapes reflections
 const KZ = 4.0;         // depth stretch of the space lighting is computed in
 const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
 const BEND = 7.0;     // how far the rim bends the view, stage units
-// Paddle flex: a hit sends a damped bending wave through the plate, which
-// then rings in its lowest few modes for about a second. Nothing is drawn:
-// the view through the paddle shifts, and the paddle's own markings shift by
-// MARKS times as much. FLEX scales the shift (stage units) at flex setting 1
-// and a full-speed hit. The outer RIGID units of the plate are held still,
-// as if clamped in a frame.
-const FLEX = 1.3;
-const MARKS = 0.6;
-const RIGID = 10.0;
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
@@ -57,46 +48,6 @@ fn neon(d: f32, halfWidth: f32) -> f32 {
 }
 
 fn ringColour(k: f32) -> vec3f { return mix(GREEN, GREEN_FAR, clamp(k / 8.0, 0.0, 1.0)); }
-
-// One source of the bending wave. p and src are in paddle units, t seconds
-// since the hit: a single broad swell spreading from the hit point. It is
-// kept long and smooth on purpose; short ripples put kinks in the lines seen
-// through the paddle, which reads as jagged, not as flex.
-fn wavelet(p: vec2f, src: vec2f, t: f32) -> vec2f {
-  let d = p - src;
-  let r = length(d);
-  let u = 200.0 * t - r;
-  let w = sin(u * (2.0 * PI / 40.0)) * smoothstep(0.0, 20.0, u) * exp(-u / 50.0) * exp(-t / 0.25);
-  // d / (r + 6): the direction, eased to zero at the source so it has no point
-  return d / (r + 6.0) * w;
-}
-
-// One standing mode of the plate, m half-waves across and n up: its slope at
-// p, driven by how much a hit at src excites it, ringing at f Hz and dying
-// away over tau seconds. This is what outlasts the hit flash.
-fn ring(p: vec2f, src: vec2f, t: f32, m: f32, n: f32, f: f32, tau: f32) -> vec2f {
-  let a = (p + vec2f(30.0, 20.0)) * vec2f(m * PI / 60.0, n * PI / 40.0);
-  let b = (src + vec2f(30.0, 20.0)) * vec2f(m * PI / 60.0, n * PI / 40.0);
-  let drive = cos(b.x) * cos(b.y);
-  let slope = vec2f(m * sin(a.x) * cos(a.y), n * cos(a.x) * sin(a.y)) / max(m, n);
-  return slope * drive * cos(2.0 * PI * f * t) * exp(-t / tau);
-}
-
-// The view shift at paddle point p, in stage units at the player's plane.
-// h: hit point (xy, paddle units), age in seconds, strength. sd: signed
-// distance to the paddle's edge. The first wave reflects once off each edge
-// at half strength; after that the plate rings.
-fn flex(p: vec2f, h: vec4f, sd: f32) -> vec2f {
-  if (h.w <= 0.0 || sd >= 0.0) { return vec2f(0.0); }
-  let s = h.xy;
-  let t = h.z;
-  let w = wavelet(p, s, t)
-    + 0.5 * (wavelet(p, vec2f(60.0 - s.x, s.y), t) + wavelet(p, vec2f(-60.0 - s.x, s.y), t)
-      + wavelet(p, vec2f(s.x, 40.0 - s.y), t) + wavelet(p, vec2f(s.x, -40.0 - s.y), t))
-    + ring(p, s, t, 1.0, 0.0, 6.0, 0.50) + 0.8 * ring(p, s, t, 0.0, 1.0, 8.5, 0.42)
-    + 0.5 * ring(p, s, t, 1.0, 1.0, 11.0, 0.34);
-  return w * h.w * FLEX * smoothstep(0.0, RIGID, -sd);
-}
 
 struct Glass { tint: vec3f, alpha: f32, emit: vec3f };
 
@@ -133,17 +84,9 @@ fn over(bg: vec3f, g: Glass) -> vec3f {
 fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.w, c))); }
 
 // Everything behind the player's paddle.
-fn scene(rel0: vec2f) -> vec3f {
+fn scene(rel: vec2f) -> vec3f {
   let scale = u.v[0].z;
   let centre = u.v[9].xy;
-  // What lies behind the enemy paddle is seen through it, flex included.
-  var rel = rel0;
-  var eFlex = vec2f(0.0);
-  if (u.v[4].z > 0.5 && u.v[11].w > 0.0) {
-    let pe = (rel0 - (u.v[4].xy - centre) * 0.25) / 0.25;
-    eFlex = flex(pe, u.v[11], sdRoundRect(pe, vec2f(30.0, 20.0), 7.5));
-    rel = rel0 + eFlex * 0.25;
-  }
   let hw = u.v[9].z;
   let hh = u.v[9].w;
   let ax = abs(rel.x);
@@ -281,7 +224,7 @@ fn scene(rel0: vec2f) -> vec3f {
 
   // --- enemy paddle, on the far plane ---
   if (eOn > 0.5) {
-    let g = paddle((rel0 - eRel * 0.25) / 0.25 + eFlex * MARKS, scale * 0.25, RED, u.v[7], u.v[8].x);
+    let g = paddle((rel - eRel * 0.25) / 0.25, scale * 0.25, RED, u.v[7], u.v[8].x);
     col = over(col, g);
   }
 
@@ -289,7 +232,7 @@ fn scene(rel0: vec2f) -> vec3f {
   if (ballOn > 0.5) {
     let c = bRel * bS;
     let r = 15.0 * bS;
-    let dv = rel0 - c;
+    let dv = rel - c;
     let d = length(dv);
     let aa = 0.75 / scale;
     let cov = 1.0 - smoothstep(r - aa, r + aa, d);
@@ -317,15 +260,14 @@ fn scene(rel0: vec2f) -> vec3f {
   var col: vec3f;
   if (u.v[3].z > 0.5) {
     let pl = rel - (u.v[3].xy - u.v[9].xy);
-    let sd = sdRoundRect(pl, vec2f(30.0, 20.0), 7.5);
-    let fx = flex(pl, u.v[10], sd);
-    let g = paddle(pl + fx * MARKS, scale, BLUE, u.v[5], u.v[6].x);
+    let g = paddle(pl, scale, BLUE, u.v[5], u.v[6].x);
     // Thick glass. The flat interior draws what is behind it slightly
     // magnified, as before. The outer few units are a rounded bevel: there
     // the view is bent along the edge normal, a little differently for red,
     // green and blue, so lines crossing the rim bend and split into colour.
+    let sd = sdRoundRect(pl, vec2f(30.0, 20.0), 7.5);
     let inside = 1.0 - smoothstep(-1.0, 1.0, sd);
-    let base = rel - pl * 0.05 * inside + fx;
+    let base = rel - pl * 0.05 * inside;
     let bevel = inside * smoothstep(-BEVEL, 0.0, sd);
     if (bevel > 0.001) {
       let e = 0.25;

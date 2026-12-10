@@ -3,7 +3,7 @@
 // never feeds anything back into the sim.
 
 import { centreX, centreY, type Zone } from '../../sim/sim';
-import type { Flash, Renderer, Ripple, View } from '../../view';
+import type { Flash, Renderer, View } from '../../view';
 import sceneSrc from './scene.wgsl?raw';
 import postSrc from './post.wgsl?raw';
 
@@ -15,8 +15,6 @@ const HDR_BOOST = 1.5;
 // Sprite 59/75 flash alphas, as in the classic renderer.
 const HIT_ALPHA = [256, 238, 219, 201, 182, 164, 145, 127, 108, 90];
 const OTHER_ALPHA = [192, 181, 169, 158, 147, 135, 124, 113, 101, 90];
-/** A paddle's flex ripple has died out well before this. */
-const RIPPLE_SECONDS = 1.6;
 const ZONES: Zone[] = ['UR', 'UL', 'BL', 'BR', 'C'];
 
 /** How much the zones that were not hit light up, relative to the original's
@@ -46,7 +44,7 @@ export class GpuRenderer implements Renderer {
   /** True while the canvas is in HDR (extended range) mode. */
   hdr = false;
   private sampler!: GPUSampler;
-  private uniforms = new Float32Array(48);
+  private uniforms = new Float32Array(40);
   private uniformBuf!: GPUBuffer;
   private postParams!: GPUBuffer;
   private sceneBind!: GPUBindGroup;
@@ -260,9 +258,6 @@ export class GpuRenderer implements Renderer {
     u.set([pf[0], pf[1], pf[2], pf[3], pf[4], 0, 0, 0], 20);
     u.set([ef[0], ef[1], ef[2], ef[3], ef[4], 0, 0, 0], 28);
     u.set([centreX(c), centreY(c), (c.right - c.left) / 2, (c.bottom - c.top) / 2], 36);
-    const flex = (r: Ripple): number[] => [r.x, r.y, r.age, r.age < RIPPLE_SECONDS ? r.strength * v.flex : 0];
-    u.set(flex(v.playerRipple), 40);
-    u.set(flex(v.enemyRipple), 44);
     d.queue.writeBuffer(this.uniformBuf, 0, u);
 
     const enc = d.createCommandEncoder();

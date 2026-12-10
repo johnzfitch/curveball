@@ -37,8 +37,6 @@ interface Settings {
   sound: boolean;
   classic: boolean;
   hdr: boolean;
-  /** Paddle flex, 0 (off) to 10; 4 is the designed, barely visible amount. */
-  flex: number;
 }
 /** The beta build is served from /beta/ beside the stable one at the root. */
 const IS_BETA = import.meta.env.BASE_URL.includes('beta');
@@ -48,7 +46,7 @@ const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : 
 const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, flex: 4 };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
@@ -56,7 +54,6 @@ function loadSettings(): Settings {
     if (v.levels === 'original' || v.levels === 'new') s.levels = v.levels;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
     if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
-    if (typeof v.flex === 'number') s.flex = Math.max(0, Math.min(10, Math.round(v.flex)));
     if (typeof v.classic === 'boolean') s.classic = v.classic;
     else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
@@ -151,21 +148,6 @@ const BALL_IDLE_POWER = 0.75;
 let powerTick = -1;
 const playerFlash = { zone: null as Flash['zone'], tick: -100 };
 const enemyFlash = { zone: null as Flash['zone'], tick: -100 };
-const FLEX_TEST = import.meta.env.DEV ? (new URLSearchParams(location.search).get('flextest')?.split(',').map(Number) ?? null) : null;
-const NO_RIPPLE = { x: 0, y: 0, age: 99, strength: 0 };
-/** The last hit on each paddle, for the flex ripple. */
-const playerRipple = { x: 0, y: 0, tick: -1000, strength: 0 };
-const enemyRipple = { x: 0, y: 0, tick: -1000, strength: 0 };
-/** Flex setting at which the ripple is as designed; the setting runs 0-10. */
-const FLEX_DESIGN = 4;
-const FASTEST_BALL = 4.66;
-function strike(r: typeof playerRipple, s: State, paddle: { x: number; y: number } | null): void {
-  if (!s.ball || !paddle) return;
-  r.x = Math.max(-30, Math.min(30, s.ball.x - paddle.x));
-  r.y = Math.max(-20, Math.min(20, s.ball.y - paddle.y));
-  r.tick = s.tick;
-  r.strength = Math.max(0.7, Math.min(1, s.ball.speed / FASTEST_BALL));
-}
 
 const input = new PointerInput($('touch'), () => stageRect);
 input.onGesture = () => audio.unlock();
@@ -224,9 +206,6 @@ function refreshSettings(): void {
   el.setHdr.textContent = gpu?.hdr ? 'on' : 'off';
   el.setHdr.disabled = !hdrPossible;
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
-  $('flex').textContent = settings.flex === 0 ? 'off' : String(settings.flex).padStart(2, '0');
-  // the classic renderer has no glass to flex
-  $<HTMLButtonElement>('flex-down').disabled = $<HTMLButtonElement>('flex-up').disabled = !gpu || settings.classic;
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
@@ -290,7 +269,6 @@ function startGame(): void {
   served = false;
   powerTick = -1;
   playerFlash.zone = enemyFlash.zone = null;
-  playerRipple.tick = enemyRipple.tick = -1000;
   Object.assign(shown, { score: -1, level: -1, bonus: -1, eLives: -1, pLives: -1 });
   setMode('playing');
 }
@@ -342,13 +320,6 @@ const changeLevel = (d: number): void => {
 };
 $('lvl-down').addEventListener('click', () => changeLevel(-1));
 $('lvl-up').addEventListener('click', () => changeLevel(1));
-function changeFlex(by: number): void {
-  settings.flex = Math.max(0, Math.min(10, settings.flex + by));
-  saveSettings();
-  refreshSettings();
-}
-$('flex-down').addEventListener('click', () => changeFlex(-1));
-$('flex-up').addEventListener('click', () => changeFlex(1));
 $('set-lives').addEventListener('click', () => {
   settings.unlimitedLives = !settings.unlimitedLives;
   saveSettings();
@@ -435,19 +406,16 @@ function handle(events: SimEvent[], s: State): void {
         if (powerTick < 0) powerTick = s.tick;
         playerFlash.zone = e.zone;
         playerFlash.tick = s.tick;
-        strike(playerRipple, s, s.player);
         audio.play('pPaddleBounce', pan(s.paddlePosX));
         break;
       case 'playerHit':
         playerFlash.zone = e.zone;
         playerFlash.tick = s.tick;
-        strike(playerRipple, s, s.player);
         audio.play('pPaddleBounce', pan(s.paddlePosX));
         break;
       case 'enemyHit':
         enemyFlash.zone = e.zone;
         enemyFlash.tick = s.tick;
-        strike(enemyRipple, s, s.enemy);
         audio.play('ePaddleBounce', pan(s.enemyPosX) * 0.5);
         break;
       case 'miss':
@@ -523,24 +491,11 @@ function frame(now: number): void {
       ballSurge: powerAge < 0 ? 0 : Math.exp(-powerAge / 5),
       playerFlash: { zone: playerFlash.zone, age: game.tick - playerFlash.tick + a },
       enemyFlash: { zone: enemyFlash.zone, age: game.tick - enemyFlash.tick + a },
-      playerRipple: { ...playerRipple, age: (game.tick - playerRipple.tick + a) / 30 },
-      enemyRipple: { ...enemyRipple, age: (game.tick - enemyRipple.tick + a) / 30 },
-      flex: settings.flex / FLEX_DESIGN,
     };
     if (mode === 'over') view.playerX = -1000; // the original removes the paddle on Game Over
   } else {
-    view = { ...idle, playerX: -1000, cfg, time: t, ballPower: 0, ballSurge: 0, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, playerRipple: NO_RIPPLE, enemyRipple: NO_RIPPLE, flex: 0 };
+    view = { ...idle, playerX: -1000, cfg, time: t, ballPower: 0, ballSurge: 0, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 } };
   }
-  if (import.meta.env.DEV && FLEX_TEST) {
-    // Dev aid: ?flextest=age,x,y[,ex,ey] freezes a full-strength ripple on a
-    // player paddle held at stage point (x, y), and on an enemy paddle at
-    // (ex, ey) if given, to look at the wave shape.
-    const [age, x, y, ex, ey] = FLEX_TEST;
-    const r = { x: 10, y: 5, age, strength: 1 };
-    view = { ...view, playerX: x, playerY: y, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, playerRipple: r, enemyRipple: r, flex: settings.flex / FLEX_DESIGN };
-    if (ex !== undefined) view = { ...view, enemy: true, enemyX: ex, enemyY: ey };
-  }
-  if (import.meta.env.DEV) (window as unknown as { __view: View }).__view = view; // for headless checks
   lastFrameAt = performance.now();
   try {
     renderer.render(view);

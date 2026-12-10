@@ -618,24 +618,21 @@ lever toward an end value, which is what the generator does.
   change in the display's `dynamic-range` re-applies the saved setting. Which
   browser, and what the settings row and note read, are still to be learned.
 
-### Paddle flex (beta, 2026-12-10)
-The author asked for the paddles to feel like a thick clear plastic backboard:
-a hit sends a damped bending (flexural) wave through the plate. It is meant
-to be all but invisible unless looked at directly. This is a deliberate,
-narrow exception to the earlier "no ripples" rule: nothing is drawn, only the
-view through the paddle shifts by a fraction of a stage unit.
-- `scene.wgsl`: `wavelet()` is one source (a fine fast ripple leading a
-  broader slow swell, both gone in about 0.3 s); `flex()` adds one reflection
-  off each edge. `FLEX` is the largest shift in stage units.
-- The hit point, its age and strength (ball speed) come from `main.ts`
-  (`strike()`), through `View.playerRipple` / `enemyRipple` / `flex`.
-- Control: settings row "paddle flex", 0 (off) to 10, default 4 = as designed.
-- Strength is 0.7 to 1.0 by the level's ball speed, so every hit in a level
-  is the same. At the default the shift is about 0.5 to 0.7 stage units (1.5
-  to 2 px on a desktop window). On the enemy paddle, at quarter scale, it is
-  under a pixel and in practice cannot be seen.
-- Dev only: `?flextest=age,x,y[,ex,ey]` freezes a full-strength ripple on a paddle at
-  stage point (x, y). WebGPU renderer only; the sim is untouched.
+### Paddle flex: tried and abandoned (2026-12-10)
+The author asked for the paddles to feel like a thick clear plastic
+backboard: a hit sending a damped bending wave through the plate, barely
+visible. Two versions were built on beta and all of the code was then removed
+at the author's request ("too difficult to implement"); commits 33fec01 to
+881e655 hold it.
+- First version: a fine fast ripple plus a slower swell, shifting only the
+  view through the paddle. At the default it could not be seen (the 0.3 s hit
+  flash outlasts it); turned up it looked "jagged and unnatural".
+- Second version: one broad swell, then the plate ringing in its lowest modes
+  for about a second, with the paddle's own markings moving. The author's
+  verdict: "like a jelly effect. We don't want a jelly effect."
+- Lesson: anything slow or large enough to see past the flash reads as soft;
+  anything stiff enough is hidden by the flash. Do not reopen without a new
+  idea for that conflict. The earlier "no ripples" rule stands again.
 
 ### Firefox: WebGPU device lost, page frozen (2026-12-10)
 The author plays in Firefox Nightly 164 on Windows. They reported "something
@@ -645,8 +642,9 @@ two reloads: on the first, WebGPU set-up raised an error and the game ran in
 classic; on the second, WebGPU drew for 2.6 s, then the device was lost about
 0.7 s after a click and the page got no more animation frames. The capture
 holds no error text. Not reproduced: a clean Nightly profile starts, serves
-and rallies on WebGPU without trouble, flex included. Cause unknown; whether
-the flex shader is involved is unproven either way.
+and rallies on WebGPU without trouble. Cause unknown. The paddle flex shader
+was live at the time and has since been removed; whether it was involved is
+unproven either way.
 - Added on beta: device loss and uncaptured errors are logged to the console;
   a 500 ms timer (animation frames may have stopped) drops to classic when
   the device is lost or WebGPU has drawn nothing for 2 s while the page is in
@@ -657,20 +655,6 @@ the flex shader is involved is unproven either way.
   works" report; HDR needs Chrome or Edge.
 - Tool: the scratchpad `ffx.mjs` drives Nightly over WebDriver BiDi (not kept
   in the repo). Headless Nightly has no WebGPU; it must run windowed.
-
-### Paddle flex, second pass (2026-12-10)
-The author's feedback on the first version: at the default it could not be
-seen at all, because the hit flash (0.3 s) outlasts the wave; turned up, it
-looked "jagged and unnatural". Changes:
-- The fine fast ripple is gone. `wavelet()` is now one broad swell (40-unit
-  wavelength); short ripples put kinks in the lines and read as jagged.
-- `ring()`: after the first wave the plate rings in its three lowest modes
-  (6, 8.5 and 11 Hz, dying over 0.35 to 0.5 s), so there is still movement
-  once the flash has faded. `RIPPLE_SECONDS` is 1.6.
-- The paddle's own markings shift too (`MARKS` = 0.6 of the view shift), so
-  the flex shows wherever the paddle is, not only over tunnel lines.
-- The outer `RIGID` = 10 units are held still, so the outline never moves.
-- `FLEX` raised to 1.3. Still to be judged in motion by the author.
 
 ### HDR in Firefox (2026-12-10)
 The author believed HDR had worked in Firefox on an earlier build. Measured in
