@@ -14,6 +14,8 @@ const VAR_A = 31.066017;
 const DEPTH = 75.0;
 const F = 300.0;        // eye distance, only shapes reflections
 const KZ = 4.0;         // depth stretch of the space lighting is computed in
+const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
+const BEND = 7.0;     // how far the rim bends the view, stage units
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
@@ -259,9 +261,28 @@ fn scene(rel: vec2f) -> vec3f {
   if (u.v[3].z > 0.5) {
     let pl = rel - (u.v[3].xy - u.v[9].xy);
     let g = paddle(pl, scale, BLUE, u.v[5], u.v[6].x);
-    // thick glass: what is behind the paddle is drawn slightly magnified
-    let inside = 1.0 - smoothstep(-1.0, 1.0, sdRoundRect(pl, vec2f(30.0, 20.0), 7.5));
-    col = over(scene(rel - pl * 0.05 * inside), g);
+    // Thick glass. The flat interior draws what is behind it slightly
+    // magnified, as before. The outer few units are a rounded bevel: there
+    // the view is bent along the edge normal, a little differently for red,
+    // green and blue, so lines crossing the rim bend and split into colour.
+    let sd = sdRoundRect(pl, vec2f(30.0, 20.0), 7.5);
+    let inside = 1.0 - smoothstep(-1.0, 1.0, sd);
+    let base = rel - pl * 0.05 * inside;
+    let bevel = inside * smoothstep(-BEVEL, 0.0, sd);
+    if (bevel > 0.001) {
+      let e = 0.25;
+      let grad = normalize(vec2f(
+        sdRoundRect(pl + vec2f(e, 0.0), vec2f(30.0, 20.0), 7.5) - sdRoundRect(pl - vec2f(e, 0.0), vec2f(30.0, 20.0), 7.5),
+        sdRoundRect(pl + vec2f(0.0, e), vec2f(30.0, 20.0), 7.5) - sdRoundRect(pl - vec2f(0.0, e), vec2f(30.0, 20.0), 7.5)) + vec2f(1e-6));
+      // a convex edge pulls the view inward, more steeply toward the outside
+      let bend = grad * bevel * bevel * BEND;
+      let r = scene(base - bend * 0.88).r;
+      let gch = scene(base - bend).g;
+      let bl = scene(base - bend * 1.12).b;
+      col = over(vec3f(r, gch, bl), g);
+    } else {
+      col = over(scene(base), g);
+    }
   } else {
     col = scene(rel);
   }
