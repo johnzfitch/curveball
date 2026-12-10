@@ -665,3 +665,22 @@ in Firefox. Kept anyway: the HDR row is no longer gated on
 it and true for `video-dynamic-range`), a missing `toneMapping` in
 `getConfiguration()` no longer counts as a refusal, and the note reads "this
 browser cannot show hdr on a webgpu canvas yet".
+
+### Soft shadows (2026-12-10)
+
+Asked for: soft shadows from the ball and paddles. Measured before building,
+with stills at fixed ball positions and the shadow switched off and on:
+
+- The ball cannot shadow its own light, and its light is nearly all the light
+  the walls get.
+- The ball blocking the two paddle lights: built (overlap of two discs, closed
+  form), measured at most 4/255 difference anywhere. Not visible. Removed.
+- The player's paddle sits on the tunnel mouth: nothing behind it to shadow.
+- The far paddle in the ball's light, on the back wall: up to 16/255 when the
+  ball is deep. Faint but there. Kept (`SHADOW`, `HOVER` in `scene.wgsl`).
+- The hit-frame wall flash is pixel-identical with it on or off.
+
+A mock-up with a wide steady fill from each paddle made a ball shadow possible
+but turned the walls blue and the shadow still did not read. Not shipped.
+Visible shadows need brighter walls, which is a change of the base look and is
+the owner's call.
