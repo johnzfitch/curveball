@@ -9,7 +9,7 @@ import { STAGE_H, STAGE_W } from './view';
 
 /** Stage units moved per stage unit of finger travel. 1.4 crosses the court in
  *  about 60% of the stage width. */
-const TOUCH_GAIN = 1.4;
+const TOUCH_GAIN = 1.68;
 const TAP_MS = 250;
 const TAP_SLOP_PX = 10;
 

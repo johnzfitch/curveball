@@ -9,6 +9,12 @@ discussed last (Phase 6) and nothing in Phases 1-5 changes a gameplay number.
 
 ## 0. Status (2026-12-09)
 
+**v1 is tagged `v1.0.0` on `main`** (2026-12-09): the game restored, with the
+original physics, opponent and difficulty untouched. It is what
+curveball.ns2.sh serves. Work after v1 (difficulty, opponent, visuals) is
+beta and happens on the `beta` branch; `main` stays at v1 until a beta is
+accepted.
+
 **Phase 1 is done and passed the author's feel check.**
 
 Built:
