@@ -161,7 +161,9 @@ fn scene(rel: vec2f) -> vec3f {
         let f = HOVER / -L.z;
         let q = P.xy + L.xy * f - eRel;
         let w = 1.0 + 15.0 * f;   // the ball is a wide light: wider blur up close
-        let sh = (1.0 - smoothstep(-w, w, sdRoundRect(q, vec2f(30.0, 20.0), 7.5))) * SHADOW;
+        // gone before the ball reaches the paddle, so nothing switches at a hit
+        let fade = 1.0 - smoothstep(0.35, 0.9, f);
+        let sh = (1.0 - smoothstep(-w, w, sdRoundRect(q, vec2f(30.0, 20.0), 7.5))) * fade * SHADOW;
         lb *= mix(vec3f(1.0), vec3f(0.5, 0.3, 0.3), sh);
       }
       light += lb;

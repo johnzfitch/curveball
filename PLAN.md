@@ -676,9 +676,14 @@ with stills at fixed ball positions and the shadow switched off and on:
 - The ball blocking the two paddle lights: built (overlap of two discs, closed
   form), measured at most 4/255 difference anywhere. Not visible. Removed.
 - The player's paddle sits on the tunnel mouth: nothing behind it to shadow.
-- The far paddle in the ball's light, on the back wall: up to 16/255 when the
+- The far paddle in the ball's light, on the back wall: up to 20/255 when the
   ball is deep. Faint but there. Kept (`SHADOW`, `HOVER` in `scene.wgsl`).
-- The hit-frame wall flash is pixel-identical with it on or off.
+- The player's hit-frame wall flash (ball at z=2) is pixel-identical with it
+  on or off.
+- At the far paddle the shadow fades out before the ball arrives (`fade` on
+  the projection factor). Swept ball z from 50 to 75 in 0.5 steps, off and on:
+  the difference rises smoothly to 20/255 near z=66, is back to 0 by z=72, and
+  the mean back-wall brightness never differs by 1/255. No step at a hit.
 
 A mock-up with a wide steady fill from each paddle made a ball shadow possible
 but turned the walls blue and the shadow still did not read. Not shipped.
