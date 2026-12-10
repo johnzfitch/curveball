@@ -144,7 +144,7 @@ const BALL_IDLE_POWER = 0.75;
 let powerTick = -1;
 const playerFlash = { zone: null as Flash['zone'], tick: -100 };
 const enemyFlash = { zone: null as Flash['zone'], tick: -100 };
-const FLEX_TEST = new URLSearchParams(location.search).get('flextest')?.split(',').map(Number) ?? null;
+const FLEX_TEST = import.meta.env.DEV ? (new URLSearchParams(location.search).get('flextest')?.split(',').map(Number) ?? null) : null;
 const NO_RIPPLE = { x: 0, y: 0, age: 99, strength: 0 };
 /** The last hit on each paddle, for the flex ripple. */
 const playerRipple = { x: 0, y: 0, tick: -1000, strength: 0 };
@@ -157,7 +157,7 @@ function strike(r: typeof playerRipple, s: State, paddle: { x: number; y: number
   r.x = Math.max(-30, Math.min(30, s.ball.x - paddle.x));
   r.y = Math.max(-20, Math.min(20, s.ball.y - paddle.y));
   r.tick = s.tick;
-  r.strength = Math.max(0.4, Math.min(1, s.ball.speed / FASTEST_BALL));
+  r.strength = Math.max(0.7, Math.min(1, s.ball.speed / FASTEST_BALL));
 }
 
 const input = new PointerInput($('touch'), () => stageRect);
@@ -217,6 +217,8 @@ function refreshSettings(): void {
   el.setHdr.disabled = !hdrPossible;
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
   $('flex').textContent = settings.flex === 0 ? 'off' : String(settings.flex).padStart(2, '0');
+  // the classic renderer has no glass to flex
+  $<HTMLButtonElement>('flex-down').disabled = $<HTMLButtonElement>('flex-up').disabled = !gpu || settings.classic;
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push('webgpu is not available in this browser');
@@ -522,11 +524,15 @@ function frame(now: number): void {
     view = { ...idle, playerX: -1000, cfg, time: t, ballPower: 0, ballSurge: 0, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, playerRipple: NO_RIPPLE, enemyRipple: NO_RIPPLE, flex: 0 };
   }
   if (import.meta.env.DEV && FLEX_TEST) {
-    // Dev aid: ?flextest=age,x,y freezes a full-strength ripple on a paddle
-    // held at stage point (x, y), to look at the wave shape.
-    const [age, x, y] = FLEX_TEST;
-    view = { ...view, playerX: x, playerY: y, playerFlash: { zone: null, age: 99 }, playerRipple: { x: 10, y: 5, age, strength: 1 }, flex: settings.flex / FLEX_DESIGN };
+    // Dev aid: ?flextest=age,x,y[,ex,ey] freezes a full-strength ripple on a
+    // player paddle held at stage point (x, y), and on an enemy paddle at
+    // (ex, ey) if given, to look at the wave shape.
+    const [age, x, y, ex, ey] = FLEX_TEST;
+    const r = { x: 10, y: 5, age, strength: 1 };
+    view = { ...view, playerX: x, playerY: y, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, playerRipple: r, enemyRipple: r, flex: settings.flex / FLEX_DESIGN };
+    if (ex !== undefined) view = { ...view, enemy: true, enemyX: ex, enemyY: ey };
   }
+  if (import.meta.env.DEV) (window as unknown as { __view: View }).__view = view; // for headless checks
   renderer.render(view);
 }
 

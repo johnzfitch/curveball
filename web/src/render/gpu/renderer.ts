@@ -16,7 +16,7 @@ const HDR_BOOST = 1.5;
 const HIT_ALPHA = [256, 238, 219, 201, 182, 164, 145, 127, 108, 90];
 const OTHER_ALPHA = [192, 181, 169, 158, 147, 135, 124, 113, 101, 90];
 /** A paddle's flex ripple has died out well before this. */
-const RIPPLE_SECONDS = 0.8;
+const RIPPLE_SECONDS = 0.5;
 const ZONES: Zone[] = ['UR', 'UL', 'BL', 'BR', 'C'];
 
 /** How much the zones that were not hit light up, relative to the original's

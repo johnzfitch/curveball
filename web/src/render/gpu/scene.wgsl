@@ -19,7 +19,7 @@ const BEND = 7.0;     // how far the rim bends the view, stage units
 // Paddle flex: a hit sends a damped bending wave through the plate. Only the
 // view through the paddle shifts; nothing is drawn. FLEX is the largest shift
 // in stage units at flex setting 1 and a full-speed hit.
-const FLEX = 0.5;
+const FLEX = 0.7;
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
@@ -121,7 +121,7 @@ fn scene(rel0: vec2f) -> vec3f {
   if (u.v[4].z > 0.5 && u.v[11].w > 0.0) {
     let pe = (rel0 - (u.v[4].xy - centre) * 0.25) / 0.25;
     let sde = sdRoundRect(pe, vec2f(30.0, 20.0), 7.5);
-    rel = rel0 + flex(pe, u.v[11]) * 0.25 * (1.0 - smoothstep(-1.0, 1.0, sde));
+    if (sde < 1.0) { rel = rel0 + flex(pe, u.v[11]) * 0.25 * (1.0 - smoothstep(-1.0, 1.0, sde)); }
   }
   let hw = u.v[9].z;
   let hh = u.v[9].w;
@@ -303,7 +303,8 @@ fn scene(rel0: vec2f) -> vec3f {
     // green and blue, so lines crossing the rim bend and split into colour.
     let sd = sdRoundRect(pl, vec2f(30.0, 20.0), 7.5);
     let inside = 1.0 - smoothstep(-1.0, 1.0, sd);
-    let base = rel - pl * 0.05 * inside + flex(pl, u.v[10]) * inside;
+    var base = rel - pl * 0.05 * inside;
+    if (inside > 0.0) { base += flex(pl, u.v[10]) * inside; }
     let bevel = inside * smoothstep(-BEVEL, 0.0, sd);
     if (bevel > 0.001) {
       let e = 0.25;

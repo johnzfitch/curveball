@@ -630,5 +630,9 @@ view through the paddle shifts by a fraction of a stage unit.
 - The hit point, its age and strength (ball speed) come from `main.ts`
   (`strike()`), through `View.playerRipple` / `enemyRipple` / `flex`.
 - Control: settings row "paddle flex", 0 (off) to 10, default 4 = as designed.
-- Dev only: `?flextest=age,x,y` freezes a full-strength ripple on a paddle at
+- Strength is 0.7 to 1.0 by the level's ball speed, so every hit in a level
+  is the same. At the default the shift is about 0.5 to 0.7 stage units (1.5
+  to 2 px on a desktop window). On the enemy paddle, at quarter scale, it is
+  under a pixel and in practice cannot be seen.
+- Dev only: `?flextest=age,x,y[,ex,ey]` freezes a full-strength ripple on a paddle at
   stage point (x, y). WebGPU renderer only; the sim is untouched.
