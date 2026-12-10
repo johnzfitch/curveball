@@ -16,8 +16,6 @@ const F = 300.0;        // eye distance, only shapes reflections
 const KZ = 4.0;         // depth stretch of the space lighting is computed in
 const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
 const BEND = 7.0;     // how far the rim bends the view, stage units
-const SHADOW = 1.0;   // the far paddle's shadow on the back wall: 0 = none, 1 = full
-const HOVER = 12.0;   // the far paddle floats this far off the back wall (lighting units)
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
@@ -152,21 +150,7 @@ fn scene(rel: vec2f) -> vec3f {
       let L = vec3f(bRel, bz * KZ) - P;
       let d2 = dot(L, L);
       let ndl = max(dot(n, L) / sqrt(d2 + 1e-3), 0.0);
-      var lb = ballCol * glow * 1.75 * ndl / (1.0 + d2 / 2200.0);
-      // The far paddle floats just off the back wall and throws a soft shadow
-      // there in the ball's light. It is red glass, so the light that gets
-      // through is dimmed and tinted, not cut off. The shadow spreads and
-      // slides away from the ball as the ball closes in.
-      if (back && eOn > 0.5 && L.z < -HOVER) {
-        let f = HOVER / -L.z;
-        let q = P.xy + L.xy * f - eRel;
-        let w = 1.0 + 15.0 * f;   // the ball is a wide light: wider blur up close
-        // gone before the ball reaches the paddle, so nothing switches at a hit
-        let fade = 1.0 - smoothstep(0.35, 0.9, f);
-        let sh = (1.0 - smoothstep(-w, w, sdRoundRect(q, vec2f(30.0, 20.0), 7.5))) * fade * SHADOW;
-        lb *= mix(vec3f(1.0), vec3f(0.5, 0.3, 0.3), sh);
-      }
-      light += lb;
+      light += ballCol * glow * 1.75 * ndl / (1.0 + d2 / 2200.0);
     }
     if (pOn > 0.5) {
       let L = vec3f(pRel, -12.0) - P;
