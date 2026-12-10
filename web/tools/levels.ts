@@ -29,10 +29,11 @@ function ramp(n: number, vEnd: number, lagEnd: number, bend: number, enemyC: (v:
 
 export const CANDIDATES: Candidate[] = [
   { name: 'Original (10 levels)', rows: ORIGINAL_LEVELS },
-  { name: 'Beta table as shipped (candidate C, literals in config.ts)', rows: BETA_LEVELS },
+  { name: 'Beta table as shipped (candidate E, literals in config.ts)', rows: BETA_LEVELS },
   { name: "Gemini's ramp: its levels 1,3,5,...,15", rows: GEMINI },
   { name: 'A: 12 levels, v->4.6, lag->13, opponent curve as original rule', rows: ramp(12, 4.6, 13, 165, () => undefined) },
   { name: 'B: same, opponent curve divisor fixed at 10', rows: ramp(12, 4.6, 13, 165, () => 10) },
   { name: 'C: v->4.6, lag->14.5, opponent divisor 10', rows: ramp(12, 4.6, 14.5, 165, () => 10) },
+  { name: 'E: v->4.66, lag->12, opponent divisor 10 (shipped)', rows: ramp(12, 4.66, 12, 165, () => 10) },
   { name: 'D: v->5.0, lag->14.5, opponent divisor 10', rows: ramp(12, 5.0, 14.5, 165, () => 10) },
 ];

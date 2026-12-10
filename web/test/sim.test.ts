@@ -253,7 +253,7 @@ describe('beta level table', () => {
 
   it("the opponent's return curve uses its own divisor when a row gives one", () => {
     const s = createGame({ ...ORIGINAL, levels: BETA_LEVELS }, 12);
-    expect(s.curveAmount).toBe(7.8);
+    expect(s.curveAmount).toBe(BETA_LEVELS[11].curveAmount);
     expect(s.enemyCurveAmount).toBe(10);
     expect(createGame(ORIGINAL, 7).enemyCurveAmount).toBe(10);
     expect(createGame(ORIGINAL, 1).enemyCurveAmount).toBe(25);

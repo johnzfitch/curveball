@@ -1,4 +1,4 @@
-// Difficulty measurements on the real sim. Run: npx vite-node tools/difficulty.ts
+// Difficulty measurements on the real sim. Run: npx vite-node tools/report.ts
 //
 // One bot plays every level row. It is not a human: it tracks the ball
 // perfectly and only its swipe speed varies. Its numbers compare rows with
@@ -11,7 +11,6 @@
 
 import { ORIGINAL, type LevelRow, type SimConfig } from '../src/sim/config';
 import { createGame, step, type Ball, type Input, type State } from '../src/sim/sim';
-import { CANDIDATES } from './levels';
 
 function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -99,7 +98,7 @@ export function run(rows: LevelRow[], level: number, swipe: number, ticks = 2000
 const pct = (a: number, b: number) => (b ? ((100 * a) / b).toFixed(1) : '-').padStart(5) + '%';
 const SWIPES = [0, 4, 8, 16];
 
-function table(name: string, rows: LevelRow[], extra: Partial<SimConfig> = {}): void {
+export function table(name: string, rows: LevelRow[], extra: Partial<SimConfig> = {}): void {
   console.log(`\n## ${name}`);
   console.log('lvl  speed  skill  curve | c*v^2   s*v | flight | opp. miss per contact, swipe 0/4/8/16 | botmiss@8 | opp curve, bend px | swipe-8 bend px | curve/super bonus per contact @8');
   rows.forEach((row, i) => {
@@ -117,5 +116,3 @@ function table(name: string, rows: LevelRow[], extra: Partial<SimConfig> = {}): 
     );
   });
 }
-
-for (const c of CANDIDATES) table(c.name, c.rows, c.extra);

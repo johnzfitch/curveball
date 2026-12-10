@@ -508,7 +508,7 @@ can be put back to it by rebuilding the tag.
 
 ### Gemini's four claims, checked
 `web/tools/difficulty.ts` runs one bot over every level row on the real sim
-(`npx vite-node tools/difficulty.ts`). The bot tracks perfectly and sweeps the
+(`npx vite-node tools/report.ts`). The bot tracks perfectly and sweeps the
 paddle through the ball at a set speed in a random direction; its numbers
 compare rows with each other and are not a person's win chances.
 
@@ -538,31 +538,44 @@ The three levers are right and are used to make the rows:
   changes);
 - opponent lag: skillFactor x v (how far down the tunnel it trails).
 
-### Beta table (candidate C), on /beta/ now
+### Beta table, first try (candidate C): too soft
+Rows 7-12 eased the opponent's lag from 18.3 to 14.5 with speed up to 4.6,
+putting level 12 a little above the original level 7 (opponent misses 7% of
+contacts at swipe 16). The author played it to level 19 (past 12 the last
+row repeats), so the top was far too easy. Lesson for reading the bot: a row
+where it scores 7-10% is comfortable for the author; 0.5% (original level 8)
+is "barely possible"; 0% is impossible. The useful range is narrow.
+
+### Author's target for level 12
+"Level 12 should feel like if the original level 9 were beatable only 5% of
+the time."
+
+### Beta table now (candidate E), on /beta/
 `BETA_LEVELS` in `web/src/sim/config.ts`, as literal rows. Rows 1-6 are the
-original's, because the author's complaint starts at 7. Rows 7-12: speed
-3.66 -> 4.6, bend held at 165, lag 18.3 -> 14.5, and the opponent's return
-curve keeps the original's divisor of 10 (a new optional per-row
-`enemyCurveAmount`; without it the sim does exactly what the original does).
+original's. Level 12 has the original level 9's ball speed (4.66) and its
+opponent return curve (1.28 measured on both), with the opponent about as
+tight as the original level 8 (found with `tools/scan12.ts`). Rows 7-11 ease
+from level 6 to that: speed 3.66 -> 4.66, bend (curveAmount x speed^2) held
+at 165, lag (skillFactor x speed) 18.3 -> 12, opponent's return curve on the
+original's divisor of 10 (a new optional per-row `enemyCurveAmount`; without
+it the sim does exactly what the original does).
 
 Opponent misses per player contact at swipe 16, original vs beta:
 
 | Level | Original | Beta |
 |---|---|---|
 | 6 | 21.4% | 21.4% |
-| 7 | 9.9% | 20.8% |
-| 8 | 0.5% | 20.3% |
-| 9 | 0% | 15.1% |
-| 10 | 0% | 14.3% |
-| 11 | - | 13.2% |
-| 12 | - | 7.1% |
+| 7 | 9.9% | 19.8% |
+| 8 | 0.5% | 17.3% |
+| 9 | 0% | 9.0% |
+| 10 | 0% | 6.1% |
+| 11 | - | 3.7% |
+| 12 | - | 0.4% |
 
-Beta level 12 sits a little harder than original level 7 on the opponent,
-with the ball faster (4.6 against 4.0) and the opponent's return curve at
-1.15, the same as original level 8. Curve and Super Curve bonuses fire at the
-same rate per contact as on the original's late levels, so the thresholds
-were left alone. A tougher variant (lag -> 13) puts level 12 between original
-7 and 8; it is candidate B in `web/tools/levels.ts`.
+So beta 9 is about the original 7, and beta 12 is about the original 8's
+opponent at the original 9's pace. Whether that is "5% beatable" for the
+author is for the feel test; the lever to turn is level 12's lag (12; lower
+is harder, 11.5 measured 0.1%, 12.5 measured 0.7%).
 
 Settings in beta: "levels: new (12) / original (10)". Each has its own
 personal best. With "original" selected the beta plays the original table

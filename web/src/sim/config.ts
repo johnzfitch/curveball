@@ -102,23 +102,26 @@ export const ORIGINAL_LEVELS: LevelRow[] = [
 ];
 
 /**
- * Beta candidate "C" (2026-12-09), 12 levels. Not the original's numbers.
- * Rows 1-6 are the original's. Rows 7-12 come from tools/levels.ts and are
- * kept here as literals (so they can be hand-tuned, and so a replay never
- * depends on Math.pow): ball speed eases 3.66 -> 4.6; curveAmount * speed^2
- * is held at 165, so the same swipe bends the ball along the same arc at
- * every level; skillFactor * speed (how far down the tunnel the opponent
- * lags) eases 18.3 -> 14.5; the opponent's own return curve keeps the
- * original's divisor of 10.
+ * Beta level table, 12 levels (candidate E, 2026-12-09). Not the original's
+ * numbers. Rows 1-6 are the original's. Level 12 is aimed at the author's
+ * target, "the original level 9 if it were beatable 5% of the time": level
+ * 9's ball speed and opponent return curve, with the opponent about as tight
+ * as the original level 8 (which the author calls barely possible).
+ * Rows 7-11 ease from level 6 to that. Made by tools/levels.ts and kept as
+ * literals (so they can be hand-tuned, and so a replay never depends on
+ * Math.pow): ball speed 3.66 -> 4.66; curveAmount * speed^2 held at 165, so
+ * the same swipe bends the ball along the same arc at every level;
+ * skillFactor * speed (how far down the tunnel the opponent lags) 18.3 -> 12;
+ * the opponent's own return curve keeps the original's divisor of 10.
  */
 export const BETA_LEVELS: LevelRow[] = [
   ...ORIGINAL_LEVELS.slice(0, 6),
-  { speed: 3.82, skillFactor: 4.61, curveAmount: 11.33, enemyCurveAmount: 10 },
-  { speed: 3.97, skillFactor: 4.26, curveAmount: 10.45, enemyCurveAmount: 10 },
-  { speed: 4.13, skillFactor: 3.94, curveAmount: 9.67, enemyCurveAmount: 10 },
-  { speed: 4.29, skillFactor: 3.66, curveAmount: 8.98, enemyCurveAmount: 10 },
-  { speed: 4.44, skillFactor: 3.39, curveAmount: 8.36, enemyCurveAmount: 10 },
-  { speed: 4.6, skillFactor: 3.15, curveAmount: 7.8, enemyCurveAmount: 10 },
+  { speed: 3.83, skillFactor: 4.46, curveAmount: 11.27, enemyCurveAmount: 10 },
+  { speed: 3.99, skillFactor: 3.98, curveAmount: 10.35, enemyCurveAmount: 10 },
+  { speed: 4.16, skillFactor: 3.56, curveAmount: 9.53, enemyCurveAmount: 10 },
+  { speed: 4.33, skillFactor: 3.19, curveAmount: 8.81, enemyCurveAmount: 10 },
+  { speed: 4.49, skillFactor: 2.87, curveAmount: 8.17, enemyCurveAmount: 10 },
+  { speed: 4.66, skillFactor: 2.58, curveAmount: 7.6, enemyCurveAmount: 10 },
 ];
 
 export const ORIGINAL: SimConfig = {
