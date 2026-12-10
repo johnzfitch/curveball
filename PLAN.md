@@ -636,3 +636,24 @@ view through the paddle shifts by a fraction of a stage unit.
   under a pixel and in practice cannot be seen.
 - Dev only: `?flextest=age,x,y[,ex,ey]` freezes a full-strength ripple on a paddle at
   stage point (x, y). WebGPU renderer only; the sim is untouched.
+
+### Firefox: WebGPU device lost, page frozen (2026-12-10)
+The author plays in Firefox Nightly 164 on Windows. They reported "something
+in webgpu crashed, now the window is frozen" on beta and sent a profiler
+capture; Chrome was fine. The capture starts after the first crash. It shows
+two reloads: on the first, WebGPU set-up raised an error and the game ran in
+classic; on the second, WebGPU drew for 2.6 s, then the device was lost about
+0.7 s after a click and the page got no more animation frames. The capture
+holds no error text. Not reproduced: a clean Nightly profile starts, serves
+and rallies on WebGPU without trouble, flex included. Cause unknown; whether
+the flex shader is involved is unproven either way.
+- Added on beta: device loss and uncaptured errors are logged to the console;
+  a 500 ms timer (animation frames may have stopped) drops to classic when
+  the device is lost or WebGPU has drawn nothing for 2 s while the page is in
+  view and focused; the settings note says why. Checked in Nightly by
+  destroying the device by hand.
+- HDR: Firefox does not report `(dynamic-range: high)` on this machine, so
+  the HDR row is unavailable there. This is the earlier "HDR no longer
+  works" report; HDR needs Chrome or Edge.
+- Tool: the scratchpad `ffx.mjs` drives Nightly over WebDriver BiDi (not kept
+  in the repo). Headless Nightly has no WebGPU; it must run windowed.

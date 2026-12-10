@@ -76,10 +76,17 @@ function saveSettings(): void {
 /** A game started above level 1 or with unlimited lives is practice: it does
  *  not count toward the personal best. */
 let practice = false;
-void GpuRenderer.create(gpuCanvas, () => {
+/** Why WebGPU was given up on during this visit, for the settings note. */
+let gpuFailure = '';
+function dropGpu(why: string): void {
+  if (!gpu) return;
+  console.warn('Curveball: back to classic graphics:', why);
+  gpuFailure = why;
   gpu = null;
   useRenderer(false);
-}).then((r) => {
+  refreshSettings();
+}
+void GpuRenderer.create(gpuCanvas, dropGpu).then((r) => {
   gpu = r;
   if (r && settings.hdr) r.setHdr(true);
   if (r && !settings.classic) useRenderer(true);
@@ -221,7 +228,7 @@ function refreshSettings(): void {
   $<HTMLButtonElement>('flex-down').disabled = $<HTMLButtonElement>('flex-up').disabled = !gpu || settings.classic;
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
-  if (!gpu) notes.push('webgpu is not available in this browser');
+  if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
   else if (!GpuRenderer.displayIsHdr()) notes.push('hdr: this display is not reporting hdr');
   else if (settings.hdr && !gpu.hdr && !settings.classic) notes.push('hdr: the browser refused extended range');
   el.setNote.textContent = notes.join(' / ');
@@ -533,8 +540,29 @@ function frame(now: number): void {
     if (ex !== undefined) view = { ...view, enemy: true, enemyX: ex, enemyY: ey };
   }
   if (import.meta.env.DEV) (window as unknown as { __view: View }).__view = view; // for headless checks
-  renderer.render(view);
+  lastFrameAt = performance.now();
+  try {
+    renderer.render(view);
+  } catch (e) {
+    if (renderer !== gpu) throw e;
+    dropGpu(e instanceof Error ? e.message : 'drawing failed');
+  }
 }
+
+// Seen in Firefox: the graphics device is lost and the page then gets no more
+// animation frames, so nothing in frame() can react. A timer still runs:
+// if the page is in view and WebGPU has drawn nothing for a while, hide its
+// canvas and carry on in classic graphics.
+let lastFrameAt = performance.now();
+let stalls = 0;
+setInterval(() => {
+  if (renderer !== gpu || !gpu) return;
+  if (!gpu.alive) dropGpu('the graphics device was lost');
+  else if (document.visibilityState === 'visible' && document.hasFocus() && performance.now() - lastFrameAt > 2000) {
+    // twice in a row: one stale reading is normal when the computer wakes
+    if (++stalls >= 2) dropGpu('it stopped drawing');
+  } else stalls = 0;
+}, 500);
 
 setMode('title');
 requestAnimationFrame(frame);

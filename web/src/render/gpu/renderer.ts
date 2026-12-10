@@ -69,7 +69,7 @@ export class GpuRenderer implements Renderer {
   }
 
   /** Resolves to null when WebGPU is unavailable or anything fails to build. */
-  static async create(canvas: HTMLCanvasElement, onLost: () => void): Promise<GpuRenderer | null> {
+  static async create(canvas: HTMLCanvasElement, onLost: (why: string) => void): Promise<GpuRenderer | null> {
     try {
       if (!navigator.gpu) return null;
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -93,7 +93,12 @@ export class GpuRenderer implements Renderer {
       }
       void device.lost.then((info) => {
         r.ok = false;
-        if (info.reason !== 'destroyed') onLost();
+        console.warn('WebGPU device lost:', info.reason, info.message);
+        if (info.reason !== 'destroyed') onLost(info.message || 'the graphics device was lost');
+      });
+      // Errors outside the set-up scopes would otherwise pass unseen.
+      device.addEventListener('uncapturederror', (e) => {
+        console.warn('WebGPU error:', (e as GPUUncapturedErrorEvent).error.message);
       });
       return r;
     } catch (e) {
@@ -230,6 +235,11 @@ export class GpuRenderer implements Renderer {
     // upBinds[i] samples mip i+1 while drawing into mip i
     this.upBinds = this.mips.slice(1).map((m) => sampled(upLayout, m));
     this.bindComposite();
+  }
+
+  /** False once the device is lost: nothing more will be drawn. */
+  get alive(): boolean {
+    return this.ok;
   }
 
   render(v: View): void {
