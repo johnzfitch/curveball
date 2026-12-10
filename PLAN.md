@@ -496,3 +496,90 @@ can be put back to it by rebuilding the tag.
 - Dependabot PR #1 on GitHub bumps the test tooling (vitest and its
   dependencies); the alerts concern development packages only, nothing that
   ships to the site.
+
+## 7. Difficulty review (Phase 6), started 2026-12-09
+
+### What the author wants
+- Twelve levels, plus a secret level reached by score (to be designed later).
+- The original gets hard too quickly after level 7: 8 is barely possible, 9
+  and 10 are impossible because the opponent never misses.
+- The author brought an analysis done with Gemini. Its claims were checked on
+  the sim; its numbers were not taken on trust.
+
+### Gemini's four claims, checked
+`web/tools/difficulty.ts` runs one bot over every level row on the real sim
+(`npx vite-node tools/difficulty.ts`). The bot tracks perfectly and sweeps the
+paddle through the ball at a set speed in a random direction; its numbers
+compare rows with each other and are not a person's win chances.
+
+1. *The opponent's tracking ramps hyperbolically.* True by arithmetic: it
+   closes 1/skillFactor of the gap per tick, and 17, 14, 11, 9, 7, 5, 3.5,
+   2.75, 2, 1 gives small steps early and large ones late.
+2. *The opponent's lag drops under the paddle's reach at levels 7-8.*
+   Confirmed in effect: opponent misses per player contact at a 16 px/tick
+   swipe go 21% (level 6), 10% (7), 0.5% (8), 0% (9, 10).
+3. *The player's curve stops scaling at level 7.* Confirmed. curveAmount x
+   speed^2 sets how far a given swipe bends the ball over a flight: 100, 122,
+   142, 158, 166, 167, 160 for levels 1-7, then 187, 217, 360. The same swipe
+   bends the ball about half as far at level 10 as at level 7.
+4. *The opponent's own return curve explodes.* Confirmed: mean return curve
+   0.49 (level 6), 0.99 (7), 1.16 (8), 1.28 (9), 1.61 (10).
+
+Not reproduced: Gemini's miss rates (67% at level 1, 40% at level 6) and its
+proposed 15-level ramp. On this sim its ramp's last level is about as tight
+as the original's 7-8, and the opponent's return curve reaches 2.35, nearly
+double the original level 8's. Its ramp also speeds up the early levels,
+which nobody asked for.
+
+### What was taken from it
+The three levers are right and are used to make the rows:
+- pace: ball speed v;
+- bend: curveAmount x v^2 (held constant, the swipe-to-arc mapping never
+  changes);
+- opponent lag: skillFactor x v (how far down the tunnel it trails).
+
+### Beta table (candidate C), on /beta/ now
+`BETA_LEVELS` in `web/src/sim/config.ts`, as literal rows. Rows 1-6 are the
+original's, because the author's complaint starts at 7. Rows 7-12: speed
+3.66 -> 4.6, bend held at 165, lag 18.3 -> 14.5, and the opponent's return
+curve keeps the original's divisor of 10 (a new optional per-row
+`enemyCurveAmount`; without it the sim does exactly what the original does).
+
+Opponent misses per player contact at swipe 16, original vs beta:
+
+| Level | Original | Beta |
+|---|---|---|
+| 6 | 21.4% | 21.4% |
+| 7 | 9.9% | 20.8% |
+| 8 | 0.5% | 20.3% |
+| 9 | 0% | 15.1% |
+| 10 | 0% | 14.3% |
+| 11 | - | 13.2% |
+| 12 | - | 7.1% |
+
+Beta level 12 sits a little harder than original level 7 on the opponent,
+with the ball faster (4.6 against 4.0) and the opponent's return curve at
+1.15, the same as original level 8. Curve and Super Curve bonuses fire at the
+same rate per contact as on the original's late levels, so the thresholds
+were left alone. A tougher variant (lag -> 13) puts level 12 between original
+7 and 8; it is candidate B in `web/tools/levels.ts`.
+
+Settings in beta: "levels: new (12) / original (10)". Each has its own
+personal best. With "original" selected the beta plays the original table
+through the same sim code, which is what the author's stable-vs-beta feel
+test compares.
+
+### Held back, not built
+From the Gemini notes: per-level oscillation or "spiral" in the levers,
+an opponent that tracks one axis better than the other, an endless mode,
+colour shifts per level, a level-up "matrix". None was asked for; the spiral
+and the lopsided opponent make difficulty non-monotonic and need feel
+testing of their own. The matrix framing is the same thing as easing each
+lever toward an end value, which is what the generator does.
+
+### Open
+- The author's feel test of beta levels 7-12 (start level in settings).
+- After the last level the last row repeats (the port's existing behaviour).
+- The secret level and its score gate.
+- Lives do not refill between levels; twelve levels on five lives may want a
+  look once the per-level feel is right.

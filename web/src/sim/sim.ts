@@ -42,6 +42,8 @@ export interface Ball {
   /** Level speed read when the ball was created. */
   speed: number;
   curveAmount: number;
+  /** Divisor for the opponent's return curve; the original uses curveAmount. */
+  enemyCurveAmount: number;
   /** The clip as last drawn: what Flash's hitTest sees. */
   clipX: number;
   clipY: number;
@@ -95,6 +97,7 @@ export interface State {
   speed: number;
   skillFactor: number;
   curveAmount: number;
+  enemyCurveAmount: number;
 
   // diminishing rally bonuses
   hitScore: number;
@@ -154,6 +157,7 @@ export function createGame(cfg: SimConfig = ORIGINAL, startLevel = 1): State {
     speed: row.speed,
     skillFactor: row.skillFactor,
     curveAmount: row.curveAmount,
+    enemyCurveAmount: row.enemyCurveAmount ?? row.curveAmount,
     hitScore: cfg.hitScore,
     curveBonus: cfg.curveBonus,
     superCurveBonus: cfg.superCurveBonus,
@@ -278,7 +282,7 @@ function spawnBall(s: State, events: SimEvent[]): void {
     x: wx, y: wy, z: 0,
     speedX: 0, speedY: 0, speedZ: 0,
     curveX: 0, curveY: 0,
-    speed: s.speed, curveAmount: s.curveAmount,
+    speed: s.speed, curveAmount: s.curveAmount, enemyCurveAmount: s.enemyCurveAmount,
     clipX: wx, clipY: wy, clipSize: c.ballSize,
     pPosX: 0, pPosY: 0, pSpeedX: 0, pSpeedY: 0,
     hasTicked: false,
@@ -295,6 +299,7 @@ function applyLevel(s: State, events: SimEvent[]): void {
   s.speed = row.speed;
   s.skillFactor = row.skillFactor;
   s.curveAmount = row.curveAmount;
+  s.enemyCurveAmount = row.enemyCurveAmount ?? row.curveAmount;
   s.hitScore = c.hitScore;
   s.curveBonus = c.curveBonus;
   s.superCurveBonus = c.superCurveBonus;
@@ -429,8 +434,8 @@ function tickBall(s: State, events: SimEvent[]): void {
     if (s.enemy && ballHitsEnemy(b, s.enemy)) {
       events.push({ type: 'enemyHit', zone: hitZone(b.x, b.y, ePosX, ePosY, c) });
       b.z = c.depth;
-      b.curveX = eSpeedX / b.curveAmount;
-      b.curveY = -eSpeedY / b.curveAmount;
+      b.curveX = eSpeedX / b.enemyCurveAmount;
+      b.curveY = -eSpeedY / b.enemyCurveAmount;
       b.speedZ = -b.speedZ;
     } else {
       b.speedX = b.speedY = b.speedZ = 0;

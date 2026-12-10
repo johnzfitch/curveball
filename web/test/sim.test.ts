@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { atan, depthScale } from '../src/sim/math';
-import { ORIGINAL, type SimConfig } from '../src/sim/config';
+import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type SimConfig } from '../src/sim/config';
 import { centreX, centreY, createGame, step, type Input, type SimEvent, type State } from '../src/sim/sim';
 
 const WX = centreX(ORIGINAL);
@@ -231,5 +231,31 @@ describe('practice options', () => {
     expect(s.accuracyBonus).toBe(100);
     for (let i = 0; i < 40; i++) step(s, corner);
     expect(s.phase).toBe('play');
+  });
+});
+
+describe('beta level table', () => {
+  it('has 12 levels and leaves the original table alone', () => {
+    expect(ORIGINAL.levels).toBe(ORIGINAL_LEVELS);
+    expect(ORIGINAL_LEVELS).toHaveLength(10);
+    expect(ORIGINAL_LEVELS.every((r) => r.enemyCurveAmount === undefined)).toBe(true);
+    expect(BETA_LEVELS).toHaveLength(12);
+    expect(BETA_LEVELS.slice(0, 6)).toEqual(ORIGINAL_LEVELS.slice(0, 6));
+  });
+
+  it('gets harder every level: faster ball, quicker opponent, same swipe-to-arc', () => {
+    for (let i = 1; i < BETA_LEVELS.length; i++) {
+      expect(BETA_LEVELS[i].speed).toBeGreaterThan(BETA_LEVELS[i - 1].speed);
+      expect(BETA_LEVELS[i].skillFactor * BETA_LEVELS[i].speed).toBeLessThan(BETA_LEVELS[i - 1].skillFactor * BETA_LEVELS[i - 1].speed);
+    }
+    for (const r of BETA_LEVELS.slice(6)) expect(r.curveAmount * r.speed ** 2).toBeCloseTo(165, 0);
+  });
+
+  it("the opponent's return curve uses its own divisor when a row gives one", () => {
+    const s = createGame({ ...ORIGINAL, levels: BETA_LEVELS }, 12);
+    expect(s.curveAmount).toBe(7.8);
+    expect(s.enemyCurveAmount).toBe(10);
+    expect(createGame(ORIGINAL, 7).enemyCurveAmount).toBe(10);
+    expect(createGame(ORIGINAL, 1).enemyCurveAmount).toBe(25);
   });
 });

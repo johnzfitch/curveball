@@ -2,7 +2,7 @@ import { Audio } from './audio';
 import { PointerInput, type StageRect } from './input';
 import { ClassicRenderer } from './render/classic';
 import { GpuRenderer } from './render/gpu/renderer';
-import { ORIGINAL } from './sim/config';
+import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type LevelRow } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
 import { STAGE_H, STAGE_W, blend, snapshot, type Flash, type Renderer, type Snapshot, type View } from './view';
 
@@ -32,6 +32,8 @@ function useRenderer(wantGpu: boolean): void {
 interface Settings {
   startLevel: number;
   unlimitedLives: boolean;
+  /** Which level table: the original's ten, or the beta's twelve. */
+  levels: 'original' | 'new';
   sound: boolean;
   classic: boolean;
   hdr: boolean;
@@ -39,15 +41,17 @@ interface Settings {
 /** The beta build is served from /beta/ beside the stable one at the root. */
 const IS_BETA = import.meta.env.BASE_URL.includes('beta');
 /** Beta scores are kept apart: its gameplay may differ from stable. */
-const BEST_KEY = IS_BETA ? 'curveball.beta.best' : 'curveball.best';
-const MAX_START_LEVEL = ORIGINAL.levels.length;
+const bestKey = (): string => (IS_BETA ? 'curveball.beta.best' : 'curveball.best') + (settings.levels === 'new' ? '.new' : '');
+const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : ORIGINAL_LEVELS);
+const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, sound: true, classic: false, hdr: false };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
-    if (typeof v.startLevel === 'number') s.startLevel = Math.min(MAX_START_LEVEL, Math.max(1, Math.floor(v.startLevel)));
+    if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
     if (typeof v.unlimitedLives === 'boolean') s.unlimitedLives = v.unlimitedLives;
+    if (v.levels === 'original' || v.levels === 'new') s.levels = v.levels;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
     if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
     if (typeof v.classic === 'boolean') s.classic = v.classic;
@@ -55,6 +59,7 @@ function loadSettings(): Settings {
   } catch {
     /* defaults */
   }
+  s.startLevel = Math.min(s.levels === 'new' ? BETA_LEVELS.length : ORIGINAL_LEVELS.length, s.startLevel);
   return s;
 }
 const settings = loadSettings();
@@ -143,7 +148,7 @@ input.onGesture = () => audio.unlock();
 interface Best { score: number; level: number }
 function loadBest(): Best | null {
   try {
-    const v = JSON.parse(localStorage.getItem(BEST_KEY) ?? 'null') as Best | null;
+    const v = JSON.parse(localStorage.getItem(bestKey()) ?? 'null') as Best | null;
     return v && typeof v.score === 'number' ? v : null;
   } catch {
     return null;
@@ -151,7 +156,7 @@ function loadBest(): Best | null {
 }
 function saveBest(b: Best): void {
   try {
-    localStorage.setItem(BEST_KEY, JSON.stringify(b));
+    localStorage.setItem(bestKey(), JSON.stringify(b));
   } catch {
     /* private mode: the best just isn't kept */
   }
@@ -161,7 +166,7 @@ function saveBest(b: Best): void {
 
 const el = {
   hud: $('hud'), title: $('title'), over: $('over'), paused: $('paused'), settings: $('settings'),
-  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setHdr: $<HTMLButtonElement>('set-hdr'), setBeta: $('set-beta'), setNote: $('set-note'),
+  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setHdr: $<HTMLButtonElement>('set-hdr'), setBeta: $('set-beta'), setLevels: $('set-levels'), setNote: $('set-note'),
   score: $('score'), level: $('level'), bonus: $('bonus'),
   enemyLives: $('enemy-lives'), playerLives: $('player-lives'),
   banner: $('banner'), levelBanner: $('level-banner'), hint: $('hint'),
@@ -185,6 +190,7 @@ function setMode(m: Mode): void {
 function refreshSettings(): void {
   el.lvl.textContent = String(settings.startLevel).padStart(2, '0');
   el.setLives.textContent = settings.unlimitedLives ? 'on' : 'off';
+  el.setLevels.textContent = settings.levels === 'new' ? 'new (12)' : 'original (10)';
   el.setSound.textContent = settings.sound ? 'on' : 'off';
   el.setGfx.textContent = gpu && !settings.classic ? 'webgpu' : 'classic';
   el.setGfx.disabled = !gpu;
@@ -231,7 +237,7 @@ function updateHud(s: State): void {
 
 function startGame(): void {
   audio.unlock();
-  cfg = { ...ORIGINAL, unlimitedLives: settings.unlimitedLives };
+  cfg = { ...ORIGINAL, levels: levelTable(), unlimitedLives: settings.unlimitedLives };
   practice = settings.unlimitedLives || settings.startLevel > 1;
   game = createGame(cfg, settings.startLevel);
   input.setTarget(centreX(cfg), centreY(cfg));
@@ -286,7 +292,7 @@ $('open-settings').addEventListener('click', () => {
 });
 $('close-settings').addEventListener('click', () => setMode('title'));
 const changeLevel = (d: number): void => {
-  settings.startLevel = Math.min(MAX_START_LEVEL, Math.max(1, settings.startLevel + d));
+  settings.startLevel = Math.min(maxStartLevel(), Math.max(1, settings.startLevel + d));
   saveSettings();
   refreshSettings();
 };
@@ -319,6 +325,13 @@ function setHdr(on: boolean): void {
   refreshSettings();
 }
 $('set-hdr').addEventListener('click', () => setHdr(!settings.hdr));
+$('set-levels').addEventListener('click', () => {
+  settings.levels = settings.levels === 'new' ? 'original' : 'new';
+  settings.startLevel = Math.min(maxStartLevel(), settings.startLevel);
+  saveSettings();
+  refreshSettings();
+  setMode(mode);
+});
 $('set-beta').addEventListener('click', () => {
   location.href = IS_BETA ? '/' : '/beta/';
 });

@@ -7,6 +7,9 @@ export interface LevelRow {
   skillFactor: number;
   /** Curve divisor: spin = paddle speed / curveAmount. Smaller = more curve. */
   curveAmount: number;
+  /** Not in the original: curve divisor for the opponent's returns. Defaults
+   *  to curveAmount, which is what the original does. */
+  enemyCurveAmount?: number;
 }
 
 export interface SimConfig {
@@ -96,6 +99,26 @@ export const ORIGINAL_LEVELS: LevelRow[] = [
   { speed: 4.33, skillFactor: 2.75, curveAmount: 10 },
   { speed: 4.66, skillFactor: 2, curveAmount: 10 },
   { speed: 6, skillFactor: 1, curveAmount: 10 },
+];
+
+/**
+ * Beta candidate "C" (2026-12-09), 12 levels. Not the original's numbers.
+ * Rows 1-6 are the original's. Rows 7-12 come from tools/levels.ts and are
+ * kept here as literals (so they can be hand-tuned, and so a replay never
+ * depends on Math.pow): ball speed eases 3.66 -> 4.6; curveAmount * speed^2
+ * is held at 165, so the same swipe bends the ball along the same arc at
+ * every level; skillFactor * speed (how far down the tunnel the opponent
+ * lags) eases 18.3 -> 14.5; the opponent's own return curve keeps the
+ * original's divisor of 10.
+ */
+export const BETA_LEVELS: LevelRow[] = [
+  ...ORIGINAL_LEVELS.slice(0, 6),
+  { speed: 3.82, skillFactor: 4.61, curveAmount: 11.33, enemyCurveAmount: 10 },
+  { speed: 3.97, skillFactor: 4.26, curveAmount: 10.45, enemyCurveAmount: 10 },
+  { speed: 4.13, skillFactor: 3.94, curveAmount: 9.67, enemyCurveAmount: 10 },
+  { speed: 4.29, skillFactor: 3.66, curveAmount: 8.98, enemyCurveAmount: 10 },
+  { speed: 4.44, skillFactor: 3.39, curveAmount: 8.36, enemyCurveAmount: 10 },
+  { speed: 4.6, skillFactor: 3.15, curveAmount: 7.8, enemyCurveAmount: 10 },
 ];
 
 export const ORIGINAL: SimConfig = {
