@@ -9,7 +9,8 @@ discussed last (Phase 6) and nothing in Phases 1-5 changes a gameplay number.
 
 ## 0. Status (2026-12-09)
 
-**v1 is tagged `v1.0.0` on `main`** (2026-12-09): the game restored, with the
+**v1 is tagged on `main`** (`v1.0.0` on 2026-12-09, then `v1.0.1`, which adds
+only the paddle's glass rim): the game restored, with the
 original physics, opponent and difficulty untouched. It is what
 curveball.ns2.sh serves. Work after v1 (difficulty, opponent, visuals) is
 beta and happens on the `beta` branch; `main` stays at v1 until a beta is
@@ -431,11 +432,10 @@ can be put back to it by rebuilding the tag.
    - Ray-traced reflections of the tunnel in the walls. Sharp, they read as
      extra grid lines; blurred, they became a flat green wash, the kind of
      brightness the author had already rejected. Reverted.
-   - A bevelled, refracting glass rim on the player's paddle. Barely visible
-     at normal size, and lines running along the rim make small hooked
-     shapes that look like a glitch. Left as an uncommitted change in
-     `web/src/render/gpu/scene.wgsl` on `beta` for the author to judge; the
-     recommendation is to discard it.
+   - A bevelled, refracting glass rim on the player's paddle. My own view
+     was that it is barely visible at normal size and that lines running
+     along the rim make small hooked shapes; the author later saw it and
+     liked it (entry 14).
 10. v1 tagged, `beta` branched from it, both pushed.
 11. Tried and abandoned: vibration when the ball meets the player's paddle
     (the author's idea for the showcase). All of its code has been removed.
@@ -468,7 +468,16 @@ can be put back to it by rebuilding the tag.
     plays the normal game on stable and on beta to confirm they play
     identically, in case new beta code affects it in some subtle way. So
     `main` and the root site must not change while beta work goes on.
-    The author also gave a standing OK to commit to `beta` as work lands.
+    The author also gave a standing OK to commit to `beta` as work lands,
+    and then for pushes to follow automatically.
+14. Glass rim accepted. The author saw the bevelled, refracting rim on the
+    player's paddle, liked it, and asked for it in both builds. It went to
+    `beta` and, as the one exception to entry 13, to `main` as `v1.0.1`
+    (the only difference from `v1.0.0` is `scene.wgsl`; no gameplay code).
+    Both sites were rebuilt and uploaded. The stable reference for the feel
+    test is now `v1.0.1`.
+15. Working rule from the author: don't get bogged down asking about small
+    decisions like these; make them and report.
 
 ### Open after v1 (all on `beta`)
 
