@@ -36,6 +36,10 @@ interface Settings {
   classic: boolean;
   hdr: boolean;
 }
+/** The beta build is served from /beta/ beside the stable one at the root. */
+const IS_BETA = import.meta.env.BASE_URL.includes('beta');
+/** Beta scores are kept apart: its gameplay may differ from stable. */
+const BEST_KEY = IS_BETA ? 'curveball.beta.best' : 'curveball.best';
 const MAX_START_LEVEL = ORIGINAL.levels.length;
 
 function loadSettings(): Settings {
@@ -139,7 +143,7 @@ input.onGesture = () => audio.unlock();
 interface Best { score: number; level: number }
 function loadBest(): Best | null {
   try {
-    const v = JSON.parse(localStorage.getItem('curveball.best') ?? 'null') as Best | null;
+    const v = JSON.parse(localStorage.getItem(BEST_KEY) ?? 'null') as Best | null;
     return v && typeof v.score === 'number' ? v : null;
   } catch {
     return null;
@@ -147,7 +151,7 @@ function loadBest(): Best | null {
 }
 function saveBest(b: Best): void {
   try {
-    localStorage.setItem('curveball.best', JSON.stringify(b));
+    localStorage.setItem(BEST_KEY, JSON.stringify(b));
   } catch {
     /* private mode: the best just isn't kept */
   }
@@ -157,7 +161,7 @@ function saveBest(b: Best): void {
 
 const el = {
   hud: $('hud'), title: $('title'), over: $('over'), paused: $('paused'), settings: $('settings'),
-  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setHdr: $<HTMLButtonElement>('set-hdr'), setNote: $('set-note'),
+  lvl: $('lvl'), setLives: $('set-lives'), setSound: $('set-sound'), setGfx: $<HTMLButtonElement>('set-gfx'), setHdr: $<HTMLButtonElement>('set-hdr'), setBeta: $('set-beta'), setNote: $('set-note'),
   score: $('score'), level: $('level'), bonus: $('bonus'),
   enemyLives: $('enemy-lives'), playerLives: $('player-lives'),
   banner: $('banner'), levelBanner: $('level-banner'), hint: $('hint'),
@@ -187,6 +191,7 @@ function refreshSettings(): void {
   const hdrPossible = !!gpu && !settings.classic && GpuRenderer.displayIsHdr();
   el.setHdr.textContent = gpu?.hdr ? 'on' : 'off';
   el.setHdr.disabled = !hdrPossible;
+  el.setBeta.textContent = IS_BETA ? 'on' : 'off';
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push('webgpu is not available in this browser');
@@ -314,6 +319,9 @@ function setHdr(on: boolean): void {
   refreshSettings();
 }
 $('set-hdr').addEventListener('click', () => setHdr(!settings.hdr));
+$('set-beta').addEventListener('click', () => {
+  location.href = IS_BETA ? '/' : '/beta/';
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });

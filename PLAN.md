@@ -13,7 +13,7 @@ discussed last (Phase 6) and nothing in Phases 1-5 changes a gameplay number.
 original physics, opponent and difficulty untouched. It is what
 curveball.ns2.sh serves. Work after v1 (difficulty, opponent, visuals) is
 beta and happens on the `beta` branch; `main` stays at v1 until a beta is
-accepted.
+accepted. Section 6 has the timeline and the reasons.
 
 **Phase 1 is done and passed the author's feel check.**
 
@@ -82,8 +82,12 @@ load, no Content-Security-Policy violations. A full game through to game over
 and a saved personal best was checked on the production build. HDR output is
 a settings toggle, off by default; it has not been seen on an HDR display.
 
-Still open: real phones (touch, portrait, iPhone audio, frame rate), desktop
-Firefox, and the HDR look. Then Phase 6, the difficulty and mechanics review
+The author has since played it on a phone and reported that it feels good
+(touch drag gain then raised 20%, to 1.68), and has seen the HDR look and
+found it unimpressive (see section 6).
+
+Still open: desktop Firefox, and on phones the things the author did not
+report on (portrait layout, iPhone audio, frame rate). Then Phase 6, the difficulty and mechanics review
 with the author, using the original numbers until then. Measurements for it,
 from a bot that follows the ball and swipes at a set paddle speed as it
 arrives (opponent misses per player hit, serves included; 300,000 ticks per
@@ -375,3 +379,111 @@ Phase 0 -> 1 (playable classic port, feel check with you) -> 2 -> 3 -> 4 -> 5
 (live) -> 6 (difficulty and mechanics, then redeploy). The site can go live
 after Phase 2 in classic mode if you want it up early; the WebGPU renderer
 then lands as an update.
+
+## 6. Timeline and reasoning: v1 and what follows
+
+Everything below happened on 2026-12-09 unless a later entry says otherwise.
+
+### What v1 is
+
+`v1.0.0` (commit `a21cbc6`, on `main`) is the game restored: the 1:1 sim port,
+the WebGPU renderer with the look the author tuned by play, the classic
+fallback, settings and practice options, touch input, and the site live. No
+gameplay number differs from the original. The author called it "the game
+restored without any changes to the AI/Difficulty" and asked for it to be
+marked as the end of v1 before any of that is touched.
+
+Why mark it: Phase 6 changes how the game plays. A fixed, tagged, deployed
+original means a beta can always be compared against it, and the live site
+can be put back to it by rebuilding the tag.
+
+### Branch rule
+
+- `main` stays at v1 until the author accepts a beta.
+- All new work is beta/testing work and goes on `beta`.
+- The live site serves the v1 build. Nothing from `beta` is deployed to
+  curveball.ns2.sh unless the author says so.
+
+### Order of events
+
+1. Sim port, verified against Ruffle; classic renderer; author's feel check.
+2. WebGPU renderer, then several rounds of tuning with the author: ball and
+   light levels, haze removed, hit-quadrant flash, paddle reflections.
+3. Ball power-up on serve: the waiting ball sits at 75% lit and the first hit
+   brings it to full. Full dark before the serve was tried first and felt out
+   of place. The ball's own surface brightness was put back to its original
+   value at the author's request.
+4. Effects rule set by the author: no curve trail, no sparks, flashes, shake
+   or ripples. A sudden event in peripheral vision breaks ball tracking. Only
+   subtle effects that do not pull the eye are allowed; the existing ones are
+   play-tested and stay. The planned effects phase (3b) was dropped for this
+   reason.
+5. Settings: start level, unlimited lives (both make a practice game that
+   does not count for the personal best), sound, graphics, HDR toggle.
+6. Deployed to curveball.ns2.sh.
+7. Author's phone test: feels good. Touch drag gain raised 20% (1.4 to 1.68),
+   "like turning up the mouse DPI".
+8. Author's verdict on HDR: it raises brightness and adds nothing to the
+   atmosphere. The toggle is still in v1; removing it was offered and is
+   undecided.
+9. Author asked for a real WebGPU showcase that keeps the essence of the
+   game. Two attempts, neither in v1:
+   - Ray-traced reflections of the tunnel in the walls. Sharp, they read as
+     extra grid lines; blurred, they became a flat green wash, the kind of
+     brightness the author had already rejected. Reverted.
+   - A bevelled, refracting glass rim on the player's paddle. Barely visible
+     at normal size, and lines running along the rim make small hooked
+     shapes that look like a glitch. Left as an uncommitted change in
+     `web/src/render/gpu/scene.wgsl` on `beta` for the author to judge; the
+     recommendation is to discard it.
+10. v1 tagged, `beta` branched from it, both pushed.
+11. Tried and abandoned: vibration when the ball meets the player's paddle
+    (the author's idea for the showcase). All of its code has been removed.
+    - Android (Chromium) has the Vibration API and that path worked in a
+      stubbed browser test.
+    - iPhone has no vibration API. The workarounds found online (the tick of
+      a hidden switch control, fired by script, by a tap, or by a finger
+      dragged across it) were built and put on the beta.
+    - The author tested the beta on their phone (which phone was not
+      recorded) and it did not vibrate; they judged the online tips
+      outdated and dropped the idea.
+    - WebGPU is no route: it reaches the graphics chip only.
+    - The only way to real haptics on an iPhone is a native app wrapper,
+      which is a separate project and not planned.
+    - Learned on the way: the original has one mouse-press handler
+      (`ball.as`, `mouseDown`) and it only acts while the ball is waiting
+      (`mySpeed.z == 0`). A tap during a rally does nothing to the ball, in
+      the original or in the port.
+    Do not reopen this without a new, verified way to vibrate an iPhone from
+    a web page.
+12. Beta gets its own address: `curveball.ns2.sh/beta/`, built with
+    `vite build --base=/beta/` (in Git Bash prefix `MSYS_NO_PATHCONV=1`).
+    A "beta version" row in settings, in the beta build only, leads back to
+    the stable site. Beta keeps its own personal best
+    (`curveball.beta.best`). With vibration removed, the beta build is v1
+    plus this row and nothing else.
+13. Author's decision: the stable site stays tied to `main` and does not get
+    the "beta version" row; beta is reached by typing `/beta/`. Reason: the
+    stable site is the reference for a later feel test, in which the author
+    plays the normal game on stable and on beta to confirm they play
+    identically, in case new beta code affects it in some subtle way. So
+    `main` and the root site must not change while beta work goes on.
+    The author also gave a standing OK to commit to `beta` as work lands.
+
+### Open after v1 (all on `beta`)
+
+- **Showcase direction, undecided.** What WebGPU does that nothing else does
+  well is large moving simulation (particles, fluid), which the effects rule
+  excludes during a rally. The proposal put to the author: keep play exactly
+  as clean as v1 and put the showcase where there is no ball to track (title
+  screen, level intro, game over). No answer yet.
+- **Phase 6, difficulty and opponent.** The author chose to settle the
+  visuals question before starting it. Decisions that are the author's: the
+  ramp shape, the opponent never missing at levels 9 and 10, and what happens
+  after the last level. The measurement table in section 0 is the starting
+  data.
+- HDR toggle: keep or remove.
+- Leaderboard (decision 1 in section 4), not started.
+- Dependabot PR #1 on GitHub bumps the test tooling (vitest and its
+  dependencies); the alerts concern development packages only, nothing that
+  ships to the site.
