@@ -682,3 +682,339 @@ fixed ball positions, shadow off and on:
 
 Lesson: this scene is lit by the thing you would want to cast the shadow.
 Shadows are not a fit. Commits c3fa797 and dae8a04 hold the code.
+
+## 8. WebGPU showcase: bounce light, dust, stillness, self-tuning (planned 2026-12-10)
+
+Four effects the owner chose on 2026-12-10, to be built in phases on `beta`:
+
+1. **Bounce light**: light from the ball, the paddles and the neon spreads
+   from wall to wall.
+2. **Dust motes**: slow dust in the tunnel air, seen only in the ball's own
+   light, stirred by the ball and its spin.
+3. **Stillness sharpens**: when nothing moves, the picture keeps refining.
+4. **Self-tuning quality**: the game measures its own GPU cost and scales the
+   three above to the machine.
+
+The owner singled out bounce light and the dust as the two they most want.
+Nothing in this section touches the sim, `main` or the root site.
+
+### 8.1 Rules for every phase
+
+These come from the paddle flex and the soft shadows, both built and removed
+on 2026-12-10.
+
+- **Look test before real code.** Each effect starts as the cheapest mock-up
+  that shows the look, judged by the owner, with a stated stop condition.
+  Both removed effects failed on how they looked, not on their code.
+- **Visible or gone.** Measure the on/off pixel difference at fixed views. An
+  effect nobody can see is removed just like one that distracts. Working
+  band for wall effects: clearly above 8/255 over a real area, and never
+  bright enough to reach the bloom.
+- **Steady.** Nothing may step, pop or lag. Check the hit frames at both
+  paddles, the serve, a miss and a level change, and sweep the ball's depth
+  in small steps looking for jumps.
+- **No trail.** Light must not lag behind the ball. Anything that follows the
+  ball is recomputed from the current frame, not blended over time.
+- **Easy to remove.** Each effect has its own files, one switch, one call
+  site in the renderer, and one settings row on beta. Taking it out is one
+  commit.
+- **Sim untouched.** Renderers only read the `View`. The 24 sim tests pass
+  unchanged at the end of every phase.
+- **Both browsers.** Every phase ends with a rally in headless Chrome and in
+  windowed Firefox Nightly, watching for the fall back to classic graphics.
+  The Firefox device loss of 2026-12-10 is still unexplained.
+- **Classic graphics get none of this.**
+
+### 8.2 Facts measured on 2026-12-10
+
+Probed with real pipelines, not just feature lists, in Chrome (headless, real
+GPU) and Firefox Nightly 164:
+
+| Needed for | Capability | Chrome | Firefox Nightly |
+|---|---|---|---|
+| bounce | compute writing an `rgba16float` 2D-array storage texture | ok | ok |
+| bounce | `r32float` read-write storage texture | ok | ok |
+| motes | compute updating a storage buffer of 16,384 particles | ok | ok |
+| motes | storage buffer read in the vertex stage, additive `rg16float` target | ok | ok |
+| stillness | `rgba32float` render target | ok | ok |
+| tuning | `timestamp-query` | ok | ok |
+
+- Chrome reported 0 ns for an empty pass: its timestamps are coarse (steps of
+  about 0.1 ms) and arrive a few frames late. Readings must be averaged.
+- Ball speed down the tunnel is constant per level: 2 units per tick at
+  level 1 (60 per second, 1.25 s per length) and 4.66 at level 12 (140 per
+  second, 0.54 s per length).
+- The tunnel is a convex box, so any wall point sees any other. Bounce light
+  needs no visibility tests.
+- Wall albedo is about 0.05. True bounce at that value is as invisible as the
+  shadows were.
+- Which screens hold the view still: title and settings (empty tunnel),
+  paused, game over. "Level N" does not: the game is running and the paddle
+  follows the mouse.
+- The paused and game-over screens lay 60% black over the picture, settings
+  82%. The title screen lays nothing over it.
+- No shader term depends on time, so a frozen `View` gives a repeatable
+  frame.
+- The game already has a watchdog that lowers resolution below 45 fps and
+  never raises it again.
+
+### 8.3 Corrections to the pitch
+
+- Bounce light was pitched as "accumulates over many frames". That would
+  leave an afterglow behind a fast ball, which is a trail. It will be
+  recomputed in full every frame as a pure function of the current view.
+- Bounce light needs its own strength, separate from the wall albedo, or it
+  cannot be seen. That makes the walls brighter: a change to the base look,
+  including the title screen, that only the owner can approve.
+- Stillness was pitched as covering "Level N" and as a compute pass. It
+  cannot cover "Level N", and it does not need compute: it is the existing
+  fragment shader averaged over many frames. On pause and game over it sits
+  behind the 60% black overlay, so the title screen is where it shows most.
+- The dust stands still while the ball flies past, so each mote is lit only
+  while the ball is near. With a lit zone of 10 to 20 units either side of
+  the ball, that is 0.33 to 0.67 s at level 1 and 0.14 to 0.29 s at level
+  12. The short end of that could read as sparks, which are ruled out. The
+  dust is the riskiest of the four and is judged in motion, not in stills.
+
+### 8.4 Shape of the renderer when all four exist
+
+```
+compute  bounce.wgsl   view -> light map of the five surfaces         Phase 2
+compute  motes.wgsl    mote buffer + ball motion -> mote buffer       Phase 3
+render   scene.wgsl    tunnel, ball, paddles; reads the light map     exists
+render   motes.wgsl    motes added onto the scene texture             Phase 3
+render   still         still frames averaged into one texture        Phase 4
+render   post.wgsl     bloom and composite                            exists
+timing   every pass above wrapped in timestamp queries                Phase 0
+```
+
+New files, all under `web/src/render/gpu/` unless noted:
+
+- `common.wgsl`: the constants and projection functions that `scene.wgsl`
+  now holds alone and the new shaders also need.
+- `timing.ts`, `bounce.ts` + `bounce.wgsl`, `motes.ts` + `motes.wgsl`,
+  `still.ts`, `governor.ts`: one module per effect, each owning its
+  pipelines, textures and buffers.
+- `web/src/dev/harness.ts`: development only, never in the production
+  bundle.
+- `web/tools/visual/`: the headless Chrome and Firefox drivers, moved out of
+  the temporary folder they live in now.
+
+`View` gains the ball's velocity and its curve (`speedX/Y/Z`, `curveX/Y`,
+already in the sim's ball state), copied in `snapshot()`. Only the motes use
+them.
+
+### Phase 0: measuring and test rig (size: medium)
+
+The measuring half of self-tuning, and the rig every later gate depends on.
+No visual change.
+
+1. `timing.ts`: request `timestamp-query` when the adapter has it, wrap each
+   pass, average over about 60 frames, expose milliseconds per pass. Without
+   the feature it reports nothing and callers fall back to frame intervals.
+2. Development harness, loaded only under `import.meta.env.DEV`:
+   - freeze the view at named standard positions: title, waiting to serve,
+     ball near, middle and far, the player's hit frame, the opponent's hit
+     frame, a miss, game over;
+   - a bot that plays real rallies at any level, for frame sequences and
+     long soak runs;
+   - switches for each effect and its strength;
+   - on/off pixel statistics computed in the page, and read-back of the
+     scene texture and the light map;
+   - a small overlay with the pass timings.
+3. Move `shot.mjs` and `ffx.mjs` into `web/tools/visual/`.
+4. Split `renderer.ts` into passes and move shared WGSL into `common.wgsl`,
+   with no change in output.
+5. Record baseline pass timings in both browsers, at the canvas size the
+   owner plays at. The GPU budget for later phases is set from these.
+
+Done when:
+- every standard view is pixel-identical before and after the split;
+- a search of the production bundle finds no harness code;
+- a ten-minute bot rally in Firefox Nightly stays on WebGPU with the timing
+  feature requested;
+- baseline numbers are written here (without naming the hardware: this
+  repository is public).
+
+### Phase 1: look tests for bounce light and dust (size: small)
+
+Both of the owner's favourites get their kill test first, before any compute
+code exists. Mock-ups only, on beta behind switches that default to off.
+
+**1A. Bounce light.**
+- Write the bounce as plain TypeScript: a pure function from a view to a
+  light map (five layers: four walls and the back wall, about 32 by 24
+  texels each). This is the reference the GPU version is later checked
+  against, so it is not thrown away.
+- Add the light-map lookup to `scene.wgsl`: final code, one texture fetch
+  per wall pixel.
+- The neon rings and edges are emitters. Their light on the walls never
+  changes, so it is computed once at start-up.
+- The hit flash does not feed the bounce. The walls already flash directly,
+  and a flash spread round the whole tunnel would be a sudden event.
+- Deliver a sheet of stills: every standard view at strength off, low,
+  medium and high, with the measured wall difference and the brightest wall
+  value for each.
+- Checks: walls stay under the bloom knee (0.5 linear); the picture in HDR
+  mode (`?forcehdr`) gets no extra boost on the walls; a depth sweep shows no
+  step.
+- **Owner decides:** a strength, or stop.
+- **Stop if** no strength both looks right to the owner and measures above
+  8/255 on the walls. Then the lookup comes out and the result is recorded.
+
+**1B. Dust.**
+- Mock-up in the fragment shader: motes that never move, placed by a hash in
+  a jittered grid, lit only by the ball, drawn only in the slices of depth
+  near the ball. No simulation.
+- Lit by the ball's steady power, not its serve surge, so the dust never
+  flashes.
+- Each mote is at least a pixel and a half wide with a soft edge, and dimmer
+  to compensate, so it cannot twinkle as it crosses pixel centres.
+- Deliver frame sequences of full rallies at level 1 and level 12 speeds,
+  and the same on beta behind a switch so the owner can play with it.
+- Things to vary: how many, how bright, how far from the ball they stay lit,
+  and whether the lit zone is stretched along the tunnel to lengthen the lit
+  time at speed.
+- **Owner decides:** go, go with changes, or stop.
+- **Stop if** at level 12 it reads as sparks, a trail or noise around the
+  ball. One fallback to try first: fade the dust out as the level's ball
+  speed rises, so it shows on the early levels and while waiting to serve.
+
+### Phase 2: bounce light in compute (size: medium)
+
+Only if 1A passed.
+
+1. `bounce.wgsl`: each frame, a pass writes the direct light of the ball and
+   the two paddles onto the light map, then a gather pass sums what every
+   texel receives from every other surface. Two bounces, both computed from
+   scratch each frame: no history, so no lag and no afterglow.
+2. The form factor between two patches is closed form and bounded near
+   corners (`cos cos A / (pi r^2 + A)`), so corners cannot blow up.
+3. Sources are gathered at half resolution: about 3,840 receiving texels
+   times 960 sources, 3.7 million evaluations per bounce. This is the
+   starting point, to be measured.
+4. The static neon light from 1A is added as a constant layer.
+5. Lower tiers reduce the map's resolution. They never update it less often.
+
+Done when:
+- the GPU light map matches the TypeScript reference within a small
+  tolerance at every standard view;
+- stills match the approved 1A stills;
+- the player's and the opponent's hit frames differ from the bounce-off
+  frames only by the steady bounce term;
+- the cost is inside the Phase 0 budget in both browsers;
+- the owner has play-tested it on beta with the switch.
+
+Out of scope: the ball or paddles blocking bounce light. That is shadows
+again.
+
+### Phase 3: dust simulation (size: medium)
+
+Only if 1B passed. The mock-up's static motes become a simulated cloud.
+
+1. A storage buffer of motes (8,000 to 32,000) in the tunnel's box, updated
+   by a compute pass each frame. Time steps are clamped, the motion does not
+   depend on frame rate, and it freezes when the game is paused.
+2. What moves a mote, all closed form, no fluid grid:
+   - a slow drift that never bunches the dust up (curl noise);
+   - the air parting round the moving ball (flow round a sphere);
+   - **the spin**: the sim's curve is a sideways push on the ball, and the
+     spin that would cause it lies across both the push and the direction of
+     travel. Motes near the ball are carried round that axis, faster the
+     harder the curve. This is the air motion that makes the ball curve,
+     made visible;
+   - a little drag along behind the ball, kept weak;
+   - damping back to the slow drift.
+3. Stirred air stays stirred after the ball has gone, unseen in the dark,
+   and is found still turning when the ball next comes back.
+4. Drawing: instanced soft points added onto the scene texture after the
+   scene pass. Hidden behind the ball and dimmed behind the glass paddle,
+   both worked out in closed form, so `scene.wgsl` does not change.
+5. When the ball is placed, not moved (serve reset, miss, new level), no
+   push is given to the air.
+
+Done when:
+- frame sequences at levels 1 and 12 match the approved look of 1B, plus the
+  swirl;
+- the brightness of dust behind the ball is within a few percent of the dust
+  ahead of it (no tail);
+- a ten-minute bot rally in each browser shows no drift of the mote count or
+  energy, and no fall back;
+- the owner has play-tested it.
+
+### Phase 4: stillness sharpens (size: medium)
+
+1. `still.ts` watches the uniform block. When it is unchanged from the last
+   frame and the screen is title, paused or game over, it starts counting.
+2. Each still frame is drawn with a different sub-pixel offset and averaged
+   into one texture. Up to about 256 frames, then drawing stops altogether
+   until something changes, which also saves power on the title screen.
+3. Terms that are too noisy or too dear for live play are switched on only
+   for these frames:
+   - smooth edges on every line, from the sub-pixel offsets alone;
+   - the neon rings and the lit walls mirrored in the glossy walls, by
+     reflecting each ray and intersecting the box a second time. Secondary
+     rays are traced in the one space where the camera is a true pinhole
+     (the `F` space the ball's reflection already uses), and the point they
+     hit is shaded by the same wall function as a direct hit;
+   - the glass paddle's colour fringes sampled across the whole spectrum
+     where live play takes three taps.
+4. The refined picture is faded in over the first 60 or so frames, so early
+   noise never shows.
+5. Starts with its own look test: live frame against converged frame for
+   title, paused and game over, before the reflection code is finished.
+
+Done when:
+- the converged picture lines up with the live one everywhere (the same
+  lines in the same places);
+- pausing and resuming twenty times in play shows no jolt the owner objects
+  to;
+- drawing stops once converged (checked with the pass timings).
+
+**Stop or shrink if** the return to live play is jarring: then stillness is
+kept for the title and game-over screens only.
+
+### Phase 5: self-tuning and wrap-up (size: small to medium)
+
+1. `governor.ts` takes over from the resolution watchdog. Inputs: the pass
+   timings, and the frame interval where timings are missing.
+2. The budget is a share of the display's own frame interval, so a fast
+   display is given less GPU time per frame, not the same.
+3. What it turns down, in order: still frames per second, light-map
+   resolution, mote count (if it measures as worth it), render resolution,
+   then the effects off one by one.
+4. It may step back up, which the current watchdog cannot, but tiers change
+   only while the ball is out of play. The one exception is the existing
+   emergency drop when the frame rate collapses.
+5. Touch devices start on the lowest tier.
+6. A way to force each tier (`?tier=`), because the development machine is
+   fast. A run on the browser's software adapter stands in for the weakest
+   machine: it must degrade or fall back to classic, never freeze.
+7. Wrap-up: decide which settings rows stay, write up the measured costs,
+   and ask the owner whether any of this goes to `main`.
+
+### 8.5 Decisions that are the owner's
+
+| When | Decision | Default if not told otherwise |
+|---|---|---|
+| 1A | Bounce strength, or stop | none: needs the stills |
+| 1A | Does the lit title screen look right | part of the same sign-off |
+| 1B | Dust: go, change or stop | none: needs the motion test |
+| 1B | Dust lit by the paddles too | no, ball only |
+| 4 | Lighten the 60% overlay on pause so the refined picture shows | leave it |
+| 4 | Resume from pause: instant return to the live picture, or a short fade | instant |
+| 5 | Which switches stay in settings | one "effects" row |
+| 5 | Promote to `main` | no |
+
+### 8.6 Risks
+
+- **Dust reads as sparks at speed.** Tested first, in motion, with a
+  fallback and a stop condition (1B).
+- **Bounce light changes the base look.** Stills at three strengths before
+  any compute work (1A).
+- **Firefox device loss.** Compute passes are new ground there. Soak runs
+  each phase; the fall back to classic graphics stays as it is.
+- **A fast development machine hides cost.** Forced tiers and the software
+  adapter in Phase 5; real numbers from Phase 0 onward.
+- **Stillness is the least WebGPU-specific** of the four and shows mostly on
+  the title screen. If time is short it is the one to drop.
