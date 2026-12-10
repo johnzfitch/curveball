@@ -604,5 +604,14 @@ lever toward an end value, which is what the generator does.
 - The author's feel test of beta levels 7-12 (start level in settings).
 - After the last level the last row repeats (the port's existing behaviour).
 - The secret level and its score gate.
-- Lives do not refill between levels; twelve levels on five lives may want a
-  look once the per-level feel is right.
+- Lives: decided by the author on 2026-12-09 after the feel test of levels
+  7-12 ("the difficulty feels good"). With the new table the player's lives
+  are set back to five on reaching levels 4, 8 and 12 (`refillLivesEvery: 4`,
+  a reset, not extra lives). It is off with the original table, so that game
+  still matches stable, and it does not repeat past level 12.
+- HDR: the author reported on 2026-12-09 that HDR no longer comes on although
+  Windows and the monitor have it enabled. Not reproduced: the HDR code is the
+  same in v1 and beta, and the extended-range path works under `?forcehdr`.
+  Hardened on beta only: the HDR row toggles from the state on screen, and a
+  change in the display's `dynamic-range` re-applies the saved setting. Which
+  browser, and what the settings row and note read, are still to be learned.

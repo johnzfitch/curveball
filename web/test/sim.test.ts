@@ -259,3 +259,37 @@ describe('beta level table', () => {
     expect(createGame(ORIGINAL, 1).enemyCurveAmount).toBe(25);
   });
 });
+
+describe('lives refill (beta)', () => {
+  /** Put the game one tick from the end of a miss flash that clears `level`. */
+  function clearLevel(cfg: SimConfig, level: number, livesLeft: number): State {
+    const s = createGame(cfg, level);
+    toServe(s);
+    s.playerLives = livesLeft;
+    s.enemyLives = 0;
+    s.ball!.stopped = true;
+    s.ball!.missTicks = cfg.missAnimTicks - 1;
+    const ev = step(s, still);
+    expect(ev.some((e) => e.type === 'levelClear')).toBe(true);
+    expect(s.level).toBe(level + 1);
+    return s;
+  }
+  const beta: SimConfig = { ...ORIGINAL, levels: BETA_LEVELS, refillLivesEvery: 4 };
+
+  it('sets lives back to full on reaching levels 4, 8 and 12, and nowhere else', () => {
+    for (let level = 1; level <= 14; level++) {
+      const s = clearLevel(beta, level, 2);
+      const reached = level + 1;
+      expect(s.playerLives).toBe(reached === 4 || reached === 8 || reached === 12 ? ORIGINAL.playerLives : 2);
+    }
+  });
+
+  it('is a reset to full, not extra lives', () => {
+    expect(clearLevel(beta, 3, ORIGINAL.playerLives).playerLives).toBe(ORIGINAL.playerLives);
+  });
+
+  it('is off in the original rules', () => {
+    expect(ORIGINAL.refillLivesEvery).toBeUndefined();
+    for (const level of [3, 7]) expect(clearLevel(ORIGINAL, level, 2).playerLives).toBe(2);
+  });
+});

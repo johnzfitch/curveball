@@ -347,6 +347,8 @@ function afterMiss(s: State, events: SimEvent[]): void {
     const bonus = s.bonusDisplay;
     s.level += 1;
     s.enemyLives = c.enemyLives;
+    const every = c.refillLivesEvery ?? 0;
+    if (every > 0 && s.level % every === 0 && s.level <= c.levels.length) s.playerLives = c.playerLives;
     s.score += bonus;
     s.ball = null;
     s.enemy = null;

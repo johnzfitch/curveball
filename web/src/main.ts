@@ -237,7 +237,7 @@ function updateHud(s: State): void {
 
 function startGame(): void {
   audio.unlock();
-  cfg = { ...ORIGINAL, levels: levelTable(), unlimitedLives: settings.unlimitedLives };
+  cfg = { ...ORIGINAL, levels: levelTable(), unlimitedLives: settings.unlimitedLives, refillLivesEvery: settings.levels === 'new' ? 4 : 0 };
   practice = settings.unlimitedLives || settings.startLevel > 1;
   game = createGame(cfg, settings.startLevel);
   input.setTarget(centreX(cfg), centreY(cfg));
@@ -324,7 +324,18 @@ function setHdr(on: boolean): void {
   saveSettings();
   refreshSettings();
 }
-$('set-hdr').addEventListener('click', () => setHdr(!settings.hdr));
+/** Toggle from what is on screen, not from the saved wish: the two differ
+ *  when HDR was wanted but could not be had at start-up. */
+const toggleHdr = (): void => setHdr(!(gpu?.hdr ?? false));
+$('set-hdr').addEventListener('click', toggleHdr);
+// The display's HDR state can change after load (Windows HDR switched on,
+// the window moved to another monitor): try the saved wish again.
+if (typeof matchMedia === 'function') {
+  matchMedia('(dynamic-range: high)').addEventListener('change', () => {
+    if (gpu && settings.hdr) gpu.setHdr(true);
+    refreshSettings();
+  });
+}
 $('set-levels').addEventListener('click', () => {
   settings.levels = settings.levels === 'new' ? 'original' : 'new';
   settings.startLevel = Math.min(maxStartLevel(), settings.startLevel);
@@ -343,7 +354,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') mode === 'paused' ? resume() : pause();
   else if (e.key === 'm' || e.key === 'M') setSound(!settings.sound);
   else if (e.key === 'i' || e.key === 'I') interpolate = !interpolate;
-  else if (e.key === 'h' || e.key === 'H') setHdr(!settings.hdr);
+  else if (e.key === 'h' || e.key === 'H') toggleHdr();
   else if (e.key === 'c' || e.key === 'C') {
     if (gpu) setClassic(!settings.classic);
   }

@@ -46,6 +46,10 @@ export interface SimConfig {
   enemyLives: number;
   /** Practice aid, not in the original: a player miss costs no life. */
   unlimitedLives: boolean;
+  /** Not in the original: on reaching a level that is a multiple of this
+   *  (and still inside the level table), the player's lives are set back to
+   *  full. Absent or 0 = never, as in the original. */
+  refillLivesEvery?: number;
 
   hitScore: number;
   hitDegrade: number;
