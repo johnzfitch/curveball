@@ -272,6 +272,7 @@ describe('lives refill (beta)', () => {
     const ev = step(s, still);
     expect(ev.some((e) => e.type === 'levelClear')).toBe(true);
     expect(s.level).toBe(level + 1);
+    expect(ev.some((e) => e.type === 'secondWind')).toBe(cfg.refillLivesEvery === 4 && [4, 8, 12].includes(level + 1));
     return s;
   }
   const beta: SimConfig = { ...ORIGINAL, levels: BETA_LEVELS, refillLivesEvery: 4 };

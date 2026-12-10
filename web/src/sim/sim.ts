@@ -20,6 +20,8 @@ export type SimEvent =
   | { type: 'levelStart'; level: number }
   | { type: 'ballSpawn' }
   | { type: 'levelClear'; level: number; bonus: number }
+  /** Beta rules only: the player's lives were just set back to full. */
+  | { type: 'secondWind' }
   | { type: 'gameOver'; score: number; level: number };
 
 /** One tick of input. x, y are the pointer in 350x250 stage units. */
@@ -348,7 +350,10 @@ function afterMiss(s: State, events: SimEvent[]): void {
     s.level += 1;
     s.enemyLives = c.enemyLives;
     const every = c.refillLivesEvery ?? 0;
-    if (every > 0 && s.level % every === 0 && s.level <= c.levels.length) s.playerLives = c.playerLives;
+    if (every > 0 && s.level % every === 0 && s.level <= c.levels.length) {
+      s.playerLives = c.playerLives;
+      events.push({ type: 'secondWind' });
+    }
     s.score += bonus;
     s.ball = null;
     s.enemy = null;

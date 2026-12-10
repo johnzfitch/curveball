@@ -608,7 +608,9 @@ lever toward an end value, which is what the generator does.
   7-12 ("the difficulty feels good"). With the new table the player's lives
   are set back to five on reaching levels 4, 8 and 12 (`refillLivesEvery: 4`,
   a reset, not extra lives). It is off with the original table, so that game
-  still matches stable, and it does not repeat past level 12.
+  still matches stable, and it does not repeat past level 12. The refill
+  shows "Second Wind!" where the bonus messages go, each letter blown in
+  from the left and carried off to the right (sim event `secondWind`).
 - HDR: the author reported on 2026-12-09 that HDR no longer comes on although
   Windows and the monitor have it enabled. Not reproduced: the HDR code is the
   same in v1 and beta, and the extended-range path works under `?forcehdr`.

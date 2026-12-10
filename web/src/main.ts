@@ -206,6 +206,20 @@ function refreshSettings(): void {
   el.setNote.textContent = notes.join(' / ');
 }
 
+/** "Second Wind!" where the bonus messages go: lives are back to full. */
+function secondWind(): void {
+  const el = $('wind');
+  el.replaceChildren(
+    ...[...'Second Wind!'].map((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.style.setProperty('--i', String(i));
+      return s;
+    }),
+  );
+  el.setAttribute('aria-label', 'Second Wind!');
+}
+
 function dots(n: number): string {
   return '<i></i>'.repeat(Math.max(0, n));
 }
@@ -398,6 +412,9 @@ function handle(events: SimEvent[], s: State): void {
         break;
       case 'miss':
         audio.play('missSound');
+        break;
+      case 'secondWind':
+        secondWind();
         break;
       case 'gameOver':
         endGame(s);

@@ -36,6 +36,20 @@ canvas[hidden] { display: none !important; }
 .lives.enemy i { background: radial-gradient(circle at 60% 35%, #fff, #f00 70%); }
 .lives.player i { background: radial-gradient(circle at 60% 35%, #fff, #00f 70%); }
 #banner { position: absolute; left: 55px; width: 240px; top: 190px; text-align: center; font-size: 12px; color: #fff; opacity: 0; }
+#wind { position: absolute; left: 55px; width: 240px; top: 188px; text-align: center; font-size: 13px; color: #fff; white-space: pre; pointer-events: none; }
+#wind span { display: inline-block; opacity: 0; animation: wind-in 2.4s both; animation-delay: calc(var(--i) * 45ms); }
+/* Each letter is blown in from the left, leans, settles, then is carried off. */
+@keyframes wind-in {
+  0% { opacity: 0; transform: translateX(-70px) skewX(-32deg) scaleX(1.5); filter: blur(3px); animation-timing-function: cubic-bezier(0.15, 0.85, 0.3, 1); }
+  24% { opacity: 1; transform: translateX(3px) skewX(7deg); filter: blur(0); animation-timing-function: ease-in-out; }
+  34% { opacity: 1; transform: translateX(0) skewX(0); filter: blur(0); }
+  70% { opacity: 1; transform: translateX(1px) skewX(-3deg); filter: blur(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  100% { opacity: 0; transform: translateX(80px) skewX(-32deg) scaleX(1.5); filter: blur(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wind span { animation: wind-fade 2.4s both; animation-delay: 0s; }
+  @keyframes wind-fade { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+}
 #level-banner { position: absolute; left: 0; width: 350px; top: 112px; text-align: center; font-size: 20px; color: #fff; }
 #hint { position: absolute; left: 0; width: 350px; top: 172px; text-align: center; font-size: 7px; color: #77fffc; opacity: 0.8; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
