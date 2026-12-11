@@ -102,6 +102,7 @@ fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.
 
 const ZBACK = 3.0 * F;
 const MIRROR_SECOND = 0.6;   // share of the light kept by a second reflection
+const MIRROR_FLASH = 0.3;    // share of a hit flash that shows in a mirrored paddle: the flash stays on the paddle
 // warped depth of each ring: F * (1 / scaleOf(k * DEPTH / 8) - 1)
 const RING_Z = array<f32, 9>(0.0000, 68.8151, 158.5070, 264.3281, 381.1427, 505.1507, 633.8941, 765.8345, 900.0000);
 
@@ -170,14 +171,14 @@ fn look(o: vec3f, d: vec3f, eye: vec3f, vdir: vec3f, travel: f32, rough: f32) ->
     sn.n = vec3f(0.0, 0.0, -1.0);
     col = ringColour(8.0) * neon(min(hw - abs(sn.p.x), hh - abs(sn.p.y)) * px, wide) * 1.2 * gain;
     if (u.v[4].z > 0.5) {
-      let g = paddle(sn.p.xy - (u.v[4].xy - centre), px * gain, RED, u.v[7], u.v[8].x);
+      let g = paddle(sn.p.xy - (u.v[4].xy - centre), px * gain, RED, u.v[7] * MIRROR_FLASH, u.v[8].x * MIRROR_FLASH);
       col = over(col, g);
     }
   } else {
     // out through the mouth: the player's paddle, from behind
     sn.n = vec3f(0.0, 0.0, 1.0);
     if (u.v[3].z > 0.5) {
-      let g = paddle(sn.p.xy - (u.v[3].xy - centre), px * gain, BLUE, u.v[5], u.v[6].x);
+      let g = paddle(sn.p.xy - (u.v[3].xy - centre), px * gain, BLUE, u.v[5] * MIRROR_FLASH, u.v[6].x * MIRROR_FLASH);
       col = over(col, g);
     }
   }

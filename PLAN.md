@@ -1407,7 +1407,14 @@ Compute and storage textures:
   linear filter in a render pass of the same command encoder, given usage
   `STORAGE_BINDING | TEXTURE_BINDING`. *tested* (the filtered value read
   back was the expected one). Within one dispatch a texture cannot be both
-  written and sampled. *doc*: storage textures lesson.
+  written and sampled (from a summary of the spec's usage-scope rule, not
+  read on the page; the design does not rely on it either way).
+- A texture written by one dispatch can be read by a later dispatch of the
+  same compute pass. *tested*: `direct` then `gather`, and the result
+  matches the reference.
+- `rgba32float` can be a write-only storage texture. *doc*: storage
+  textures lesson (rgba32 float/sint/uint). *tested*: the source grid, in
+  both browsers.
 - Only `r32float`, `r32sint` and `r32uint` can be read-write; other formats
   are read or write within one shader. *doc*: storage textures lesson. So
   the gather reads its sources from a second texture.
@@ -1492,11 +1499,13 @@ development build only.
 1. Once, at start: a compute pass writes the steady light of the neon rings
    and edges into a static 32 x 24 x 5 texture.
 2. Each frame, pass `direct`: the light of the ball and the two paddles on a
-   16 x 12 x 5 source grid.
-3. Each frame, pass `gather`: every one of the 3,840 map texels sums the 960
-   sources through the closed-form form factor, adds the static ring light,
-   and stores the result. 3.7 million form factors a frame, worked out in
-   the shader and not stored.
+   16 x 12 x 5 source grid, kept as `rgba32float` because 768 of them are
+   summed per texel.
+3. Each frame, pass `gather`: every one of the 3,840 map texels sums the 768
+   sources on the other four surfaces (a wall sends nothing to itself)
+   through the closed-form form factor, adds the static ring light, and
+   stores the result. 2.9 million form factors a frame, worked out in the
+   shader and not stored.
 4. The scene samples the map exactly as it does now.
 5. Pipelines are created asynchronously inside an error scope. If they
    fail, bounce light stays off; the renderer itself carries on.
@@ -1523,9 +1532,15 @@ walls (test)" and "bounce light (test)" (off, low 2, medium 4, high 8).
   by at most 0.0004 between frames (the picture's own largest step is
   0.0063). Bounce light at 4 adds 18%, swings between 0.003 and 0.013 as the
   ball travels, largest step 0.0025, on the miss.
-- Cost on the development machine at 1189 x 849, means over about 870
-  frames, readings noisy: scene 0.16 ms without mirrors and 0.41 ms with;
-  bounce 0.2 to 0.6 ms. Frame interval unchanged at 5.7 ms.
+- Cost: this machine cannot resolve it. Four alternating rounds on a frozen
+  view at 1189 x 849 gave scene 0.10 to 0.31 ms with mirrors off and 0.29 to
+  0.52 ms with them on, bounce 0.4 to 0.96 ms, and the untouched bloom pass
+  anywhere from 0.07 to 0.6 ms. All that can be said is that every pass
+  stayed under 1 ms and the frame interval stayed at 5.7 ms.
+- Hit flash: `flashes()` reads zero on the standard hit views with or
+  without mirrors, so it says nothing here. The mirrored paddles are given
+  30% of the flash (`MIRROR_FLASH`), in keeping with the 2026-12-10 rule
+  that the flash stays on the paddle.
 - Firefox Nightly, windowed: a 50 second bot rally with everything on stayed
   on WebGPU.
 - A reserved word caught on the way: `patch` cannot name a WGSL function.
