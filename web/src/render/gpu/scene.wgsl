@@ -104,6 +104,8 @@ fn scene(rel: vec2f) -> vec3f {
   let bz = max(u.v[1].z, 0.0);
   let bRel = u.v[1].xy - centre;
   let bS = scaleOf(u.v[1].z);
+  // the depth ring stops at the mouth when a missed ball carries on past it
+  let ringS = scaleOf(bz);
   let stopped = u.v[2].x;
   let ballCol = mix(vec3f(0.3, 1.0, 0.1), RED, stopped);
   // The ball is dark until the serve powers it up; `glow` scales every bit of
@@ -127,7 +129,7 @@ fn scene(rel: vec2f) -> vec3f {
     col = GREEN * neon(d, lw) * 1.5 * (1.0 - handover(bz, ballOn));
     if (ballOn > 0.5) {
       // the outer half of the depth ring's glow, when the ball is at the mouth
-      col += CYAN * neon(d + (1.0 - bS) * hh * scale, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
+      col += CYAN * neon(d + (1.0 - ringS) * hh * scale, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
     }
   } else {
     let tx = hw / max(ax, 1e-4) - 1.0;
@@ -231,7 +233,7 @@ fn scene(rel: vec2f) -> vec3f {
       rings += ringColour(z / DEPTH * 8.0) * neon(cornerD, lw) * 1.5;
       col += rings;
       if (ballOn > 0.5) {
-        let d = abs(s - bS) * half * scale;
+        let d = abs(s - ringS) * half * scale;
         col += CYAN * neon(d, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
       }
     }
