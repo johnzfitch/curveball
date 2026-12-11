@@ -5,7 +5,7 @@
 
 import type { Renderer, View } from '../../view';
 import { Bloom } from './bloom';
-import { LAYERS, LH, LW, MAP_FLOATS, bounceMap, toHalf } from './bounce';
+import { BouncePass } from './bouncePass';
 import { Composite } from './composite';
 import { Dust } from './dust';
 import { DustPass } from './dustPass';
@@ -27,13 +27,9 @@ export class GpuRenderer implements Renderer {
   private uniformBuf!: GPUBuffer;
   /** Optional effects and their strengths; all off unless something sets them. */
   effects: Effects = { ...NO_EFFECTS };
-  private lightMap!: GPUTexture;
+  private bouncePass!: BouncePass;
   readonly dust = new Dust();
   private dustPass!: DustPass;
-  private mapFloats = new Float32Array(MAP_FLOATS);
-  private mapHalf = new Uint16Array(MAP_FLOATS);
-  /** Milliseconds the last bounce map took to work out on the CPU. */
-  bounceMs = 0;
   private sceneTex: GPUTexture | null = null;
   private scale = 1;
   private ok = true;
@@ -96,13 +92,13 @@ export class GpuRenderer implements Renderer {
     const post = shader(d, postSrc);
     const sampler = d.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
     this.uniformBuf = d.createBuffer({ size: this.uniforms.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.lightMap = d.createTexture({ size: [LW, LH, LAYERS], format: HDR, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
-    this.scenePass = new ScenePass(d, this.uniformBuf, this.lightMap, sampler);
+    this.bouncePass = new BouncePass(d, this.uniformBuf);
+    this.scenePass = new ScenePass(d, this.uniformBuf, this.bouncePass.map, sampler);
     this.dustPass = new DustPass(d, this.uniformBuf);
     this.bloom = new Bloom(d, post, sampler);
     // The canvas format is not an -srgb one, so the shader encodes.
     this.composite = new Composite(d, post, sampler, this.format);
-    this.timer = PassTimer.create(d, ['scene', 'bloom', 'composite']);
+    this.timer = PassTimer.create(d, ['bounce', 'scene', 'bloom', 'composite']);
   }
 
   /** Whether this display and browser can show brighter-than-white output. */
@@ -158,8 +154,8 @@ export class GpuRenderer implements Renderer {
   }
 
   /** For the development harness: what it needs to read textures back. */
-  debug(): { device: GPUDevice; scene: GPUTexture | null } {
-    return { device: this.device, scene: this.sceneTex };
+  debug(): { device: GPUDevice; scene: GPUTexture | null; lightMap: GPUTexture; bounceReady: boolean } {
+    return { device: this.device, scene: this.sceneTex, lightMap: this.bouncePass.map, bounceReady: this.bouncePass.ready };
   }
 
   /** False once the device is lost: nothing more will be drawn. */
@@ -171,19 +167,15 @@ export class GpuRenderer implements Renderer {
     if (!this.ok || !this.sceneTex || !this.composite.ready) return;
     const d = this.device;
     packView(this.uniforms, v, this.canvas.width, this.canvas.height, this.scale);
-    packEffects(this.uniforms, this.effects);
+    // no bounce light until its compute passes exist
+    const bounce = this.bouncePass.ready && this.effects.bounce > 0;
+    packEffects(this.uniforms, bounce ? this.effects : { ...this.effects, bounce: 0 });
     d.queue.writeBuffer(this.uniformBuf, 0, this.uniforms);
-    if (this.effects.bounce > 0) {
-      const t0 = performance.now();
-      bounceMap(v, this.mapFloats);
-      toHalf(this.mapFloats, this.mapHalf);
-      this.bounceMs = performance.now() - t0;
-      d.queue.writeTexture({ texture: this.lightMap }, this.mapHalf, { bytesPerRow: LW * 8, rowsPerImage: LH }, [LW, LH, LAYERS]);
-    }
 
     const t = this.timer?.frame() ? this.timer : null;
     const enc = d.createCommandEncoder();
     const sceneView = this.sceneTex.createView();
+    if (bounce) this.bouncePass.draw(enc, `${this.uniforms[38]}x${this.uniforms[39]}`, t?.whole('bounce'));
     this.scenePass.draw(enc, sceneView, t?.whole('scene'));
     if (this.effects.dust > 0) this.dustPass.draw(enc, sceneView, this.dust.out, this.dust.update(v, this.effects));
     this.bloom.draw(enc, t?.start('bloom'), t?.end('bloom'));

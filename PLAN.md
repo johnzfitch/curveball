@@ -1372,3 +1372,162 @@ kept for the title and game-over screens only.
   the title screen. If time is short it is the one to drop.
 
 Dust, settled 2026-12-11: the owner chose the pale haze with the light reaching 94 units. The beta settings row is now a plain on/off (on by default); the other styles are gone from the menu, and the address overrides remain for tuning.
+
+## 9. Mirror walls and bounce light on the GPU (planned 2026-12-11)
+
+The owner's brief: make real use of WebGPU and show it off; build true
+mirror walls, blur that grows with distance, panels that break the
+reflection, and bounce light as a compute shader. Section 8.1's rules still
+hold for all of it.
+
+### 9.1 What is WebGPU-only here and what is not
+
+- **Bounce light in a compute shader** is the WebGPU showcase: compute
+  shaders and storage textures do not exist in WebGL. It replaces 6 to 7.5 ms
+  of CPU work a frame (Phase 1) with a GPU pass.
+- **Mirror walls, distance blur and panels** are fragment-shader ray work.
+  WebGL could run them too. They are here because they look good, and they
+  cost little because the scene is one analytic shader.
+
+### 9.2 Facts from the documentation
+
+Each is marked *doc* (read on the page named) or *tested* (run on
+2026-12-11 in headless Chrome and windowed Firefox Nightly on the
+development machine, inside a validation error scope that stayed empty).
+
+Compute and storage textures:
+- A compute pass can write `rgba16float` through a write-only storage
+  texture. *doc*: webgpufundamentals, storage textures lesson, lists
+  rgba16(float/sint/uint) as storage formats. *tested* in both browsers.
+- The storage binding may be a `2d-array` view, and
+  `textureStore(t, coords, array_index, value)` writes one layer. *doc*: MDN
+  `createBindGroupLayout` (viewDimension "2d-array"). *tested*: a compute
+  pass wrote five layers of a 32 x 24 texture.
+- The same texture can be written by a compute pass and then sampled with a
+  linear filter in a render pass of the same command encoder, given usage
+  `STORAGE_BINDING | TEXTURE_BINDING`. *tested* (the filtered value read
+  back was the expected one). Within one dispatch a texture cannot be both
+  written and sampled. *doc*: storage textures lesson.
+- Only `r32float`, `r32sint` and `r32uint` can be read-write; other formats
+  are read or write within one shader. *doc*: storage textures lesson. So
+  the gather reads its sources from a second texture.
+- Storage textures cannot be multisampled, and storage bindings are not
+  allowed in the vertex stage. *doc*: MDN `createTexture`,
+  `createBindGroupLayout`.
+- Default limits: workgroup size 256 x 256 x 64, 256 invocations per
+  workgroup, 65535 workgroups per dimension, 4 storage textures and 8
+  storage buffers per stage, 16 sampled textures per stage, 4 bind groups.
+  *doc*: MDN `GPUSupportedLimits`. *tested*: both browsers report 256, 256,
+  4, 8 for the four read.
+- "Choose a workgroup size of 64 unless you have some specific reason."
+  *doc*: webgpufundamentals, compute shaders lesson. Here 8 x 8 x 1.
+- `dispatchWorkgroups` takes counts of workgroups, not of invocations.
+  *doc*: MDN.
+- `createComputePipelineAsync` is preferred: it "prevents blocking of GPU
+  operation execution on pipeline compilation". *doc*: MDN.
+- `timestampWrites` is accepted by `beginComputePass`. *doc*: MDN.
+  *tested* in both browsers.
+
+Shader language:
+- Functions must not be recursive. *doc*: WGSL spec section 5. So bounces
+  are a fixed loop over one "what does this ray see" function.
+- `textureSample`, `textureSampleBias`, `textureSampleCompare` and the
+  derivative functions (`dpdx`, `dpdy`, `fwidth`) are fragment-only and must
+  be called in uniform control flow; a violation is an error by default.
+  *doc*: WGSL spec 2.3.2; WGSL function reference. `textureSampleLevel` is
+  not in that list (it is what the scene already uses) and worked inside
+  branches. So line widths come from the ray's travel distance, never from
+  `fwidth`.
+- `&&` and `||` short-circuit. *doc*: WGSL spec 8.7.
+- An `override` constant is fixed at pipeline creation from the
+  `constants` field. *doc*: WGSL spec 7.2.2; toji.dev. Not used: the
+  strengths are uniforms, so they can be changed live.
+
+Practice:
+- Wrap set-up in error scopes; listen for `uncapturederror`; never await
+  `device.lost`. *doc*: toji.dev error handling and device loss. Already
+  done in `renderer.ts`.
+- "When in doubt, `writeBuffer()`". *doc*: toji.dev buffer uploads. Already
+  how the uniform block is sent.
+- Unused bindings of an explicit layout must still be set. *doc*: toji.dev
+  bind groups.
+
+Not confirmed from the pages (the spec fetches were cut short): the
+accuracy of `atan`, `tan`, `pow`, `exp` per backend, and whether `select`
+evaluates both operands. Nothing here depends on either.
+
+### 9.3 Mirror walls (scene.wgsl)
+
+In warped space the court is a true box: side walls at x = ±hw and
+y = ±hh, the mouth at depth 0, the back wall at depth 3F. A reflection is
+therefore a ray in a box, in closed form.
+
+1. From the wall point the primary ray meets, reflect and find the next
+   surface (another side wall, the back wall, or out through the mouth).
+2. At that point draw what is really there: the nine rings and four long
+   edges, the depth ring, the opponent's paddle with its true shape on the
+   back plane, and on the way the ball as a shaded sphere.
+3. Line width in pixels comes from the unfolded path: the mirror image of a
+   point sits where the primary ray would be after the same travel, so its
+   drawn scale is F / (F + depth of that image).
+4. Blur with distance: each line's half-width grows with the reflected
+   ray's travel, and its brightness falls by the same factor. Sharp where a
+   ring meets the wall, soft further off. No extra samples.
+5. Panels: each wall panel (the existing seams) gets its own small
+   roughness and tilt from a hash, so reflections step at the seams.
+6. A second bounce repeats 1 to 4 from the second surface, weaker by its
+   own grazing-angle term.
+7. Mirrored rings go through the same handover as real ones, or the depth
+   ring crossing a mirrored ring would blink.
+
+Switch: `Effects.mirror` (strength, 0 off) and `Effects.panels`. With both
+at 0 the shader takes the old path and the picture is pixel-identical to
+the baseline.
+
+### 9.4 Bounce light in compute (bounce.wgsl)
+
+`bounce.ts` stays, as the reference the GPU map is compared against, in the
+development build only.
+
+1. Once, at start: a compute pass writes the steady light of the neon rings
+   and edges into a static 32 x 24 x 5 texture.
+2. Each frame, pass `direct`: the light of the ball and the two paddles on a
+   16 x 12 x 5 source grid.
+3. Each frame, pass `gather`: every one of the 3,840 map texels sums the 960
+   sources through the closed-form form factor, adds the static ring light,
+   and stores the result. 3.7 million form factors a frame, worked out in
+   the shader and not stored.
+4. The scene samples the map exactly as it does now.
+5. Pipelines are created asynchronously inside an error scope. If they
+   fail, bounce light stays off; the renderer itself carries on.
+
+Done when: the GPU map matches `bounce.ts` at every standard view; all-off
+is pixel-identical to the baseline; on-minus-off traces show no steps; the
+cost is stated against the scene pass; a rally runs in Chrome and Firefox
+Nightly without falling back to classic graphics.
+
+Both ship as beta settings rows, off by default, in separate commits.
+
+### 9.5 Result (2026-12-11)
+
+Built as planned, both behind beta settings rows that start off: "mirror
+walls (test)" and "bounce light (test)" (off, low 2, medium 4, high 8).
+
+- All effects off: every standard view hashes the same as the Phase 0
+  baseline, scene and canvas.
+- The GPU light map against `bounce.ts` at the ten standard views: largest
+  difference 0.00014 against values up to 0.2, in Chrome and in Firefox
+  Nightly. That is the rounding of the 16-bit map.
+- Steadiness, same 800-frame run at new level 6 with a miss, on minus off.
+  Mirror walls add 11% to the picture's mean brightness and that share moves
+  by at most 0.0004 between frames (the picture's own largest step is
+  0.0063). Bounce light at 4 adds 18%, swings between 0.003 and 0.013 as the
+  ball travels, largest step 0.0025, on the miss.
+- Cost on the development machine at 1189 x 849, means over about 870
+  frames, readings noisy: scene 0.16 ms without mirrors and 0.41 ms with;
+  bounce 0.2 to 0.6 ms. Frame interval unchanged at 5.7 ms.
+- Firefox Nightly, windowed: a 50 second bot rally with everything on stayed
+  on WebGPU.
+- A reserved word caught on the way: `patch` cannot name a WGSL function.
+- Not done: no weak device or software adapter was measured; the looks have
+  been seen in stills and films by the author only, not judged by the owner.

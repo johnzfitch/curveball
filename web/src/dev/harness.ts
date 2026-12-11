@@ -10,7 +10,7 @@ import { createGame, step, type SimEvent, type State } from '../sim/sim';
 import { BALL_IDLE_POWER, ViewTracker, idleView, snapshot, type Snapshot, type View } from '../view';
 import { botInput, type BotMode } from './bot';
 import type { DevApi } from './hooks';
-import { MAP_FLOATS, bounceMap, wallPeak } from '../render/gpu/bounce';
+import { LAYERS, LH, LW, MAP_FLOATS, bounceMap, wallPeak } from '../render/gpu/bounce';
 import type { Effects } from '../render/gpu/effects';
 import { diff, edgeLuminance, flash, meanLuminance, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
 
@@ -274,7 +274,8 @@ export function install(api: DevApi): void {
   }
 
   /** For a standard view: the brightest wall value at a bounce strength
-   *  (linear, to compare with the bloom knee), and the CPU cost of one map. */
+   *  (linear, to compare with the bloom knee), and the CPU cost of the
+   *  reference map. */
   function bounceInfo(name: string, strength: number): { peak: number; ms: number } {
     const v = standard(name);
     const map = new Float32Array(MAP_FLOATS);
@@ -282,6 +283,39 @@ export function install(api: DevApi): void {
     const t0 = performance.now();
     for (let i = 0; i < 20; i++) bounceMap(v, map);
     return { peak: wallPeak(v, strength), ms: (performance.now() - t0) / 20 };
+  }
+
+  /** The GPU's light map for a standard view against the reference in
+   *  bounce.ts: the largest difference, and the largest value, over all texels. */
+  async function bounceCheck(name: string): Promise<{ ready: boolean; maxDiff: number; maxRef: number; worst: number[] }> {
+    const g = need();
+    const before = g.effects.bounce;
+    g.effects.bounce = 1;
+    const v = standard(name);
+    hooks.hold = true;
+    g.render(v);
+    g.effects.bounce = before;
+    const { device, lightMap, bounceReady } = g.debug();
+    const ref = new Float32Array(MAP_FLOATS);
+    bounceMap(v, ref);
+    let maxDiff = 0;
+    let maxRef = 0;
+    let worst: number[] = [];
+    for (let layer = 0; layer < LAYERS; layer++) {
+      const got = (await readFloatTexture(device, lightMap, layer)).data;
+      for (let i = 0; i < got.length; i++) {
+        if (i % 4 === 3) continue;
+        const r = ref[layer * LW * LH * 4 + i];
+        maxRef = Math.max(maxRef, r);
+        const dif = Math.abs(got[i] - r);
+        if (dif > maxDiff) {
+          maxDiff = dif;
+          worst = [layer, (i >> 2) % LW, Math.floor((i >> 2) / LW), got[i], r];
+        }
+      }
+    }
+    release();
+    return { ready: bounceReady, maxDiff, maxRef, worst };
   }
 
   // --- the bot in the real game loop -----------------------------------------
@@ -379,7 +413,7 @@ export function install(api: DevApi): void {
     return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
   }
 
-  const cb = { effects, bounceInfo, depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  const cb = { effects, bounceInfo, bounceCheck, depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);
