@@ -219,7 +219,8 @@ export class GpuRenderer implements Renderer {
     this.sceneTex?.destroy();
     for (const m of this.mips) m.destroy();
     const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING;
-    this.sceneTex = d.createTexture({ size: [w, h], format: HDR, usage });
+    // Development builds read the scene back to measure it.
+    this.sceneTex = d.createTexture({ size: [w, h], format: HDR, usage: usage | (import.meta.env.DEV ? GPUTextureUsage.COPY_SRC : 0) });
     this.mips = [];
     for (let i = 0, mw = w, mh = h; i < BLOOM_LEVELS; i++) {
       mw = Math.max(1, mw >> 1);
@@ -235,6 +236,11 @@ export class GpuRenderer implements Renderer {
     // upBinds[i] samples mip i+1 while drawing into mip i
     this.upBinds = this.mips.slice(1).map((m) => sampled(upLayout, m));
     this.bindComposite();
+  }
+
+  /** For the development harness: what it needs to read textures back. */
+  debug(): { device: GPUDevice; scene: GPUTexture | null } {
+    return { device: this.device, scene: this.sceneTex };
   }
 
   /** False once the device is lost: nothing more will be drawn. */

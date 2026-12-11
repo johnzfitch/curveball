@@ -1,7 +1,7 @@
 // What a renderer needs for one drawn frame: sim state reduced to positions,
 // interpolated between the last two ticks. Renderers never touch the sim.
 
-import type { State, Zone } from './sim/sim';
+import type { SimEvent, State, Zone } from './sim/sim';
 import type { SimConfig } from './sim/config';
 
 export interface Snapshot {
@@ -51,6 +51,9 @@ export interface View extends Snapshot {
   time: number;
 }
 
+/** How lit the ball is while it waits to be served (0 dark .. 1 full). */
+export const BALL_IDLE_POWER = 0.75;
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Blend prev -> cur. Objects that just appeared are not blended (no streak
@@ -80,3 +83,55 @@ export interface Renderer {
 
 export const STAGE_W = 350;
 export const STAGE_H = 250;
+
+/** Follows the sim's events and turns its state into Views: when the ball was
+ *  powered up, and which paddle zone flashed when. The game loop and the
+ *  development harness both build their Views here. */
+export class ViewTracker {
+  /** Tick of the serve that powered the current ball, or -1 while it waits. */
+  powerTick = -1;
+  playerFlash = { zone: null as Zone | null, tick: -100 };
+  enemyFlash = { zone: null as Zone | null, tick: -100 };
+
+  reset(): void {
+    this.powerTick = -1;
+    this.playerFlash.zone = this.enemyFlash.zone = null;
+  }
+
+  on(e: SimEvent, tick: number): void {
+    if (e.type === 'ballSpawn') this.powerTick = -1;
+    else if (e.type === 'serve' || e.type === 'playerHit') {
+      if (e.type === 'serve' && this.powerTick < 0) this.powerTick = tick;
+      this.playerFlash.zone = e.zone;
+      this.playerFlash.tick = tick;
+    } else if (e.type === 'enemyHit') {
+      this.enemyFlash.zone = e.zone;
+      this.enemyFlash.tick = tick;
+    }
+  }
+
+  /** The View `a` of the way (0..1) from the previous tick to the current one. */
+  view(s: State, prev: Snapshot, cur: Snapshot, a: number, time: number, interpolate = true): View {
+    const snap = interpolate ? blend(prev, cur, a) : cur;
+    const powerAge = this.powerTick < 0 ? -1 : s.tick - this.powerTick + a;
+    return {
+      ...snap,
+      cfg: s.cfg,
+      time,
+      ballPower: powerAge < 0 ? BALL_IDLE_POWER : Math.min(1, BALL_IDLE_POWER + (1 - BALL_IDLE_POWER) * (powerAge / 5)),
+      ballSurge: powerAge < 0 ? 0 : Math.exp(-powerAge / 5),
+      playerFlash: { zone: this.playerFlash.zone, age: s.tick - this.playerFlash.tick + a },
+      enemyFlash: { zone: this.enemyFlash.zone, age: s.tick - this.enemyFlash.tick + a },
+    };
+  }
+}
+
+/** The empty court behind the title screen. */
+export function idleView(cfg: SimConfig, time: number): View {
+  return {
+    playerX: -1000, playerY: 0, enemy: false, enemyX: 0, enemyY: 0,
+    ball: false, ballX: 0, ballY: 0, ballZ: 0, ballStopped: false,
+    cfg, time, ballPower: 0, ballSurge: 0,
+    playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 },
+  };
+}

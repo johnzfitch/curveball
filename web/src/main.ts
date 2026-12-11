@@ -4,7 +4,8 @@ import { ClassicRenderer } from './render/classic';
 import { GpuRenderer } from './render/gpu/renderer';
 import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type LevelRow } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
-import { STAGE_H, STAGE_W, blend, snapshot, type Flash, type Renderer, type Snapshot, type View } from './view';
+import type { DevHooks } from './dev/hooks';
+import { STAGE_H, STAGE_W, ViewTracker, idleView, snapshot, type Renderer, type Snapshot, type View } from './view';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -142,12 +143,7 @@ let acc = 0;
 let last = 0;
 let interpolate = true;
 let served = false;
-/** How lit the ball is while it waits to be served (0 dark .. 1 full). */
-const BALL_IDLE_POWER = 0.75;
-/** Tick of the serve that powered the current ball, or -1 while it waits. */
-let powerTick = -1;
-const playerFlash = { zone: null as Flash['zone'], tick: -100 };
-const enemyFlash = { zone: null as Flash['zone'], tick: -100 };
+const tracker = new ViewTracker();
 
 const input = new PointerInput($('touch'), () => stageRect);
 input.onGesture = () => audio.unlock();
@@ -267,8 +263,7 @@ function startGame(): void {
   prev = cur = snapshot(game);
   acc = 0;
   served = false;
-  powerTick = -1;
-  playerFlash.zone = enemyFlash.zone = null;
+  tracker.reset();
   Object.assign(shown, { score: -1, level: -1, bonus: -1, eLives: -1, pLives: -1 });
   setMode('playing');
 }
@@ -394,28 +389,19 @@ function pan(x: number): number {
 
 function handle(events: SimEvent[], s: State): void {
   for (const e of events) {
+    tracker.on(e, s.tick);
     switch (e.type) {
       case 'wall':
         audio.play(e.axis === 'x' ? 'wallBounce1' : 'wallBounce2', pan(s.ballPosX));
         break;
-      case 'ballSpawn':
-        powerTick = -1;
-        break;
       case 'serve':
         served = true;
-        if (powerTick < 0) powerTick = s.tick;
-        playerFlash.zone = e.zone;
-        playerFlash.tick = s.tick;
         audio.play('pPaddleBounce', pan(s.paddlePosX));
         break;
       case 'playerHit':
-        playerFlash.zone = e.zone;
-        playerFlash.tick = s.tick;
         audio.play('pPaddleBounce', pan(s.paddlePosX));
         break;
       case 'enemyHit':
-        enemyFlash.zone = e.zone;
-        enemyFlash.tick = s.tick;
         audio.play('ePaddleBounce', pan(s.enemyPosX) * 0.5);
         break;
       case 'miss':
@@ -433,13 +419,15 @@ function handle(events: SimEvent[], s: State): void {
 
 // --- loop -------------------------------------------------------------------
 
-const idle: Snapshot = {
-  playerX: 0, playerY: 0, enemy: false, enemyX: 0, enemyY: 0,
-  ball: false, ballX: 0, ballY: 0, ballZ: 0, ballStopped: false,
-};
+/** Set by the development harness, which only a development build loads. */
+const dev: DevHooks = { view: null, input: null, hold: false };
 
 function frame(now: number): void {
   requestAnimationFrame(frame);
+  if (dev.hold) {
+    lastFrameAt = performance.now();
+    return;
+  }
   const t = now / 1000;
   const dt = last ? Math.min(t - last, 0.25) : 0;
   last = t;
@@ -474,28 +462,18 @@ function frame(now: number): void {
       while (acc >= TICK && mode === 'playing') {
         acc -= TICK;
         prev = cur;
-        const events = step(game, { x: input.x, y: input.y, serve: input.takeServe() });
+        const events = step(game, dev.input?.(game) ?? { x: input.x, y: input.y, serve: input.takeServe() });
         cur = snapshot(game);
         handle(events, game);
       }
       updateHud(game);
     }
-    const a = mode === 'playing' ? acc / TICK : 1;
-    const snap = interpolate ? blend(prev, cur, a) : cur;
-    const powerAge = powerTick < 0 ? -1 : game.tick - powerTick + a;
-    view = {
-      ...snap,
-      cfg,
-      time: t,
-      ballPower: powerAge < 0 ? BALL_IDLE_POWER : Math.min(1, BALL_IDLE_POWER + (1 - BALL_IDLE_POWER) * (powerAge / 5)),
-      ballSurge: powerAge < 0 ? 0 : Math.exp(-powerAge / 5),
-      playerFlash: { zone: playerFlash.zone, age: game.tick - playerFlash.tick + a },
-      enemyFlash: { zone: enemyFlash.zone, age: game.tick - enemyFlash.tick + a },
-    };
+    view = tracker.view(game, prev, cur, mode === 'playing' ? acc / TICK : 1, t, interpolate);
     if (mode === 'over') view.playerX = -1000; // the original removes the paddle on Game Over
   } else {
-    view = { ...idle, playerX: -1000, cfg, time: t, ballPower: 0, ballSurge: 0, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 } };
+    view = idleView(cfg, t);
   }
+  view = dev.view?.(t) ?? view;
   lastFrameAt = performance.now();
   try {
     renderer.render(view);
@@ -522,3 +500,21 @@ setInterval(() => {
 
 setMode('title');
 requestAnimationFrame(frame);
+
+if (import.meta.env.DEV) {
+  void import('./dev/harness').then((m) =>
+    m.install({
+      hooks: dev,
+      gpu: () => gpu,
+      onGpu: () => gpu !== null && renderer === gpu,
+      start: (level, levels) => {
+        Object.assign(settings, { startLevel: level, levels, unlimitedLives: true });
+        startGame();
+      },
+      resume,
+      state: () => game,
+      mode: () => mode,
+      layout,
+    }),
+  );
+}
