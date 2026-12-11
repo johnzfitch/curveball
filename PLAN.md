@@ -880,9 +880,15 @@ Gates:
   timing on throughout (56,021 frames measured). The bot climbed from
   level 1 to level 9 and stayed there.
 - 24 sim tests pass.
+- Also checked, beyond the gates: HDR switched on and off with `?forcehdr`
+  after the split, no WebGPU errors, standard views identical afterwards;
+  the built `/beta/` bundle loaded in Chrome and in Firefox Nightly, on
+  WebGPU in both.
 
 Baseline GPU time per frame on the development machine, in milliseconds
-(mean; p95 in brackets). Bot rally unless marked.
+(mean; p95 in brackets). Bot rally unless marked. The Chrome rows are from
+headless Chrome started with `--enable-unsafe-webgpu`, which gives
+unrounded timestamps.
 
 | browser | canvas | scene | bloom | composite | total |
 | --- | --- | --- | --- | --- | --- |
@@ -897,9 +903,17 @@ Reading them:
 
 - The scene pass scales with pixel count, as a per-pixel ray cast should;
   ball speed makes no difference (level 1 and level 10 agree to 0.001 ms).
-- Frames arrive every 6.6 ms in Chrome on this display, so the whole
-  renderer uses about 1 to 4% of a frame. Firefox's worst single frame in
-  ten minutes was 2.0 ms.
+- Headless Chrome delivered a frame every 6.6 ms, so the whole renderer
+  uses about 1 to 4% of a frame. Firefox's worst single frame in ten
+  minutes was 2.0 ms.
+- Ordinary Chrome rounds timestamps: every pass read either 0 or 0.066 ms.
+  The timer keeps the zeros, and the mean then agrees with the unrounded
+  run (scene 0.032, bloom 0.030, composite 0.006). Medians and single
+  readings mean nothing there; only averages over many frames do.
+- Firefox frame pacing is unexplained and is not the GPU: the median gap
+  between frames was 5.5 ms on the title screen and 15.1 ms during the
+  rally, while GPU time stayed near 0.09 ms. Phase 5 must not read frame
+  interval as GPU load in Firefox.
 - This machine is therefore no guide to the budget: it would hide a
   hundredfold cost. Later phases must state their cost as a multiple of
   the scene pass at the same canvas size, and Phase 5 still needs a weak

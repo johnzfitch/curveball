@@ -82,8 +82,10 @@ export class PassTimer {
         const sample: Record<string, number> = {};
         this.spans.forEach((name, i) => {
           const ms = Number(t[i * 2 + 1] - t[i * 2]) / 1e6;
-          // A clock that ran backwards or did not move says nothing.
-          if (!(ms > 0)) return;
+          // A clock that ran backwards says nothing. Zero is kept: a browser
+          // that rounds its timestamps reports short passes as zero or one
+          // step, and only the mix of the two averages out to the truth.
+          if (!(ms >= 0)) return;
           sample[name] = ms;
           this.ms[name] = name in this.ms ? this.ms[name] + (ms - this.ms[name]) / 60 : ms;
         });

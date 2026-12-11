@@ -25,7 +25,8 @@ const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r);
 await send('session.new', { capabilities: {} });
 await send('session.subscribe', { events: ['log.entryAdded'] });
 const tree = await send('browsingContext.getTree', {});
-const context = tree.result.contexts[0].context;
+const context = tree.result?.contexts?.[0]?.context;
+if (!context) { console.log('no page to drive:', JSON.stringify(tree.error ?? tree)); ws.close(); ff.kill(); process.exit(1); }
 if (steps[0]?.preload) await send('script.addPreloadScript', { functionDeclaration: steps[0].preload });
 await send('browsingContext.navigate', { context, url, wait: 'complete' });
 for (const s of steps) {
