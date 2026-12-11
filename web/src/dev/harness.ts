@@ -240,14 +240,67 @@ export function install(api: DevApi): void {
     };
   }
 
-  const cb = { views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  // --- pass timings --------------------------------------------------------------
+
+  let samples: Record<string, number>[] = [];
+  let intervals: number[] = [];
+  let timingOn = false;
+  let lastRaf = 0;
+  const tickInterval = (now: number): void => {
+    if (!timingOn) return;
+    if (lastRaf) intervals.push(now - lastRaf);
+    lastRaf = now;
+    requestAnimationFrame(tickInterval);
+  };
+
+  /** Start or stop measuring. Starting clears what was gathered before. */
+  function timing(on: boolean): boolean {
+    const t = api.gpu()?.timer ?? null;
+    samples = [];
+    intervals = [];
+    lastRaf = 0;
+    if (t) {
+      t.active = on;
+      t.onSample = on ? (s) => samples.push(s) : null;
+    }
+    if (on && !timingOn) requestAnimationFrame(tickInterval);
+    timingOn = on;
+    return t !== null;
+  }
+
+  /** What has been gathered: milliseconds of GPU time per pass, and the time
+   *  between animation frames. `gpu` is false where the browser has no timestamp queries. */
+  function timingReport(): Record<string, unknown> {
+    const summary = (v: number[]) => {
+      if (v.length === 0) return null;
+      const s = [...v].sort((a, b) => a - b);
+      const r = (x: number) => Math.round(x * 1000) / 1000;
+      return { n: s.length, mean: r(s.reduce((a, b) => a + b, 0) / s.length), median: r(s[s.length >> 1]), p95: r(s[Math.floor(s.length * 0.95)]), max: r(s[s.length - 1]) };
+    };
+    const names = [...new Set(samples.flatMap((s) => Object.keys(s)))];
+    const passes = Object.fromEntries(names.map((n) => [n, summary(samples.map((s) => s[n]).filter((x) => x !== undefined))]));
+    const total = summary(samples.filter((s) => names.every((n) => n in s)).map((s) => names.reduce((a, n) => a + s[n], 0)));
+    return { gpu: api.gpu()?.timer != null, canvas: [gpuCanvas.width, gpuCanvas.height], passes, total, frameInterval: summary(intervals) };
+  }
+
+  /** The running averages, for the panel. */
+  function timingNow(): string {
+    const t = api.gpu()?.timer;
+    if (!t) return 'no timestamp queries here';
+    const parts = Object.entries(t.ms).map(([k, v]) => `${k} ${v.toFixed(2)}`);
+    const recent = intervals.slice(-60);
+    const fps = recent.length ? 1000 / (recent.reduce((a, b) => a + b, 0) / recent.length) : 0;
+    return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
+  }
+
+  const cb = { timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);
 }
 
 /** The on-page controls. Later phases add a row for each effect here. */
-function panel(cb: { views: string[]; freeze(name: string | null): void; bot(level: number, levels: Levels): void; botStop(): void }): void {
+function panel(cb: { timing(on: boolean): boolean; timingNow(): string; views: string[]; freeze(name: string | null): void; bot(level: number, levels: Levels): void; botStop(): void }): void {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:12px/1.5 monospace;color:#9fc;background:#000c;padding:6px 8px;border:1px solid #264;max-width:260px';
   const row = (label: string): HTMLDivElement => {
@@ -269,5 +322,13 @@ function panel(cb: { views: string[]; freeze(name: string | null): void; bot(lev
   const b = row('bot');
   for (const [text, level, levels] of [['1', 1, 'original'], ['10 (fastest)', 10, 'original'], ['new 12', 12, 'new']] as const) button(b, text, () => cb.bot(level, levels));
   button(b, 'stop', () => cb.botStop());
+  const t = row('gpu');
+  const readout = document.createElement('span');
+  let shown = 0;
+  button(t, 'time', () => {
+    cb.timing(true);
+    shown ||= window.setInterval(() => (readout.textContent = ' ' + cb.timingNow()), 500);
+  });
+  t.append(readout);
   document.body.append(box);
 }

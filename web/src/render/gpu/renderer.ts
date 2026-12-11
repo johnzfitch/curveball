@@ -9,6 +9,7 @@ import { Composite } from './composite';
 import { HDR, shader } from './pass';
 import postSrc from './post.wgsl?raw';
 import { ScenePass } from './scenePass';
+import { PassTimer } from './timing';
 import { UNIFORM_FLOATS, packView } from './uniforms';
 
 export class GpuRenderer implements Renderer {
@@ -23,6 +24,8 @@ export class GpuRenderer implements Renderer {
   private sceneTex: GPUTexture | null = null;
   private scale = 1;
   private ok = true;
+  /** GPU time per pass. Null where the browser does not offer timestamp queries. */
+  timer: PassTimer | null = null;
 
   private constructor(
     private canvas: HTMLCanvasElement,
@@ -39,7 +42,10 @@ export class GpuRenderer implements Renderer {
       if (!navigator.gpu) return null;
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) return null;
-      const device = await adapter.requestDevice();
+      // Timestamp queries measure each pass; without them only frame intervals are known.
+      const device = await (adapter.features.has('timestamp-query')
+        ? adapter.requestDevice({ requiredFeatures: ['timestamp-query'] }).catch(() => adapter.requestDevice())
+        : adapter.requestDevice());
       const context = canvas.getContext('webgpu');
       if (!context) return null;
       const format = navigator.gpu.getPreferredCanvasFormat();
@@ -81,6 +87,7 @@ export class GpuRenderer implements Renderer {
     this.bloom = new Bloom(d, post, sampler);
     // The canvas format is not an -srgb one, so the shader encodes.
     this.composite = new Composite(d, post, sampler, this.format);
+    this.timer = PassTimer.create(d, ['scene', 'bloom', 'composite']);
   }
 
   /** Whether this display and browser can show brighter-than-white output. */
@@ -151,10 +158,13 @@ export class GpuRenderer implements Renderer {
     packView(this.uniforms, v, this.canvas.width, this.canvas.height, this.scale);
     d.queue.writeBuffer(this.uniformBuf, 0, this.uniforms);
 
+    const t = this.timer?.frame() ? this.timer : null;
     const enc = d.createCommandEncoder();
-    this.scenePass.draw(enc, this.sceneTex.createView());
-    this.bloom.draw(enc);
-    this.composite.draw(enc, this.context.getCurrentTexture().createView());
+    this.scenePass.draw(enc, this.sceneTex.createView(), t?.whole('scene'));
+    this.bloom.draw(enc, t?.start('bloom'), t?.end('bloom'));
+    this.composite.draw(enc, this.context.getCurrentTexture().createView(), t?.whole('composite'));
+    t?.resolve(enc);
     d.queue.submit([enc.finish()]);
+    t?.submitted();
   }
 }

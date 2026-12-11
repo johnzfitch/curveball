@@ -1,0 +1,33 @@
+# Visual tools
+
+Scripts that drive a real browser against the development server
+(`npm run dev`), for screenshots, measurements and films of the WebGPU
+renderer. They talk to the development harness in `src/dev/harness.ts`,
+which a development build puts on `window.__cb`.
+
+- `shot.mjs`: headless Chrome through a list of steps (run script, wait,
+  screenshot, save a capture).
+- `ffx.mjs`: the same for Firefox Nightly, in a window, with a throwaway
+  profile.
+- `film.mjs`: a bot rally rendered one sim step at a time and joined into
+  a film with ffmpeg, so a slow experimental effect still plays at true
+  speed.
+
+Useful harness calls:
+
+| call | what it does |
+| --- | --- |
+| `__cb.views` | names of the standard views |
+| `__cb.freeze(name)` | show a standard view in place of the game; `null` to stop |
+| `__cb.fingerprint(w, h)` | hashes of every standard view at a fixed size: equal hashes mean pixel-identical output |
+| `__cb.capture(key, view, w, h)` | render a view and keep its pixels under `key` |
+| `__cb.compare(a, b, rect)` | how two captures differ, on the canvas (8-bit steps) and in the scene texture (linear light) |
+| `__cb.png(key)` | a capture as a PNG data URL |
+| `__cb.bot(level, levels)` | let the bot play real games; `__cb.botStop()` |
+| `__cb.timing(true)` then `__cb.timingReport()` | GPU milliseconds per pass, and the time between frames |
+| `__cb.status()` | renderer in use, device alive, mode, level |
+
+Opening the page with `?harness` adds a small panel with the same controls.
+
+Write output outside the repository. Browser paths come from `CHROME`,
+`FIREFOX` and `FFMPEG` when the defaults do not fit.

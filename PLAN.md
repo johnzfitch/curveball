@@ -849,6 +849,69 @@ Done when:
 - baseline numbers are written here (without naming the hardware: this
   repository is public).
 
+#### Phase 0 result (2026-12-10): done
+
+What exists now:
+
+- `web/src/render/gpu/`: `renderer.ts` owns the device, the canvas and the
+  order of the passes; `scenePass.ts`, `bloom.ts`, `composite.ts` are the
+  passes; `uniforms.ts` packs a View into the shared uniform block;
+  `pass.ts` holds what full-screen passes share; `common.wgsl` goes in
+  front of every shader; `timing.ts` measures.
+- `web/src/view.ts`: `ViewTracker` builds Views from sim events, for the
+  game loop and the harness alike, so a harness frame is a frame the game
+  can show.
+- `web/src/dev/`: the harness (`window.__cb`, and a panel with `?harness`),
+  the bot, pixel read-back. `web/tools/visual/`: `shot.mjs`, `ffx.mjs`,
+  `film.mjs`, with a README listing the harness calls.
+- Timing costs nothing until something switches it on. The feature is
+  requested on every device that offers it, so the browsers are exercised
+  the way Phase 5 will need.
+
+Gates:
+
+- Pixel-identical: all nine standard views, hashed in the HDR scene texture
+  and on the canvas, at 1400x1000 and 700x500, match before and after the
+  split, and again with timing in.
+- The production bundle has no harness code (searched for the harness
+  marker, `__cb` and the harness function names: none).
+- Firefox Nightly, in a window: ten minutes of bot rally through the real
+  game loop, 18,005 ticks in 600 s, still on WebGPU with the device alive,
+  timing on throughout (56,021 frames measured). The bot climbed from
+  level 1 to level 9 and stayed there.
+- 24 sim tests pass.
+
+Baseline GPU time per frame on the development machine, in milliseconds
+(mean; p95 in brackets). Bot rally unless marked.
+
+| browser | canvas | scene | bloom | composite | total |
+| --- | --- | --- | --- | --- | --- |
+| Chrome | 1400x1000, title | 0.020 | 0.034 | 0.008 | 0.062 (0.065) |
+| Chrome | 1400x1000 | 0.039 | 0.033 | 0.008 | 0.080 (0.084) |
+| Chrome | 2016x1440 | 0.075 | 0.042 | 0.014 | 0.130 (0.137) |
+| Chrome | 3024x2160 | 0.158 | 0.062 | 0.031 | 0.252 (0.262) |
+| Firefox Nightly | 1281x915, title | 0.023 | 0.041 | 0.013 | 0.077 (0.084) |
+| Firefox Nightly | 1281x915 | 0.038 | 0.041 | 0.013 | 0.091 (0.097) |
+
+Reading them:
+
+- The scene pass scales with pixel count, as a per-pixel ray cast should;
+  ball speed makes no difference (level 1 and level 10 agree to 0.001 ms).
+- Frames arrive every 6.6 ms in Chrome on this display, so the whole
+  renderer uses about 1 to 4% of a frame. Firefox's worst single frame in
+  ten minutes was 2.0 ms.
+- This machine is therefore no guide to the budget: it would hide a
+  hundredfold cost. Later phases must state their cost as a multiple of
+  the scene pass at the same canvas size, and Phase 5 still needs a weak
+  device or the software adapter to set tiers.
+- The owner's own play size is not known; these three sizes bracket a
+  window, a 1440p screen and a 4K screen.
+
+Left for the phases that need them: the effect switches (the panel has the
+place for them, nothing to switch yet), light-map read-back (the float
+read-back takes any `rgba16float` texture and layer), and the ball's
+velocity and curve in `View`.
+
 ### Phase 1: look tests for bounce light and dust (size: small)
 
 Both of the owner's favourites get their kill test first, before any compute
