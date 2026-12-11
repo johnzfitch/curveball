@@ -1,18 +1,9 @@
 // Bloom (dual filter: 13-tap downsample, tent upsample) and the final
 // composite: tone map, vignette, a touch of chromatic aberration, dither.
+// common.wgsl comes first, for the full-screen vertex stage.
 
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var samp: sampler;
-
-struct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
-
-@vertex fn vs(@builtin(vertex_index) i: u32) -> VOut {
-  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
-  var o: VOut;
-  o.pos = vec4f(p * 2.0 - 1.0, 0.0, 1.0);
-  o.uv = vec2f(p.x, 1.0 - p.y);
-  return o;
-}
 
 fn tap(uv: vec2f) -> vec3f { return textureSampleLevel(src, samp, uv, 0.0).rgb; }
 

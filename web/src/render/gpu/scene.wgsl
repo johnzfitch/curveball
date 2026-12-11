@@ -5,15 +5,13 @@
 // parameter t is drawn at scale s = 1 / (1 + t), so placing an object of sim
 // depth z at  t = 1 / scale(z) - 1  puts it exactly where the original's
 // arctangent projection did, while walls stay flat planes that can be lit.
+//
+// common.wgsl comes first: the projection, the constants of the three spaces
+// and the full-screen vertex stage.
 
 struct U { v: array<vec4f, 10> };
 @group(0) @binding(0) var<uniform> u: U;
 
-const PI = 3.14159265358979;
-const VAR_A = 31.066017;
-const DEPTH = 75.0;
-const F = 300.0;        // eye distance, only shapes reflections
-const KZ = 4.0;         // depth stretch of the space lighting is computed in
 const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
 const BEND = 7.0;     // how far the rim bends the view, stage units
 
@@ -22,19 +20,6 @@ const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
 const CYAN = vec3f(0.47, 1.0, 0.99);
 const BLUE = vec3f(0.12, 0.25, 1.0);
 const RED = vec3f(1.0, 0.1, 0.08);
-
-struct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
-
-@vertex fn vs(@builtin(vertex_index) i: u32) -> VOut {
-  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
-  var o: VOut;
-  o.pos = vec4f(p * 2.0 - 1.0, 0.0, 1.0);
-  o.uv = vec2f(p.x, 1.0 - p.y);
-  return o;
-}
-
-fn scaleOf(z: f32) -> f32 { return 1.0 - atan(z / VAR_A) * 2.0 / PI; }
-fn depthOf(s: f32) -> f32 { return VAR_A * tan((1.0 - clamp(s, 0.2, 1.0)) * PI * 0.5); }
 
 fn sdRoundRect(p: vec2f, half: vec2f, r: f32) -> f32 {
   let q = abs(p) - half + vec2f(r);
