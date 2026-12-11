@@ -10,7 +10,7 @@ import { createGame, step, type SimEvent, type State } from '../sim/sim';
 import { BALL_IDLE_POWER, ViewTracker, idleView, snapshot, type Snapshot, type View } from '../view';
 import { botInput, type BotMode } from './bot';
 import type { DevApi } from './hooks';
-import { diff, flash, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
+import { diff, flash, meanLuminance, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
 
 type Levels = 'original' | 'new';
 
@@ -214,6 +214,51 @@ export function install(api: DevApi): void {
     return toPng(f);
   }
 
+  /** The picture's mean luminance on every frame of a bot rally, with what
+   *  happened on each tick: how the whole screen's brightness moves in time.
+   *  `quiet` removes the hit flashes and the serve surge, to see what is left. */
+  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean } = {}): { luma: number[]; events: Record<number, string>; z: number[] } {
+    const g = need();
+    const run = new Run(o.level ?? 1, o.levels ?? 'original');
+    run.until((_, s) => s.ball !== null);
+    const sub = o.sub ?? 2;
+    const w = o.w ?? 700;
+    const h = o.h ?? 500;
+    hooks.hold = true;
+    g.resize(w, h, w / 350);
+    const luma: number[] = [];
+    const z: number[] = [];
+    const events: Record<number, string> = {};
+    for (let t = 0; t < (o.ticks ?? 300); t++) {
+      const ev = run.tick().filter((e) => e.type === 'serve' || e.type === 'playerHit' || e.type === 'enemyHit' || e.type === 'miss' || e.type === 'wall');
+      if (ev.length) events[luma.length] = ev.map((e) => e.type).join('+');
+      for (let k = 0; k < sub; k++) {
+        let v = run.view(k / sub);
+        if (o.quiet) v = { ...v, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, ballSurge: 0 };
+        g.render(v);
+        luma.push(meanLuminance(readCanvas(gpuCanvas)));
+        z.push(v.ballZ);
+      }
+    }
+    release();
+    return { luma, events, z };
+  }
+
+  /** Mean luminance of a standard view with the ball moved through depths
+   *  `from`..`to`: shows any bump as the depth ring crosses a fixed ring. */
+  function depthScan(name: string, from: number, to: number, step: number, w = 700, h = 500): number[] {
+    const g = need();
+    hooks.hold = true;
+    g.resize(w, h, w / 350);
+    const out: number[] = [];
+    for (let z = from; z <= to + 1e-9; z += step) {
+      g.render({ ...standard(name), ballZ: z });
+      out.push(meanLuminance(readCanvas(gpuCanvas)));
+    }
+    release();
+    return out;
+  }
+
   // --- the bot in the real game loop -----------------------------------------
 
   let botTimer = 0;
@@ -309,7 +354,7 @@ export function install(api: DevApi): void {
     return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
   }
 
-  const cb = { flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  const cb = { depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);

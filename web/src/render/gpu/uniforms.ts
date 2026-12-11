@@ -16,11 +16,19 @@ const ZONES: Zone[] = ['UR', 'UL', 'BL', 'BR', 'C'];
  *  readable. A centre hit lights the whole paddle. */
 const OTHER_ZONES = 0.18;
 
+/** Ticks a flash takes to reach full strength. */
+const FLASH_SWELL_TICKS = 2;
+
 /** Flash strength 0..1 for a zone, interpolated between the original's frames. */
 function flashAmount(f: Flash, zone: Zone): number {
   if (!f.zone || f.age < 0 || f.age >= 9) return 0;
   const i = Math.floor(f.age);
-  const at = (table: number[]) => (table[i] + (table[i + 1] - table[i]) * (f.age - i) - 90) / 166;
+  // The original's flash is at full strength on its first frame. Here it
+  // swells over the first two ticks (a fifteenth of a second) instead: an
+  // instant jump in brightness, repeated every rally, reads as a strobe.
+  const swell = Math.min(1, f.age / FLASH_SWELL_TICKS);
+  const attack = swell * swell * (3 - 2 * swell);
+  const at = (table: number[]) => (attack * (table[i] + (table[i + 1] - table[i]) * (f.age - i) - 90)) / 166;
   if (f.zone === 'C' || f.zone === zone) return at(HIT_ALPHA);
   return at(OTHER_ALPHA) * OTHER_ZONES;
 }

@@ -119,7 +119,8 @@ export class ViewTracker {
       cfg: s.cfg,
       time,
       ballPower: powerAge < 0 ? BALL_IDLE_POWER : Math.min(1, BALL_IDLE_POWER + (1 - BALL_IDLE_POWER) * (powerAge / 5)),
-      ballSurge: powerAge < 0 ? 0 : Math.exp(-powerAge / 5),
+      // the surge swells over two ticks, as the paddle flash does, then dies away
+      ballSurge: powerAge < 0 ? 0 : Math.min(1, powerAge / 2) * Math.exp(-powerAge / 5),
       playerFlash: { zone: this.playerFlash.zone, age: s.tick - this.playerFlash.tick + a },
       enemyFlash: { zone: this.enemyFlash.zone, age: s.tick - this.enemyFlash.tick + a },
     };

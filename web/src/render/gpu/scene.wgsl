@@ -22,6 +22,7 @@ const FLASH_FACE = 0.42;    // white added to the struck part of the paddle
 const FLASH_HALO = 0.45;    // extra glow just outside the paddle's edge
 const FLASH_WALLS = 0.6;    // extra paddle light on the walls (base 1.2)
 const FLASH_MIRROR = 0.2;   // extra paddle reflection in the walls (base 0.22)
+const HANDOVER_SHAPE = 0.65;   // tuned so the handover is even after tone mapping
 const SURGE_WALLS = 0.15;   // share of the serve surge that reaches the walls
 
 const GREEN = vec3f(0.0, 1.0, 0.4);
@@ -75,6 +76,18 @@ fn over(bg: vec3f, g: Glass) -> vec3f {
   return bg * (1.0 - g.alpha) + g.tint * g.alpha * 0.45 + g.emit;
 }
 
+// The ball's depth ring sweeps past the fixed rings. Drawn on top of one, the
+// two lines add up past the bloom threshold for the single frame they meet:
+// a ring-sized blink, and a strobe once the ball is fast. So a fixed ring
+// dims as the depth ring nears it and comes back as it leaves. `dz` is the
+// depth between them. The weights of neighbouring rings always sum to one,
+// so exactly one ring's worth of light is handed over wherever the ball is,
+// and the picture's brightness does not ripple as the ball travels.
+fn handover(dz: f32, ballOn: f32) -> f32 {
+  let c = cos(min(abs(dz) / (DEPTH / 8.0), 1.0) * PI * 0.5);
+  return step(0.5, ballOn) * pow(c * c, HANDOVER_SHAPE);
+}
+
 fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.w, c))); }
 
 // Everything behind the player's paddle.
@@ -111,7 +124,11 @@ fn scene(rel: vec2f) -> vec3f {
   if (ax > hw || ay > hh) {
     // Outside the tunnel mouth: just the glow of the front ring.
     let d = length(max(vec2f(ax - hw, ay - hh), vec2f(0.0))) * scale;
-    col = GREEN * neon(d, lw) * 1.5;
+    col = GREEN * neon(d, lw) * 1.5 * (1.0 - handover(bz, ballOn));
+    if (ballOn > 0.5) {
+      // the outer half of the depth ring's glow, when the ball is at the mouth
+      col += CYAN * neon(d + (1.0 - bS) * hh * scale, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
+    }
   } else {
     let tx = hw / max(ax, 1e-4) - 1.0;
     let ty = hh / max(ay, 1e-4) - 1.0;
@@ -205,12 +222,14 @@ fn scene(rel: vec2f) -> vec3f {
       let d = min(hw * 0.25 - ax, hh * 0.25 - ay) * scale;
       col += ringColour(8.0) * neon(d, lw) * 1.2;
     } else {
+      var rings = vec3f(0.0);
       for (var k = 0; k < 9; k++) {
         let sk = scaleOf(f32(k) * DEPTH / 8.0);
         let d = abs(s - sk) * half * scale;
-        col += ringColour(f32(k)) * neon(d, lw) * 1.5;
+        rings += ringColour(f32(k)) * neon(d, lw) * 1.5 * (1.0 - handover(bz - f32(k) * DEPTH / 8.0, ballOn));
       }
-      col += ringColour(z / DEPTH * 8.0) * neon(cornerD, lw) * 1.5;
+      rings += ringColour(z / DEPTH * 8.0) * neon(cornerD, lw) * 1.5;
+      col += rings;
       if (ballOn > 0.5) {
         let d = abs(s - bS) * half * scale;
         col += CYAN * neon(d, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);

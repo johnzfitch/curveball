@@ -130,3 +130,10 @@ export function flash(a: Pixels<ArrayLike<number>>, b: Pixels<ArrayLike<number>>
   }
   return { area: area / n, mean: sum / n, from: la / n, to: lb / n };
 }
+
+/** Mean relative luminance of a canvas picture, 0..1. */
+export function meanLuminance(a: Pixels<ArrayLike<number>>): number {
+  let sum = 0;
+  for (let i = 0; i < a.w * a.h * 4; i += 4) sum += 0.2126 * LIN[a.data[i]] + 0.7152 * LIN[a.data[i + 1]] + 0.0722 * LIN[a.data[i + 2]];
+  return sum / (a.w * a.h);
+}

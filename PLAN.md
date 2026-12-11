@@ -715,6 +715,48 @@ the published thresholds, not a certificate of safety. Rule for section
 8: no effect may add a change that covers the walls on a hit; check with
 `__cb.flashes()`.
 
+### Strobe in fast rallies: the cause was in time, not brightness (2026-12-10)
+
+Dimming the flash (above) did not cure it: the owner still saw a
+split-second flash, worse as the ball got faster. Stills cannot show
+that, so the harness gained `__cb.trace()`: the picture's mean luminance
+on every frame of a bot rally. At original level 10 it showed three
+things, all one frame long:
+
+1. The depth ring (the light-blue ring at the ball's depth) drawn on top
+   of a fixed ring adds up past the bloom threshold. At the tunnel mouth,
+   where the ball is on every hit, the whole picture changed by 6 to 13%
+   for one frame; the same happened at each ring the ball crossed.
+2. The hit flash went from nothing to full in one frame.
+3. The serve surge did the same: +27% in one frame.
+
+Fixes, all in the default look:
+
+- Fixed rings hand over to the depth ring: each dims as the depth ring
+  nears it and returns as it leaves (`handover` in `scene.wgsl`). The
+  weights of neighbouring rings sum to one, shaped (`HANDOVER_SHAPE`) so
+  the total is even after tone mapping. `__cb.depthScan()` measures the
+  ripple left as the ball moves: 0.36% rms, 0.85% at most.
+- The depth ring's outer glow is drawn outside the tunnel mouth too, so it
+  is not cut in half when the ball reaches the paddle.
+- The flash and the serve surge swell over two ticks (67 ms) before they
+  fade (`FLASH_SWELL_TICKS` in `uniforms.ts`, `ViewTracker`).
+
+Level 10 rally, 240 frames, change in whole-picture luminance from one
+frame to the next:
+
+| | before | after |
+| --- | --- | --- |
+| largest step | 26.6% | 9.0% (the serve, spread over three frames) |
+| largest step, flashes removed | 7.3% | 3.1% |
+| largest reversal (up then down in successive frames) | 26.4% | 5.8% |
+| mean reversal | 2.56% | 0.95% |
+
+Lesson: judge anything that moves by a per-frame trace, not by stills.
+Any brightness that varies with ball depth on the scale of the ring
+spacing becomes flicker at speed. Section 8 effects must pass
+`__cb.trace()` and `__cb.depthScan()` as well as `__cb.flashes()`.
+
 ## 8. WebGPU showcase: bounce light, dust, stillness, self-tuning (planned 2026-12-10)
 
 Four effects the owner chose on 2026-12-10, to be built in phases on `beta`:
