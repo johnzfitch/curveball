@@ -369,7 +369,7 @@ const DUST_PRESETS = [
   // fine warm specks, many of them, as in a shaft of evening sun
   { dust: 0.42, dustAmount: 150, dustCarry: 0.8, dustReach: 80, dustShape: 0, dustColor: 1, dustSize: 0.7 },
   // finer still and colourless: a haze
-  { dust: 0.3, dustAmount: 200, dustCarry: 0.8, dustReach: 80, dustShape: 0, dustColor: 2, dustSize: 0.6 },
+  { dust: 0.3, dustAmount: 200, dustCarry: 0.8, dustReach: 125, dustShape: 0, dustColor: 2, dustSize: 0.6 },
   // out-of-focus discs, each its own soft colour
   { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 3, dustSize: 1 },
   { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 1, dustSize: 1 },
