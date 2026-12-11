@@ -7,6 +7,8 @@ import type { Renderer, View } from '../../view';
 import { Bloom } from './bloom';
 import { LAYERS, LH, LW, MAP_FLOATS, bounceMap, toHalf } from './bounce';
 import { Composite } from './composite';
+import { Dust } from './dust';
+import { DustPass } from './dustPass';
 import { type Effects, NO_EFFECTS, packEffects } from './effects';
 import { HDR, shader } from './pass';
 import postSrc from './post.wgsl?raw';
@@ -26,6 +28,8 @@ export class GpuRenderer implements Renderer {
   /** Optional effects and their strengths; all off unless something sets them. */
   effects: Effects = { ...NO_EFFECTS };
   private lightMap!: GPUTexture;
+  readonly dust = new Dust();
+  private dustPass!: DustPass;
   private mapFloats = new Float32Array(MAP_FLOATS);
   private mapHalf = new Uint16Array(MAP_FLOATS);
   /** Milliseconds the last bounce map took to work out on the CPU. */
@@ -94,6 +98,7 @@ export class GpuRenderer implements Renderer {
     this.uniformBuf = d.createBuffer({ size: this.uniforms.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.lightMap = d.createTexture({ size: [LW, LH, LAYERS], format: HDR, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     this.scenePass = new ScenePass(d, this.uniformBuf, this.lightMap, sampler);
+    this.dustPass = new DustPass(d, this.uniformBuf);
     this.bloom = new Bloom(d, post, sampler);
     // The canvas format is not an -srgb one, so the shader encodes.
     this.composite = new Composite(d, post, sampler, this.format);
@@ -178,7 +183,9 @@ export class GpuRenderer implements Renderer {
 
     const t = this.timer?.frame() ? this.timer : null;
     const enc = d.createCommandEncoder();
-    this.scenePass.draw(enc, this.sceneTex.createView(), t?.whole('scene'));
+    const sceneView = this.sceneTex.createView();
+    this.scenePass.draw(enc, sceneView, t?.whole('scene'));
+    if (this.effects.dust > 0) this.dustPass.draw(enc, sceneView, this.dust.out, this.dust.update(v, this.effects));
     this.bloom.draw(enc, t?.start('bloom'), t?.end('bloom'));
     this.composite.draw(enc, this.context.getCurrentTexture().createView(), t?.whole('composite'));
     t?.resolve(enc);

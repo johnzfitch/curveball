@@ -38,7 +38,7 @@ interface Settings {
   sound: boolean;
   classic: boolean;
   hdr: boolean;
-  /** Look test, beta only: dust in the ball's light. 0 off, 1 light, 2 heavy. */
+  /** Look test, beta only: dust in the ball's light. 0 off, 1 faint, 2 more. */
   dust: number;
 }
 /** The beta build is served from /beta/ beside the stable one at the root. */
@@ -360,12 +360,12 @@ if (typeof matchMedia === 'function') {
   });
 }
 // Dust look test. While the row is on, the address can override the preset
-// to try other values: ?dust=1.5&dustrange=14&dustdensity=0.5&duststretch=2
-const DUST_NAMES = ['off', 'light', 'heavy'];
+// to try other values: ?dust=0.3&dustamount=36&dustcarry=0.8&dustreach=60
+const DUST_NAMES = ['off', 'faint', 'more'];
 const DUST_PRESETS = [
-  { dust: 0, dustRange: 14, dustDensity: 0.5, dustStretch: 1 },
-  { dust: 1.2, dustRange: 14, dustDensity: 0.5, dustStretch: 1 },
-  { dust: 2, dustRange: 16, dustDensity: 0.8, dustStretch: 1.5 },
+  { dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60 },
+  { dust: 0.2, dustAmount: 36, dustCarry: 0.8, dustReach: 60 },
+  { dust: 0.35, dustAmount: 60, dustCarry: 0.8, dustReach: 70 },
 ];
 function applyDust(): void {
   if (!gpu) return;
@@ -375,9 +375,9 @@ function applyDust(): void {
   const q = new URLSearchParams(location.search);
   const num = (k: string): number | null => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : null);
   gpu.effects.dust = num('dust') ?? gpu.effects.dust;
-  gpu.effects.dustRange = num('dustrange') ?? gpu.effects.dustRange;
-  gpu.effects.dustDensity = num('dustdensity') ?? gpu.effects.dustDensity;
-  gpu.effects.dustStretch = num('duststretch') ?? gpu.effects.dustStretch;
+  gpu.effects.dustAmount = num('dustamount') ?? gpu.effects.dustAmount;
+  gpu.effects.dustCarry = num('dustcarry') ?? gpu.effects.dustCarry;
+  gpu.effects.dustReach = num('dustreach') ?? gpu.effects.dustReach;
 }
 $('set-dust').addEventListener('click', () => {
   settings.dust = (settings.dust + 1) % DUST_NAMES.length;

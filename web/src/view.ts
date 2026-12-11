@@ -52,6 +52,14 @@ export interface View extends Snapshot {
   ballFade: number;
   /** 0..1: how far a missed ball has turned to its stopped colour. */
   ballStop: number;
+  /** Sim time in ticks, with the fraction of the tick being drawn. */
+  simTime: number;
+  /** The ball's velocity, stage units and depth units per tick. */
+  ballVel: [number, number, number];
+  /** How many times the ball has struck something (serve, paddle, wall),
+   *  and how hard the last one was (1 a paddle, less for a wall). */
+  impacts: number;
+  impactPower: number;
   /** Seconds since start, for renderers that animate. */
   time: number;
 }
@@ -106,6 +114,8 @@ export class ViewTracker {
   spawnTick = -100;
   /** Tick of the miss that stopped the current ball, or -1. */
   missTick = -1;
+  impacts = 0;
+  impactPower = 0;
   playerFlash = { zone: null as Zone | null, tick: -100 };
   enemyFlash = { zone: null as Zone | null, tick: -100 };
 
@@ -113,10 +123,15 @@ export class ViewTracker {
     this.powerTick = -1;
     this.spawnTick = -100;
     this.missTick = -1;
+    this.impacts = 0;
     this.playerFlash.zone = this.enemyFlash.zone = null;
   }
 
   on(e: SimEvent, tick: number): void {
+    if (e.type === 'serve' || e.type === 'playerHit' || e.type === 'enemyHit' || e.type === 'wall') {
+      this.impacts++;
+      this.impactPower = e.type === 'wall' ? 0.35 : 1;
+    }
     if (e.type === 'ballSpawn') {
       this.powerTick = -1;
       this.spawnTick = tick;
@@ -144,6 +159,10 @@ export class ViewTracker {
       ...snap,
       cfg: s.cfg,
       time,
+      simTime: now,
+      ballVel: s.ball ? [s.ball.speedX, -s.ball.speedY, s.ball.speedZ] : [0, 0, 0],
+      impacts: this.impacts,
+      impactPower: this.impactPower,
       ballFade: snap.ball ? fadeIn * fadeOut : 0,
       ballStop: missAge < 0 ? 0 : ease(missAge / STOP_TICKS),
       ballPower: powerAge < 0 ? BALL_IDLE_POWER : Math.min(1, BALL_IDLE_POWER + (1 - BALL_IDLE_POWER) * (powerAge / 5)),
@@ -160,7 +179,7 @@ export function idleView(cfg: SimConfig, time: number): View {
   return {
     playerX: -1000, playerY: 0, enemy: false, enemyX: 0, enemyY: 0,
     ball: false, ballX: 0, ballY: 0, ballZ: 0, ballStopped: false,
-    cfg, time, ballPower: 0, ballSurge: 0, ballFade: 0, ballStop: 0,
+    cfg, time, ballPower: 0, ballSurge: 0, ballFade: 0, ballStop: 0, simTime: 0, ballVel: [0, 0, 0], impacts: 0, impactPower: 0,
     playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 },
   };
 }

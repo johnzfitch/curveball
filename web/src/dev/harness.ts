@@ -220,7 +220,7 @@ export function install(api: DevApi): void {
    *  happened on each tick: how the whole screen's brightness moves in time.
    *  `quiet` removes the hit flashes and the serve surge, to see what is left.
    *  From tick `dodgeFrom` to `dodgeTo` the bot gets out of the way, to trace a miss. */
-  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean; dodgeFrom?: number; dodgeTo?: number } = {}): { luma: number[]; edge: number[]; events: Record<number, string>; z: number[] } {
+  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean; dodgeFrom?: number; dodgeTo?: number } = {}): { luma: number[]; edge: number[]; events: Record<number, string>; z: number[]; motes: number[] } {
     const g = need();
     const run = new Run(o.level ?? 1, o.levels ?? 'original');
     run.until((_, s) => s.ball !== null);
@@ -231,6 +231,7 @@ export function install(api: DevApi): void {
     g.resize(w, h, w / 350);
     const luma: number[] = [];
     const edge: number[] = [];
+    const motes: number[] = [];
     const z: number[] = [];
     const events: Record<number, string> = {};
     for (let t = 0; t < (o.ticks ?? 300); t++) {
@@ -245,10 +246,11 @@ export function install(api: DevApi): void {
         luma.push(meanLuminance(px));
         edge.push(edgeLuminance(px));
         z.push(v.ballZ);
+        motes.push(g.dust.lit);
       }
     }
     release();
-    return { luma, edge, events, z };
+    return { luma, edge, events, z, motes };
   }
 
   /** Mean luminance of a standard view with the ball moved through depths

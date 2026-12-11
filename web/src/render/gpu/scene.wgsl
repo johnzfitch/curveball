@@ -45,52 +45,6 @@ fn neon(d: f32, halfWidth: f32) -> f32 {
   return core + 0.12 * exp(-d / (halfWidth * 2.0 + 1.0));
 }
 
-fn hash3(p: vec3f) -> vec3f {
-  var q = fract(p * vec3f(0.1031, 0.1030, 0.0973));
-  q += dot(q, q.yxz + 33.33);
-  return fract((q.xxy + q.yxx) * q.zyx);
-}
-
-// Dust: motes that never move, on a jittered grid, seen only while the ball
-// is near enough to light them. Look test: no simulation behind it.
-// Returns how much of the ball's colour to add at this pixel.
-const DUST_DZ = 2.5;     // depth of one layer of motes, sim units
-const DUST_CELL = 14.0;  // grid pitch across the court, stage units
-const DUST_SIZE = 0.3;   // a mote's radius, stage units
-fn dust(rel: vec2f, scale: f32, hw: f32, hh: f32, bRel: vec2f, bz: f32) -> f32 {
-  let reach = u.v[10].z;                 // lit distance across the court, sim depth units
-  let deep = reach * u.v[11].x;          // and along it
-  let k0 = i32(floor((bz - deep) / DUST_DZ));
-  var sum = 0.0;
-  for (var i = 0; i < 26; i++) {
-    let k = k0 + i;
-    let cellZ = f32(k) * DUST_DZ;
-    if (cellZ > bz + deep) { break; }
-    // a first guess at the layer's scale finds the cell; the mote's own depth refines it
-    let s0 = scaleOf(cellZ + 0.5 * DUST_DZ);
-    let cell = floor(rel / s0 / DUST_CELL);
-    let h = hash3(vec3f(cell, f32(k)));
-    let g = hash3(vec3f(cell.yx + 17.0, f32(k) + 5.0));
-    if (g.x > u.v[10].w) { continue; }
-    let zk = cellZ + (0.15 + 0.7 * h.z) * DUST_DZ;
-    if (zk < 1.0 || zk > DEPTH - 1.0) { continue; }
-    let s = scaleOf(zk);
-    let c = (cell + 0.2 + 0.6 * h.xy) * DUST_CELL;
-    if (abs(c.x) > hw - 2.0 || abs(c.y) > hh - 2.0) { continue; }
-    let dpx = length(rel - c * s) * scale;
-    // never thinner than a pixel and a half, and dimmer to make up for it
-    let want = DUST_SIZE * s * scale * (0.6 + 0.8 * g.y);
-    let r = max(want, 0.9);
-    let across = (c - bRel) / (reach * KZ);
-    let along = (zk - bz) / deep;
-    let q = dot(across, across) + along * along;
-    if (q >= 1.0) { continue; }
-    let lit = (1.0 - q) * (1.0 - q);
-    sum += exp(-dpx * dpx / (r * r)) * (want * want) / (r * r) * lit;
-  }
-  return sum;
-}
-
 fn ringColour(k: f32) -> vec3f { return mix(GREEN, GREEN_FAR, clamp(k / 8.0, 0.0, 1.0)); }
 
 struct Glass { tint: vec3f, alpha: f32, emit: vec3f };
@@ -309,11 +263,6 @@ fn scene(rel: vec2f) -> vec3f {
   if (eOn > 0.5) {
     let g = paddle((rel - eRel * 0.25) / 0.25, scale * 0.25, RED, u.v[7], u.v[8].x);
     col = over(col, g);
-  }
-
-  // --- dust in the ball's light: its steady power, never the serve surge ---
-  if (u.v[10].y > 0.0 && ballOn > 0.0) {
-    col += ballCol * (u.v[10].y * power * ballOn * dust(rel, scale, hw, hh, bRel, bz));
   }
 
   // --- ball ---

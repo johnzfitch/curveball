@@ -1181,6 +1181,44 @@ What was built:
 Not done in Phase 1: dust fading out with ball speed (the stated fallback,
 to try only if the owner finds the fast levels read as sparks).
 
+#### Dust, second design (2026-12-11): a wake shaken off the ball
+
+The owner rejected the fixed motes of 1B: they read as sparkles or glitter.
+What they want instead, in their words: dust in a sunbeam. A nearly
+invisible layer shaken off the ball when it is struck, carried along by
+its momentum, dispersing loosely behind it, seen only in the ball's own
+light. No defined trail, ribbon, spark, streak or smoke.
+
+This replaces the earlier "no trail" reading for dust: the motes are
+things in the world that the ball leaves behind, which the owner has asked
+for. The light on them still has no memory: it is the ball's light as it
+is this frame.
+
+Built (the fixed-mote mock-up is removed):
+
+- `web/src/render/gpu/dust.ts`: up to 512 motes stepped on the CPU from
+  the Views. Each impact (serve, paddle, wall at about a third strength)
+  sheds motes from random points on the ball's surface over two ticks.
+  A mote leaves with 36 to 80% of the ball's velocity plus a small outward
+  puff, loses speed to drag (63% in 26 ticks), is stirred by a slow
+  flow, turns back gently at the walls, and lives 50 to 110 ticks, easing
+  in and out. Its brightness is the ball's power times a falloff with
+  distance from the ball, zero beyond `dustReach`. Seeded, so the same
+  rally sheds the same dust.
+- `dustPass.ts` and `dust.wgsl`: one soft dot per mote added to the scene
+  texture before the bloom, never thinner than about a pixel and a half,
+  hidden where the ball is in front of it.
+- `View` gained `simTime`, `ballVel`, `impacts`, `impactPower`.
+- Beta row "dust (test)": off, faint, more. While it is on, the address
+  can override: `?dust=0.3&dustamount=36&dustcarry=0.8&dustreach=60`.
+
+Measured: with dust off the standard views match the audit baseline
+exactly. With the "more" preset, per-frame whole-picture brightness is
+unchanged at level 1 and original level 10, misses included; up to 140
+motes are lit at once; GPU time per frame is unchanged within measurement
+(0.070 to 0.072 ms). Chrome and Firefox Nightly both ran a bot rally with
+it through the real game loop on WebGPU. Not judged by the owner yet.
+
 ### Phase 2: bounce light in compute (size: medium)
 
 Only if 1A passed.

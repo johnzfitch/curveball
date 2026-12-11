@@ -28,7 +28,7 @@ Useful harness calls:
 | `__cb.trace({level, ticks, dodgeFrom, dodgeTo, quiet})` | mean brightness of every frame of a stepped rally, with the sim events: the test for one-frame jumps. Also returns `edge`, the same for the strips at the left and right of the court. `dodgeFrom`..`dodgeTo` makes the bot miss |
 | `__cb.depthScan(view, from, to, step)` | brightness as the ball is moved through depth |
 | `__cb.flashes()` | how much of the picture each hit flash changes |
-| `__cb.effects({bounce, dust, dustRange, dustDensity, dustStretch})` | set the optional effects on the WebGPU renderer (all zero is the plain picture) |
+| `__cb.effects({bounce, dust, dustAmount, dustCarry, dustReach})` | set the optional effects on the WebGPU renderer (all zero is the plain picture) |
 | `__cb.bounceInfo(view, strength)` | brightest wall value with bounce light, and the CPU cost of one light map |
 | `__cb.status()` | renderer in use, device alive, mode, level |
 
