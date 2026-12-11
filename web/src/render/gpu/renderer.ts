@@ -5,7 +5,9 @@
 
 import type { Renderer, View } from '../../view';
 import { Bloom } from './bloom';
+import { LAYERS, LH, LW, MAP_FLOATS, bounceMap, toHalf } from './bounce';
 import { Composite } from './composite';
+import { type Effects, NO_EFFECTS, packEffects } from './effects';
 import { HDR, shader } from './pass';
 import postSrc from './post.wgsl?raw';
 import { ScenePass } from './scenePass';
@@ -21,6 +23,13 @@ export class GpuRenderer implements Renderer {
   hdr = false;
   private uniforms = new Float32Array(UNIFORM_FLOATS);
   private uniformBuf!: GPUBuffer;
+  /** Optional effects and their strengths; all off unless something sets them. */
+  effects: Effects = { ...NO_EFFECTS };
+  private lightMap!: GPUTexture;
+  private mapFloats = new Float32Array(MAP_FLOATS);
+  private mapHalf = new Uint16Array(MAP_FLOATS);
+  /** Milliseconds the last bounce map took to work out on the CPU. */
+  bounceMs = 0;
   private sceneTex: GPUTexture | null = null;
   private scale = 1;
   private ok = true;
@@ -83,7 +92,8 @@ export class GpuRenderer implements Renderer {
     const post = shader(d, postSrc);
     const sampler = d.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
     this.uniformBuf = d.createBuffer({ size: this.uniforms.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.scenePass = new ScenePass(d, this.uniformBuf);
+    this.lightMap = d.createTexture({ size: [LW, LH, LAYERS], format: HDR, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+    this.scenePass = new ScenePass(d, this.uniformBuf, this.lightMap, sampler);
     this.bloom = new Bloom(d, post, sampler);
     // The canvas format is not an -srgb one, so the shader encodes.
     this.composite = new Composite(d, post, sampler, this.format);
@@ -156,7 +166,15 @@ export class GpuRenderer implements Renderer {
     if (!this.ok || !this.sceneTex || !this.composite.ready) return;
     const d = this.device;
     packView(this.uniforms, v, this.canvas.width, this.canvas.height, this.scale);
+    packEffects(this.uniforms, this.effects);
     d.queue.writeBuffer(this.uniformBuf, 0, this.uniforms);
+    if (this.effects.bounce > 0) {
+      const t0 = performance.now();
+      bounceMap(v, this.mapFloats);
+      toHalf(this.mapFloats, this.mapHalf);
+      this.bounceMs = performance.now() - t0;
+      d.queue.writeTexture({ texture: this.lightMap }, this.mapHalf, { bytesPerRow: LW * 8, rowsPerImage: LH }, [LW, LH, LAYERS]);
+    }
 
     const t = this.timer?.frame() ? this.timer : null;
     const enc = d.createCommandEncoder();

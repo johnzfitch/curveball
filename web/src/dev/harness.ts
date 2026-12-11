@@ -10,7 +10,9 @@ import { createGame, step, type SimEvent, type State } from '../sim/sim';
 import { BALL_IDLE_POWER, ViewTracker, idleView, snapshot, type Snapshot, type View } from '../view';
 import { botInput, type BotMode } from './bot';
 import type { DevApi } from './hooks';
-import { diff, flash, meanLuminance, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
+import { MAP_FLOATS, bounceMap, wallPeak } from '../render/gpu/bounce';
+import type { Effects } from '../render/gpu/effects';
+import { diff, edgeLuminance, flash, meanLuminance, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
 
 type Levels = 'original' | 'new';
 
@@ -218,7 +220,7 @@ export function install(api: DevApi): void {
    *  happened on each tick: how the whole screen's brightness moves in time.
    *  `quiet` removes the hit flashes and the serve surge, to see what is left.
    *  From tick `dodgeFrom` to `dodgeTo` the bot gets out of the way, to trace a miss. */
-  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean; dodgeFrom?: number; dodgeTo?: number } = {}): { luma: number[]; events: Record<number, string>; z: number[] } {
+  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean; dodgeFrom?: number; dodgeTo?: number } = {}): { luma: number[]; edge: number[]; events: Record<number, string>; z: number[] } {
     const g = need();
     const run = new Run(o.level ?? 1, o.levels ?? 'original');
     run.until((_, s) => s.ball !== null);
@@ -228,6 +230,7 @@ export function install(api: DevApi): void {
     hooks.hold = true;
     g.resize(w, h, w / 350);
     const luma: number[] = [];
+    const edge: number[] = [];
     const z: number[] = [];
     const events: Record<number, string> = {};
     for (let t = 0; t < (o.ticks ?? 300); t++) {
@@ -238,12 +241,14 @@ export function install(api: DevApi): void {
         let v = run.view(k / sub);
         if (o.quiet) v = { ...v, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, ballSurge: 0 };
         g.render(v);
-        luma.push(meanLuminance(readCanvas(gpuCanvas)));
+        const px = readCanvas(gpuCanvas);
+        luma.push(meanLuminance(px));
+        edge.push(edgeLuminance(px));
         z.push(v.ballZ);
       }
     }
     release();
-    return { luma, events, z };
+    return { luma, edge, events, z };
   }
 
   /** Mean luminance of a standard view with the ball moved through depths
@@ -259,6 +264,22 @@ export function install(api: DevApi): void {
     }
     release();
     return out;
+  }
+
+  /** Set effect strengths on the WebGPU renderer; returns what is now set. */
+  function effects(e: Partial<Effects> = {}): Effects {
+    return Object.assign(need().effects, e);
+  }
+
+  /** For a standard view: the brightest wall value at a bounce strength
+   *  (linear, to compare with the bloom knee), and the CPU cost of one map. */
+  function bounceInfo(name: string, strength: number): { peak: number; ms: number } {
+    const v = standard(name);
+    const map = new Float32Array(MAP_FLOATS);
+    bounceMap(v, map);
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i++) bounceMap(v, map);
+    return { peak: wallPeak(v, strength), ms: (performance.now() - t0) / 20 };
   }
 
   // --- the bot in the real game loop -----------------------------------------
@@ -356,7 +377,7 @@ export function install(api: DevApi): void {
     return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
   }
 
-  const cb = { depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  const cb = { effects, bounceInfo, depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);

@@ -38,6 +38,8 @@ interface Settings {
   sound: boolean;
   classic: boolean;
   hdr: boolean;
+  /** Look test, beta only: dust in the ball's light. 0 off, 1 light, 2 heavy. */
+  dust: number;
 }
 /** The beta build is served from /beta/ beside the stable one at the root. */
 const IS_BETA = import.meta.env.BASE_URL.includes('beta');
@@ -47,7 +49,7 @@ const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : 
 const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: 0 };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
@@ -55,6 +57,7 @@ function loadSettings(): Settings {
     if (v.levels === 'original' || v.levels === 'new') s.levels = v.levels;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
     if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
+    if (IS_BETA && (v.dust === 1 || v.dust === 2)) s.dust = v.dust;
     if (typeof v.classic === 'boolean') s.classic = v.classic;
     else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
@@ -87,6 +90,7 @@ function dropGpu(why: string): void {
 void GpuRenderer.create(gpuCanvas, dropGpu).then((r) => {
   gpu = r;
   if (r && settings.hdr) r.setHdr(true);
+  applyDust();
   if (r && !settings.classic) useRenderer(true);
   refreshSettings();
 });
@@ -202,6 +206,8 @@ function refreshSettings(): void {
   el.setHdr.textContent = gpu?.hdr ? 'on' : 'off';
   el.setHdr.disabled = !hdrPossible;
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
+  $('row-dust').hidden = !(IS_BETA || import.meta.env.DEV) || !gpu || settings.classic;
+  $('set-dust').textContent = DUST_NAMES[settings.dust];
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
@@ -353,6 +359,32 @@ if (typeof matchMedia === 'function') {
     refreshSettings();
   });
 }
+// Dust look test. While the row is on, the address can override the preset
+// to try other values: ?dust=1.5&dustrange=14&dustdensity=0.5&duststretch=2
+const DUST_NAMES = ['off', 'light', 'heavy'];
+const DUST_PRESETS = [
+  { dust: 0, dustRange: 14, dustDensity: 0.5, dustStretch: 1 },
+  { dust: 1.2, dustRange: 14, dustDensity: 0.5, dustStretch: 1 },
+  { dust: 2, dustRange: 16, dustDensity: 0.8, dustStretch: 1.5 },
+];
+function applyDust(): void {
+  if (!gpu) return;
+  Object.assign(gpu.effects, DUST_PRESETS[settings.dust]);
+  // off is off, whatever the address says
+  if (!(IS_BETA || import.meta.env.DEV) || settings.dust === 0) return;
+  const q = new URLSearchParams(location.search);
+  const num = (k: string): number | null => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : null);
+  gpu.effects.dust = num('dust') ?? gpu.effects.dust;
+  gpu.effects.dustRange = num('dustrange') ?? gpu.effects.dustRange;
+  gpu.effects.dustDensity = num('dustdensity') ?? gpu.effects.dustDensity;
+  gpu.effects.dustStretch = num('duststretch') ?? gpu.effects.dustStretch;
+}
+$('set-dust').addEventListener('click', () => {
+  settings.dust = (settings.dust + 1) % DUST_NAMES.length;
+  applyDust();
+  saveSettings();
+  refreshSettings();
+});
 $('set-levels').addEventListener('click', () => {
   settings.levels = settings.levels === 'new' ? 'original' : 'new';
   settings.startLevel = Math.min(maxStartLevel(), settings.startLevel);

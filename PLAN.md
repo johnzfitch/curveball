@@ -780,9 +780,10 @@ Found and fixed, WebGPU renderer only:
   +22% to +4%.
 
 Largest one-frame change now, over levels 1, 5 and 10 with misses on both
-sides and five level changes: 13%, and only when the serve comes within two
-ticks of the new ball appearing, which the bot does and a person cannot.
-Otherwise the serve (9%) remains the largest.
+sides and five level changes: 13%, when the serve comes within two ticks of
+the new ball appearing, as the bot's does: the serve surge then lands on top
+of the ball easing in. A later serve was not traced on this build; before
+the easing it measured 9%.
 
 Phase 0 gates re-run on this build: 24 sim tests pass; the production
 bundle has no harness code; headless Chrome and windowed Firefox Nightly
@@ -1088,6 +1089,97 @@ level 12 of the new table, and level 10 of the original table (the fastest).
 - **Stop if** at the faster speeds it reads as sparks, a trail or noise
   around the ball. One fallback to try first: fade the dust out as the level's ball
   speed rises, so it shows on the early levels and while waiting to serve.
+
+#### Phase 1 result (2026-12-10): mock-ups built, waiting for the owner
+
+Both look tests exist and are measured. Neither has been judged: that is
+the owner's call, from the stills and the films.
+
+What was built:
+
+- `web/src/render/gpu/bounce.ts`: the reference bounce, a pure function
+  from a View to a light map of five layers, 32 by 24. Sources are the
+  ball and the two paddles (no flash, no serve surge), gathered on a 16 by
+  12 grid per wall and spread by a form-factor table built once. The neon
+  rings and long edges are added from a map computed once.
+- `web/src/render/gpu/effects.ts`: one settings object on the renderer
+  (`bounce`, `dust`, `dustRange`, `dustDensity`, `dustStretch`), packed
+  into two new uniform slots. All zero draws the old picture: the
+  standard-view hashes match the Phase 0 audit baseline exactly.
+- `scene.wgsl`: one light-map fetch per wall pixel, and `dust()`, a
+  fragment-shader mock-up of fixed motes on a jittered grid in layers of
+  depth, lit by the ball's steady power inside an ellipsoid round it.
+- Harness: `__cb.effects()`, `__cb.bounceInfo()`, an `edge` series in
+  `__cb.trace()` (the strips just inside the left and right of the court),
+  and `effects` in `film.mjs`.
+- Beta settings row "dust (test)": off, light, heavy. Default off. The
+  values can also be set from the address (`?dust=1.5&dustrange=14
+  &dustdensity=0.5&duststretch=2`).
+
+**1A, bounce light, measured** (700x500, change against bounce off, on the
+8-bit canvas; "peak" is the brightest wall value in linear light):
+
+| view | strength 2: mean, share over 8/255 | strength 4 | strength 8 | peak at 8 |
+| --- | --- | --- | --- | --- |
+| title | 2.3, 1% | 4.3, 15% | 7.8, 50% | 0.016 |
+| waiting | 5.3, 25% | 10.0, 62% | 18.7, 67% | 0.048 |
+| near | 6.1, 40% | 11.6, 63% | 21.6, 65% | 0.050 |
+| middle | 7.3, 51% | 13.8, 67% | 25.5, 68% | 0.069 |
+| far | 6.5, 43% | 12.2, 66% | 22.5, 68% | 0.113 |
+| player hit | 6.0, 38% | 11.4, 64% | 21.3, 67% | 0.055 |
+| opponent hit | 4.9, 13% | 9.2, 61% | 17.1, 68% | 0.076 |
+| miss | 4.7, 7% | 8.9, 62% | 16.6, 67% | 0.079 |
+
+- Visible: strength 4 clears 8/255 over about 60% of the picture in every
+  view with a ball; strength 2 does not, reliably.
+- Under the bloom knee (0.5) with a wide margin at every strength tried.
+  Walls stay far below 1.0, so HDR output adds nothing to them (reasoned
+  from the composite pass, not separately captured).
+- Depth sweep, ball moved in steps of 0.25: largest step 0.98% with bounce,
+  1.12% without. No step added.
+- It is a change to the base look: mean picture brightness rises 18% at
+  strength 4 and 40% at 8, and the empty title court gains a faint green
+  fill from the rings.
+- **The motion risk is real in the numbers.** Light added to the strips at
+  the left and right edges of the court swings between about 0.4 and 1.6
+  times its own mean on every rally, at all three speeds (level 1: 4.4 to
+  18.1 thousandths of full luminance at strength 4; original level 10: 4.9
+  to 18.4). It rises and falls smoothly, largest change in one frame 2 to
+  3 thousandths, so it is a slow breathing of the near walls in time with
+  the ball, not a flicker. Whether that is "something at the screen
+  edges" is for the owner to say from the films.
+- Whole-picture flicker rises a little: the largest up-then-down change at
+  level 1 goes from 2.0% to 3.5% at strength 4 and 4.8% at strength 8. A
+  trace with misses on both sides shows no new jump (largest step 13.8%
+  against 13.2%, the quick serve in both).
+- Cost of the TypeScript version: 6 to 7.5 ms per map on the development
+  machine. That cannot be spent every frame, so, as planned, bounce is
+  judged from stills and films only and is not on beta. If it goes ahead
+  it reaches beta in Phase 2 as a compute pass.
+
+**1B, dust, measured:**
+
+- Whole-picture brightness is unchanged to within 0.2%, at every speed and
+  both presets: dust cannot pulse the picture.
+- The motes never move on screen (the camera is fixed and so are they), so
+  there is nothing to twinkle; each one brightens and fades as the ball
+  passes. At the fastest ball that takes about a fifth of a second, which
+  is the "sparks" risk named in 8.3. Films at three speeds are the test.
+- Visible: a lit mote differs from the plain picture by 58 to 195 of 255
+  near the ball (11 to 66 with the ball at the far wall), over 0.05% of
+  the picture on the light preset and 0.2 to 0.3% on the heavy one. Points,
+  not an area, as intended.
+- No jump added: the trace with misses and the depth sweep read the same
+  with dust as without.
+- Cost of the mock-up, heavy preset, original level 10: the scene pass
+  goes from 0.036 to 0.123 ms in Chrome at 1189x849 (3.4 times) and reads
+  0.129 ms in Firefox Nightly at 1281x915. It loops over up to 26 layers
+  per pixel and is not the final form (Phase 3 is).
+- Both browsers ran a bot rally through the real game loop with dust
+  heavy and then bounce at 4, and stayed on WebGPU.
+
+Not done in Phase 1: dust fading out with ball speed (the stated fallback,
+to try only if the owner finds the fast levels read as sparks).
 
 ### Phase 2: bounce light in compute (size: medium)
 

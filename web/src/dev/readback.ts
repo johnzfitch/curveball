@@ -131,6 +131,23 @@ export function flash(a: Pixels<ArrayLike<number>>, b: Pixels<ArrayLike<number>>
   return { area: area / n, mean: sum / n, from: la / n, to: lb / n };
 }
 
+/** Mean relative luminance of the strips just inside the left and right
+ *  edges of the court: the near walls, where a pulse would be most seen. */
+export function edgeLuminance(a: Pixels<ArrayLike<number>>): number {
+  let sum = 0;
+  let n = 0;
+  for (let y = Math.floor(a.h * 0.15); y < a.h * 0.85; y++) {
+    for (let x = 0; x < a.w; x++) {
+      const f = x / a.w;
+      if (!((f > 0.08 && f < 0.2) || (f > 0.8 && f < 0.92))) continue;
+      const i = (y * a.w + x) * 4;
+      sum += 0.2126 * LIN[a.data[i]] + 0.7152 * LIN[a.data[i + 1]] + 0.0722 * LIN[a.data[i + 2]];
+      n++;
+    }
+  }
+  return sum / n;
+}
+
 /** Mean relative luminance of a canvas picture, 0..1. */
 export function meanLuminance(a: Pixels<ArrayLike<number>>): number {
   let sum = 0;

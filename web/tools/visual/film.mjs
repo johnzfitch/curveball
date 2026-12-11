@@ -1,6 +1,6 @@
 // Film a bot rally, rendered one sim step at a time so the result plays at
 // true speed however slow each frame was to draw:
-//   node film.mjs <url> <out.mp4> ['{"level":10,"levels":"original","ticks":300,"sub":2,"w":1400,"h":1000}']
+//   node film.mjs <url> <out.mp4> ['{"level":10,"levels":"original","ticks":300,"sub":2,"w":1400,"h":1000,"effects":{"dust":1.2}}']
 // `sub` frames are drawn per 30 Hz tick, so sub 2 is a 60 fps film. The page
 // must be a development build (it uses the harness on window.__cb). The
 // frames are kept as PNGs beside the film, for exact measurements. Needs
@@ -14,6 +14,7 @@ const opts = { sub: 2, ...JSON.parse(optsJson ?? '{}') };
 const frames = out.replace(/\.\w+$/, '') + '-frames';
 mkdirSync(frames, { recursive: true });
 const page = await openChrome(url);
+if (opts.effects) await page.evaluate(`__cb.effects(${JSON.stringify(opts.effects)})`);
 const total = await page.evaluate(`__cb.seqStart(${JSON.stringify(opts)})`);
 if (typeof total !== 'number') { console.log('could not start:', total); page.close(); process.exit(1); }
 let n = 0;
