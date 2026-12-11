@@ -7,10 +7,10 @@
 
 import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type SimConfig } from '../sim/config';
 import { createGame, step, type SimEvent, type State } from '../sim/sim';
-import { ViewTracker, idleView, snapshot, type Snapshot, type View } from '../view';
+import { BALL_IDLE_POWER, ViewTracker, idleView, snapshot, type Snapshot, type View } from '../view';
 import { botInput, type BotMode } from './bot';
 import type { DevApi } from './hooks';
-import { diff, readCanvas, readFloatTexture, sha256, toPng, type Diff, type Pixels } from './readback';
+import { diff, flash, readCanvas, readFloatTexture, sha256, toPng, type Diff, type FlashMeasure, type Pixels } from './readback';
 
 type Levels = 'original' | 'new';
 
@@ -68,6 +68,7 @@ const STANDARD: Record<string, () => View> = {
     for (let i = 0; i < 90; i++) r.tick('wait');
     return r.still();
   },
+  serve: () => new Run().until((e) => has(e, 'serve')).still(),
   near: () => new Run().until(outbound(8)).still(),
   middle: () => new Run().until(outbound(37)).still(),
   far: () => new Run().until(outbound(66)).still(),
@@ -147,6 +148,21 @@ export function install(api: DevApi): void {
     const cb = captures.get(b);
     if (!ca || !cb) throw new Error('capture both first');
     return { canvas: diff(ca.canvas, cb.canvas, [0, 1, 4, 8], rect), scene: diff(ca.scene, cb.scene, [0, 0.001, 0.01, 0.1], rect) };
+  }
+
+  /** How big a flash each hit is: the canvas on the hit frame against the same
+   *  frame with no flash and no serve surge. */
+  async function flashes(w = 1400, h = 1000): Promise<Record<string, FlashMeasure>> {
+    const out: Record<string, FlashMeasure> = {};
+    for (const name of ['serve', 'playerHit', 'enemyHit']) {
+      const v = standard(name);
+      const quiet: View = { ...v, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, ballSurge: 0, ballPower: name === 'serve' ? BALL_IDLE_POWER : v.ballPower };
+      await capture(name + ':quiet', quiet, w, h);
+      await capture(name, v, w, h);
+      out[name] = flash(captures.get(name + ':quiet')!.canvas, captures.get(name)!.canvas);
+    }
+    release();
+    return out;
   }
 
   /** A capture's canvas as a PNG data URL. */
@@ -293,7 +309,7 @@ export function install(api: DevApi): void {
     return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
   }
 
-  const cb = { timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  const cb = { flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);

@@ -15,6 +15,15 @@ struct U { v: array<vec4f, 10> };
 const BEVEL = 4.5;    // width of the paddle's bevelled rim, paddle units
 const BEND = 7.0;     // how far the rim bends the view, stage units
 
+// A hit must read as a hit without the whole picture pulsing: a flash that
+// covers the screen, repeated every rally, is a strobe. So the flash stays
+// on the paddle. These are how much of it is allowed to spill further.
+const FLASH_FACE = 0.42;    // white added to the struck part of the paddle
+const FLASH_HALO = 0.45;    // extra glow just outside the paddle's edge
+const FLASH_WALLS = 0.6;    // extra paddle light on the walls (base 1.2)
+const FLASH_MIRROR = 0.2;   // extra paddle reflection in the walls (base 0.22)
+const SURGE_WALLS = 0.15;   // share of the serve surge that reaches the walls
+
 const GREEN = vec3f(0.0, 1.0, 0.4);
 const GREEN_FAR = vec3f(0.0, 0.33, 0.13);
 const CYAN = vec3f(0.47, 1.0, 0.99);
@@ -55,10 +64,10 @@ fn paddle(p: vec2f, px: f32, col: vec3f, fl: vec4f, flc: f32) -> Glass {
   else if (p.x <= 0.0) { flash = fl.z; }               // BL
   flash = mix(flash, flc, inBox);
   let sheen = 0.5 + 0.5 * (p.y / -20.0);  // brighter toward the top edge
-  g.alpha = inside * (0.2 + 0.1 * sheen + 0.3 * flash);
+  g.alpha = inside * (0.2 + 0.1 * sheen + 0.22 * flash);
   g.tint = mix(col, vec3f(1.0), 0.2 + 0.7 * flash);
-  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * flash * 0.7)
-    + col * (1.0 - inside) * exp(-max(sd, 0.0) * 0.45) * (0.35 + 1.2 * max(max(fl.x, fl.y), max(fl.z, max(fl.w, flc))));
+  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * flash * FLASH_FACE)
+    + col * (1.0 - inside) * exp(-max(sd, 0.0) * 0.45) * (0.35 + FLASH_HALO * max(max(fl.x, fl.y), max(fl.z, max(fl.w, flc))));
   return g;
 }
 
@@ -88,6 +97,8 @@ fn scene(rel: vec2f) -> vec3f {
   // light it gives off, with a short surge at the moment it is hit.
   let power = u.v[2].y;
   let glow = power * (1.0 + 1.2 * u.v[2].z);
+  // what of that reaches the walls: the surge stays on the ball itself
+  let wallGlow = power * (1.0 + 1.2 * SURGE_WALLS * u.v[2].z);
   let pRel = u.v[3].xy - centre;
   let pOn = u.v[3].z;
   let eRel = u.v[4].xy - centre;
@@ -135,17 +146,17 @@ fn scene(rel: vec2f) -> vec3f {
       let L = vec3f(bRel, bz * KZ) - P;
       let d2 = dot(L, L);
       let ndl = max(dot(n, L) / sqrt(d2 + 1e-3), 0.0);
-      light += ballCol * glow * 1.75 * ndl / (1.0 + d2 / 2200.0);
+      light += ballCol * wallGlow * 1.75 * ndl / (1.0 + d2 / 2200.0);
     }
     if (pOn > 0.5) {
       let L = vec3f(pRel, -12.0) - P;
       let d2 = dot(L, L);
-      light += BLUE * (1.2 + 9.0 * pFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
+      light += BLUE * (1.2 + FLASH_WALLS * pFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
     }
     if (eOn > 0.5) {
       let L = vec3f(eRel, DEPTH * KZ - 12.0) - P;
       let d2 = dot(L, L);
-      light += RED * (1.2 + 9.0 * eFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
+      light += RED * (1.2 + FLASH_WALLS * eFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
     }
     // faint panel seams so the lit surface reads as a surface
     var seams = 0.0;
@@ -165,7 +176,7 @@ fn scene(rel: vec2f) -> vec3f {
       if (along2 > 0.0) {
         let miss = length(w - R * along2);
         let fres = 0.08 + 0.92 * pow(1.0 - abs(dot(V, n)), 4.0);
-        col += ballCol * glow * fres * (0.275 * exp(-miss * miss / 420.0) + 0.045 * exp(-miss * miss / 8000.0));
+        col += ballCol * wallGlow * fres * (0.275 * exp(-miss * miss / 420.0) + 0.045 * exp(-miss * miss / 8000.0));
       }
     }
 
@@ -179,13 +190,13 @@ fn scene(rel: vec2f) -> vec3f {
         let w = vec3f(pRel, 0.0) - here;
         let a = dot(w, R);
         let miss = length(w - R * a);
-        col += BLUE * fres * (0.22 + 0.8 * pFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
+        col += BLUE * fres * (0.22 + FLASH_MIRROR * pFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
       }
       if (eOn > 0.5) {
         let w = vec3f(eRel, 3.0 * F) - here;
         let a = dot(w, R);
         let miss = length(w - R * a);
-        col += RED * fres * (0.22 + 0.8 * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
+        col += RED * fres * (0.22 + FLASH_MIRROR * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
       }
     }
 

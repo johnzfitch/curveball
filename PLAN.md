@@ -683,6 +683,38 @@ fixed ball positions, shadow off and on:
 Lesson: this scene is lit by the thing you would want to cast the shadow.
 Shadows are not a fit. Commits c3fa797 and dae8a04 hold the code.
 
+### Hit flash confined to the paddle (2026-12-10)
+
+The owner saw a strobe in fast rallies and was worried for players with
+photosensitive epilepsy. Cause: on a hit the paddle's light on the walls
+rose from 1.2 to 10.2 for a frame and faded over nine ticks, so the whole
+tunnel pulsed blue; the serve surge more than doubled the ball's light on
+the walls as well.
+
+Now the flash stays on the paddle (constants at the top of `scene.wgsl`):
+wall light from a flash 9.0 -> 0.6, its mirror in the walls 0.8 -> 0.2,
+the glow outside the paddle's edge 1.2 -> 0.45, white on the struck face
+0.7 -> 0.42, and only 15% of the serve surge reaches the walls. The struck
+quadrant still lights up clearly.
+
+Measured with `__cb.flashes()` at 1400x1000, hit frame against the same
+frame without the flash. "Mean" is the rise in mean relative luminance of
+the whole picture; "area" is the share of it that changes by 0.1 or more,
+the size of change WCAG 2.3.1 counts.
+
+| | mean before | mean after | area before | area after |
+| --- | --- | --- | --- | --- |
+| serve (centre hit) | 0.027 | 0.016 | 4.3% | 3.5% |
+| player's return | 0.012 | 0.005 | 3.1% | 2.2% |
+| opponent's return | 0.0045 | 0.0014 | 1.0% | 0.2% |
+
+What remains is the paddle face itself, a few percent of the picture. At
+the fastest ball (original level 10) the player hits about 1.2 times a
+second and the opponent as often. This is a reduction measured against
+the published thresholds, not a certificate of safety. Rule for section
+8: no effect may add a change that covers the walls on a hit; check with
+`__cb.flashes()`.
+
 ## 8. WebGPU showcase: bounce light, dust, stillness, self-tuning (planned 2026-12-10)
 
 Four effects the owner chose on 2026-12-10, to be built in phases on `beta`:

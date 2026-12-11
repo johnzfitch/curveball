@@ -93,3 +93,40 @@ export function diff(a: Pixels<ArrayLike<number>>, b: Pixels<ArrayLike<number>>,
   }
   return { max, mean: sum / n, over: Object.fromEntries(thresholds.map((t, k) => [String(t), counts[k] / n])) };
 }
+
+export interface FlashMeasure {
+  /** Share of the picture whose relative luminance changed by 0.1 or more:
+   *  the size of change the flash guidelines count (WCAG 2.3.1). */
+  area: number;
+  /** Mean change in relative luminance over the whole picture, 0..1. */
+  mean: number;
+  /** Mean relative luminance of each picture. */
+  from: number;
+  to: number;
+}
+
+const lin = (c: number): number => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+const LIN = Array.from({ length: 256 }, (_, i) => lin(i));
+
+/** How big a flash it is to go from one canvas picture to another. */
+export function flash(a: Pixels<ArrayLike<number>>, b: Pixels<ArrayLike<number>>): FlashMeasure {
+  if (a.w !== b.w || a.h !== b.h) throw new Error('pictures differ in size');
+  const n = a.w * a.h;
+  let area = 0;
+  let sum = 0;
+  let la = 0;
+  let lb = 0;
+  for (let i = 0; i < n * 4; i += 4) {
+    const x = 0.2126 * LIN[a.data[i]] + 0.7152 * LIN[a.data[i + 1]] + 0.0722 * LIN[a.data[i + 2]];
+    const y = 0.2126 * LIN[b.data[i]] + 0.7152 * LIN[b.data[i + 1]] + 0.0722 * LIN[b.data[i + 2]];
+    const d = Math.abs(y - x);
+    if (d >= 0.1) area++;
+    sum += d;
+    la += x;
+    lb += y;
+  }
+  return { area: area / n, mean: sum / n, from: la / n, to: lb / n };
+}
