@@ -85,7 +85,7 @@ fn over(bg: vec3f, g: Glass) -> vec3f {
 // and the picture's brightness does not ripple as the ball travels.
 fn handover(dz: f32, ballOn: f32) -> f32 {
   let c = cos(min(abs(dz) / (DEPTH / 8.0), 1.0) * PI * 0.5);
-  return step(0.5, ballOn) * pow(c * c, HANDOVER_SHAPE);
+  return ballOn * pow(c * c, HANDOVER_SHAPE);
 }
 
 fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.w, c))); }
@@ -113,7 +113,7 @@ fn scene(rel: vec2f) -> vec3f {
   let power = u.v[2].y;
   let glow = power * (1.0 + 1.2 * u.v[2].z);
   // what of that reaches the walls: the surge stays on the ball itself
-  let wallGlow = power * (1.0 + 1.2 * SURGE_WALLS * u.v[2].z);
+  let wallGlow = ballOn * power * (1.0 + 1.2 * SURGE_WALLS * u.v[2].z);
   let pRel = u.v[3].xy - centre;
   let pOn = u.v[3].z;
   let eRel = u.v[4].xy - centre;
@@ -127,9 +127,9 @@ fn scene(rel: vec2f) -> vec3f {
     // Outside the tunnel mouth: just the glow of the front ring.
     let d = length(max(vec2f(ax - hw, ay - hh), vec2f(0.0))) * scale;
     col = GREEN * neon(d, lw) * 1.5 * (1.0 - handover(bz, ballOn));
-    if (ballOn > 0.5) {
+    if (ballOn > 0.0) {
       // the outer half of the depth ring's glow, when the ball is at the mouth
-      col += CYAN * neon(d + (1.0 - ringS) * hh * scale, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
+      col += CYAN * neon(d + (1.0 - ringS) * hh * scale, lw) * 1.6 * ballOn * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
     }
   } else {
     let tx = hw / max(ax, 1e-4) - 1.0;
@@ -161,7 +161,7 @@ fn scene(rel: vec2f) -> vec3f {
     let P = vec3f(rel * (1.0 + t), z * KZ);
     let albedo = vec3f(0.035, 0.05, 0.055);
     var light = vec3f(0.0);
-    if (ballOn > 0.5) {
+    if (ballOn > 0.0) {
       let L = vec3f(bRel, bz * KZ) - P;
       let d2 = dot(L, L);
       let ndl = max(dot(n, L) / sqrt(d2 + 1e-3), 0.0);
@@ -187,7 +187,7 @@ fn scene(rel: vec2f) -> vec3f {
     col = albedo * light * (1.0 + 0.9 * seams);
 
     // --- the ball mirrored in the glossy wall ---
-    if (ballOn > 0.5) {
+    if (ballOn > 0.0) {
       let V = normalize(vec3f(rel, F));
       let R = reflect(V, n);
       let w = vec3f(bRel, F * (1.0 / bS - 1.0)) - vec3f(rel * (1.0 + t), t * F);
@@ -232,9 +232,9 @@ fn scene(rel: vec2f) -> vec3f {
       }
       rings += ringColour(z / DEPTH * 8.0) * neon(cornerD, lw) * 1.5;
       col += rings;
-      if (ballOn > 0.5) {
+      if (ballOn > 0.0) {
         let d = abs(s - ringS) * half * scale;
-        col += CYAN * neon(d, lw) * 1.6 * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
+        col += CYAN * neon(d, lw) * 1.6 * ballOn * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
       }
     }
   }
@@ -246,14 +246,14 @@ fn scene(rel: vec2f) -> vec3f {
   }
 
   // --- ball ---
-  if (ballOn > 0.5) {
+  if (ballOn > 0.0) {
     let c = bRel * bS;
     let r = 15.0 * bS;
     let dv = rel - c;
     let d = length(dv);
     let aa = 0.75 / scale;
     let cov = 1.0 - smoothstep(r - aa, r + aa, d);
-    col += ballCol * glow * 0.0275 * exp(-max(d - r, 0.0) / (r * 0.45));
+    col += ballCol * ballOn * glow * 0.0275 * exp(-max(d - r, 0.0) / (r * 0.45));
     if (cov > 0.0) {
       let nz = sqrt(max(r * r - d * d, 0.0)) / r;
       let nrm = vec3f(dv / r, -nz);
@@ -265,7 +265,7 @@ fn scene(rel: vec2f) -> vec3f {
       shade += RED * eOn * 0.6 * (1.0 - nz) * clamp(1.0 - (DEPTH - bz) / 30.0, 0.0, 1.0);
       // unpowered: a dark sphere, just enough shading and rim to find it
       let dim = ballCol * (0.035 + 0.09 * ndl) + ballCol * pow(1.0 - nz, 2.5) * 0.14 + vec3f(1.0) * pow(ndl, 14.0) * 0.08;
-      col = mix(col, mix(dim, shade * 1.15 * (1.0 + 0.5 * u.v[2].z), power), cov);
+      col = mix(col, mix(dim, shade * 1.15 * (1.0 + 0.5 * u.v[2].z), power), cov * ballOn);
     }
   }
   return col;

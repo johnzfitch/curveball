@@ -757,6 +757,42 @@ Any brightness that varies with ball depth on the scale of the ring
 spacing becomes flicker at speed. Section 8 effects must pass
 `__cb.trace()` and `__cb.depthScan()` as well as `__cb.flashes()`.
 
+### Phase 0 audit: misses, new balls and level changes (2026-12-10)
+
+The owner saw a bright band round the frame when the opponent scored. The
+strobe work had only traced rallies the bot returned, so three cases in the
+"Steady" rule had never been run: a miss, a new ball, a level change.
+`__cb.trace()` now takes `dodgeFrom` / `dodgeTo` (the bot steps aside) and
+records every sim event.
+
+Found and fixed, WebGPU renderer only:
+
+- **Miss, bright band.** A missed ball carries on past the mouth; the depth
+  ring followed it to a scale above 1 and the glow outside the mouth went
+  negative, which reads as full brightness. The ring now stops at the mouth.
+- **Miss, colour.** The ball turned red in one frame: -9% over the whole
+  picture. It now turns over 3 ticks (`ballStop`): worst frame -2%.
+- **New ball.** The stopped ball vanished in one frame (-15%), the court
+  stood empty for one tick, then the new ball arrived in one frame (+23%):
+  a dark blink 33 ms long after every point. The ball now eases out over
+  the last 4 ticks of the miss animation and in over 4 ticks (`ballFade`),
+  and every part of its light follows that value. A level start went from
+  +22% to +4%.
+
+Largest one-frame change now, over levels 1, 5 and 10 with misses on both
+sides and five level changes: 13%, and only when the serve comes within two
+ticks of the new ball appearing, which the bot does and a person cannot.
+Otherwise the serve (9%) remains the largest.
+
+Phase 0 gates re-run on this build: 24 sim tests pass; the production
+bundle has no harness code; headless Chrome and windowed Firefox Nightly
+both stay on WebGPU through a bot rally with timing on (Firefox GPU total
+0.083 ms, as before). The standard-view hashes changed, as intended; the
+reference for Phase 1's on/off comparisons is the hashes of this commit.
+
+A screenshot from the owner shows a window of about 1158x824, inside the
+sizes already measured.
+
 ## 8. WebGPU showcase: bounce light, dust, stillness, self-tuning (planned 2026-12-10)
 
 Four effects the owner chose on 2026-12-10, to be built in phases on `beta`:

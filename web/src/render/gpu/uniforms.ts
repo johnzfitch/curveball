@@ -38,8 +38,8 @@ function flashAmount(f: Flash, zone: Zone): number {
 export function packView(u: Float32Array, v: View, width: number, height: number, scale: number): void {
   const c = v.cfg;
   u.set([width, height, scale, v.time], 0);
-  u.set([v.ballX, v.ballY, v.ballZ, v.ball ? 1 : 0], 4);
-  u.set([v.ballStopped ? 1 : 0, v.ballPower, v.ballSurge, 0], 8);
+  u.set([v.ballX, v.ballY, v.ballZ, v.ball ? v.ballFade : 0], 4);
+  u.set([v.ballStop, v.ballPower, v.ballSurge, 0], 8);
   const playerOn = v.playerX > -500 ? 1 : 0;
   u.set([v.playerX, v.playerY, playerOn, 0], 12);
   u.set([v.enemyX, v.enemyY, v.enemy ? 1 : 0, 0], 16);

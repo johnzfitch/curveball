@@ -216,8 +216,9 @@ export function install(api: DevApi): void {
 
   /** The picture's mean luminance on every frame of a bot rally, with what
    *  happened on each tick: how the whole screen's brightness moves in time.
-   *  `quiet` removes the hit flashes and the serve surge, to see what is left. */
-  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean } = {}): { luma: number[]; events: Record<number, string>; z: number[] } {
+   *  `quiet` removes the hit flashes and the serve surge, to see what is left.
+   *  From tick `dodgeFrom` to `dodgeTo` the bot gets out of the way, to trace a miss. */
+  function trace(o: { level?: number; levels?: Levels; ticks?: number; sub?: number; w?: number; h?: number; quiet?: boolean; dodgeFrom?: number; dodgeTo?: number } = {}): { luma: number[]; events: Record<number, string>; z: number[] } {
     const g = need();
     const run = new Run(o.level ?? 1, o.levels ?? 'original');
     run.until((_, s) => s.ball !== null);
@@ -230,8 +231,9 @@ export function install(api: DevApi): void {
     const z: number[] = [];
     const events: Record<number, string> = {};
     for (let t = 0; t < (o.ticks ?? 300); t++) {
-      const ev = run.tick().filter((e) => e.type === 'serve' || e.type === 'playerHit' || e.type === 'enemyHit' || e.type === 'miss' || e.type === 'wall');
-      if (ev.length) events[luma.length] = ev.map((e) => e.type).join('+');
+      const dodge = t >= (o.dodgeFrom ?? Infinity) && t < (o.dodgeTo ?? Infinity);
+      const ev = run.tick(dodge ? 'dodge' : 'play').filter((e) => e.type !== 'bonus');
+      if (ev.length) events[luma.length] = ev.map((e) => (e.type === 'miss' ? `miss:${e.who}` : e.type)).join('+');
       for (let k = 0; k < sub; k++) {
         let v = run.view(k / sub);
         if (o.quiet) v = { ...v, playerFlash: { zone: null, age: 99 }, enemyFlash: { zone: null, age: 99 }, ballSurge: 0 };
