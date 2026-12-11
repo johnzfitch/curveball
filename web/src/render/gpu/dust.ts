@@ -8,9 +8,9 @@ import { centreX, centreY } from '../../sim/sim';
 import type { View } from '../../view';
 import type { Effects } from './effects';
 
-export const MAX_MOTES = 512;
+export const MAX_MOTES = 2048;
 /** Floats per mote sent to the GPU: x, y (from the court centre), depth,
- *  radius in stage units, then its colour and a spare. */
+ *  radius in stage units, then its colour and its shape (0 dot, 1 disc). */
 export const MOTE_FLOATS = 8;
 
 const KZ = 4;            // depth stretch of lighting space, as in common.wgsl
@@ -21,6 +21,13 @@ const PUFF = 1.1;        // speed a mote is thrown outward with, stage units per
 const SWIRL = 0.02;      // strength of the air's slow stirring, units per tick squared
 const BALL = [0.3, 1, 0.1];
 const RED = [1, 0.1, 0.08];
+const GOLD = [1, 0.72, 0.3];
+const PALE = [0.85, 0.85, 0.8];
+
+/** A soft pastel of hue h (0..1). */
+function pastel(h: number): number[] {
+  return [0, 1, 2].map((k) => 0.55 + 0.45 * Math.cos(6.283 * (h - k / 3)));
+}
 
 const ease = (x: number): number => {
   const t = Math.min(1, Math.max(0, x));
@@ -131,7 +138,8 @@ export class Dust {
     // Light: only the ball shows them, as it is now, with no memory of where it was.
     const power = v.ball ? e.dust * v.ballPower * v.ballFade : 0;
     if (power <= 0) return 0;
-    const col = BALL.map((c, k) => c + (RED[k] - c) * v.ballStop);
+    const ballCol = BALL.map((c, k) => c + (RED[k] - c) * v.ballStop);
+    const fixed = e.dustColor === 1 ? GOLD : e.dustColor === 2 ? PALE : ballCol;
     const bz = Math.max(v.ballZ, 0);
     const reach2 = e.dustReach * e.dustReach;
     let m = 0;
@@ -147,7 +155,10 @@ export class Dust {
       const life = ease(p[o + 6] / 4) * ease((p[o + 7] - p[o + 6]) / 25);
       const g = power * lit * life;
       if (g < 0.003) continue;
-      this.out.set([p[o], p[o + 1], p[o + 2], p[o + 8], col[0] * g, col[1] * g, col[2] * g, 0], m++ * MOTE_FLOATS);
+      const col = e.dustColor === 3 ? pastel(p[o + 9] / 6.283) : fixed;
+      // a disc spreads its light over more pixels, so each is dimmer
+      const size = p[o + 8] * e.dustSize * (e.dustShape === 1 ? 2.4 : 1);
+      this.out.set([p[o], p[o + 1], p[o + 2], size, col[0] * g, col[1] * g, col[2] * g, e.dustShape], m++ * MOTE_FLOATS);
     }
     this.lit = m;
     return m;

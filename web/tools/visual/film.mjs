@@ -6,7 +6,7 @@
 // frames are kept as PNGs beside the film, for exact measurements. Needs
 // ffmpeg on the PATH, or its path in FFMPEG.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { openChrome } from './chrome.mjs';
 
 const [url, out, optsJson] = process.argv.slice(2);
@@ -26,5 +26,6 @@ for (;;) {
 }
 page.close();
 console.log(n, 'frames in', frames);
-const r = spawnSync(process.env.FFMPEG ?? 'ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(30 * opts.sub), '-i', `${frames}/%05d.png`, '-c:v', 'libx264', '-crf', '10', '-preset', 'slow', '-pix_fmt', 'yuv420p', out], { stdio: 'inherit' });
-console.log(r.status === 0 ? `wrote ${out}` : 'ffmpeg failed');
+const r = spawnSync(process.env.FFMPEG ?? 'ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(30 * opts.sub), '-i', `${frames}/%05d.png`, '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-crf', '10', '-preset', 'slow', '-pix_fmt', 'yuv420p', out], { stdio: 'inherit' });
+if (r.status === 0) console.log(`wrote ${out}`);
+else { console.log('ffmpeg failed: no film written'); rmSync(out, { force: true }); process.exit(1); }

@@ -1219,6 +1219,15 @@ motes are lit at once; GPU time per frame is unchanged within measurement
 (0.070 to 0.072 ms). Chrome and Firefox Nightly both ran a bot rally with
 it through the real game loop on WebGPU. Not judged by the owner yet.
 
+Styles (2026-12-11, after the owner saw it on beta and sent three
+reference photographs: out-of-focus coloured discs in a sunbeam, fine gold
+specks in window light, a pale haze). The row now cycles off, soft green,
+golden, pale haze, bokeh, bokeh gold. A mote has a shape (soft dot or
+out-of-focus disc), a colour (the ball's, gold, pale, or a soft hue of its
+own) and a size; the address takes `dustshape`, `dustcolor`, `dustsize`
+as well. Up to 2048 motes. `film.mjs` pads odd frame sizes: three films
+at 1158x827 had come out empty because the encoder refuses an odd height.
+
 ### Phase 2: bounce light in compute (size: medium)
 
 Only if 1A passed.

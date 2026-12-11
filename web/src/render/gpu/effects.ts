@@ -13,9 +13,15 @@ export interface Effects {
   dustCarry: number;
   /** How far the ball's light reaches to show a mote, stage units. */
   dustReach: number;
+  /** A mote's shape: 0 a soft dot, 1 an out-of-focus disc. */
+  dustShape: number;
+  /** Its colour: 0 the ball's, 1 warm gold, 2 pale grey, 3 a different soft hue each. */
+  dustColor: number;
+  /** Size, as a multiple of the usual. */
+  dustSize: number;
 }
 
-export const NO_EFFECTS: Effects = { bounce: 0, dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60 };
+export const NO_EFFECTS: Effects = { bounce: 0, dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60, dustShape: 0, dustColor: 0, dustSize: 1 };
 
 /** Uniform slots 10 and 11. */
 export function packEffects(u: Float32Array, e: Effects): void {

@@ -38,7 +38,7 @@ interface Settings {
   sound: boolean;
   classic: boolean;
   hdr: boolean;
-  /** Look test, beta only: dust in the ball's light. 0 off, 1 faint, 2 more. */
+  /** Look test, beta only: dust in the ball's light. an index into DUST_NAMES. */
   dust: number;
 }
 /** The beta build is served from /beta/ beside the stable one at the root. */
@@ -57,7 +57,7 @@ function loadSettings(): Settings {
     if (v.levels === 'original' || v.levels === 'new') s.levels = v.levels;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
     if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
-    if (IS_BETA && (v.dust === 1 || v.dust === 2)) s.dust = v.dust;
+    if (IS_BETA && typeof v.dust === 'number' && v.dust >= 0 && v.dust < 6) s.dust = Math.floor(v.dust);
     if (typeof v.classic === 'boolean') s.classic = v.classic;
     else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
@@ -361,11 +361,18 @@ if (typeof matchMedia === 'function') {
 }
 // Dust look test. While the row is on, the address can override the preset
 // to try other values: ?dust=0.3&dustamount=36&dustcarry=0.8&dustreach=60
-const DUST_NAMES = ['off', 'faint', 'more'];
+// &dustshape=1 (0 dot, 1 disc) &dustcolor=3 (0 ball, 1 gold, 2 pale, 3 mixed) &dustsize=1.5
+const DUST_NAMES = ['off', 'soft green', 'golden', 'pale haze', 'bokeh', 'bokeh gold'];
 const DUST_PRESETS = [
-  { dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60 },
-  { dust: 0.2, dustAmount: 36, dustCarry: 0.8, dustReach: 60 },
-  { dust: 0.35, dustAmount: 60, dustCarry: 0.8, dustReach: 70 },
+  { dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60, dustShape: 0, dustColor: 0, dustSize: 1 },
+  { dust: 0.35, dustAmount: 60, dustCarry: 0.8, dustReach: 70, dustShape: 0, dustColor: 0, dustSize: 1 },
+  // fine warm specks, many of them, as in a shaft of evening sun
+  { dust: 0.42, dustAmount: 150, dustCarry: 0.8, dustReach: 80, dustShape: 0, dustColor: 1, dustSize: 0.7 },
+  // finer still and colourless: a haze
+  { dust: 0.3, dustAmount: 200, dustCarry: 0.8, dustReach: 80, dustShape: 0, dustColor: 2, dustSize: 0.6 },
+  // out-of-focus discs, each its own soft colour
+  { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 3, dustSize: 1 },
+  { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 1, dustSize: 1 },
 ];
 function applyDust(): void {
   if (!gpu) return;
@@ -378,6 +385,9 @@ function applyDust(): void {
   gpu.effects.dustAmount = num('dustamount') ?? gpu.effects.dustAmount;
   gpu.effects.dustCarry = num('dustcarry') ?? gpu.effects.dustCarry;
   gpu.effects.dustReach = num('dustreach') ?? gpu.effects.dustReach;
+  gpu.effects.dustShape = num('dustshape') ?? gpu.effects.dustShape;
+  gpu.effects.dustColor = num('dustcolor') ?? gpu.effects.dustColor;
+  gpu.effects.dustSize = num('dustsize') ?? gpu.effects.dustSize;
 }
 $('set-dust').addEventListener('click', () => {
   settings.dust = (settings.dust + 1) % DUST_NAMES.length;
