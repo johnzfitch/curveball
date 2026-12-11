@@ -1,6 +1,7 @@
 import { Audio } from './audio';
 import { PointerInput, type StageRect } from './input';
 import { ClassicRenderer } from './render/classic';
+import { DUST, NO_EFFECTS } from './render/gpu/effects';
 import { GpuRenderer } from './render/gpu/renderer';
 import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type LevelRow } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
@@ -38,8 +39,8 @@ interface Settings {
   sound: boolean;
   classic: boolean;
   hdr: boolean;
-  /** Look test, beta only: dust in the ball's light. an index into DUST_NAMES. */
-  dust: number;
+  /** Beta only: dust shaken off the ball, seen in its light. */
+  dust: boolean;
 }
 /** The beta build is served from /beta/ beside the stable one at the root. */
 const IS_BETA = import.meta.env.BASE_URL.includes('beta');
@@ -49,7 +50,7 @@ const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : 
 const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: 0 };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: IS_BETA || import.meta.env.DEV };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
@@ -57,7 +58,8 @@ function loadSettings(): Settings {
     if (v.levels === 'original' || v.levels === 'new') s.levels = v.levels;
     if (typeof v.sound === 'boolean') s.sound = v.sound;
     if (typeof v.hdr === 'boolean') s.hdr = v.hdr;
-    if (IS_BETA && typeof v.dust === 'number' && v.dust >= 0 && v.dust < 6) s.dust = Math.floor(v.dust);
+    // an earlier beta kept a style number here: any style but off is on
+    if (typeof v.dust === 'boolean' || typeof v.dust === 'number') s.dust = !!v.dust && (IS_BETA || import.meta.env.DEV);
     if (typeof v.classic === 'boolean') s.classic = v.classic;
     else s.classic = localStorage.getItem('curveball.renderer') === 'classic';
   } catch {
@@ -207,7 +209,7 @@ function refreshSettings(): void {
   el.setHdr.disabled = !hdrPossible;
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
   $('row-dust').hidden = !(IS_BETA || import.meta.env.DEV) || !gpu || settings.classic;
-  $('set-dust').textContent = DUST_NAMES[settings.dust];
+  $('set-dust').textContent = settings.dust ? 'on' : 'off';
   const notes: string[] = [];
   if (settings.startLevel > 1 || settings.unlimitedLives) notes.push('practice game: score is not kept as a personal best');
   if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
@@ -359,26 +361,14 @@ if (typeof matchMedia === 'function') {
     refreshSettings();
   });
 }
-// Dust look test. While the row is on, the address can override the preset
-// to try other values: ?dust=0.3&dustamount=36&dustcarry=0.8&dustreach=60
-// &dustshape=1 (0 dot, 1 disc) &dustcolor=3 (0 ball, 1 gold, 2 pale, 3 mixed) &dustsize=1.5
-const DUST_NAMES = ['off', 'soft green', 'golden', 'pale haze', 'bokeh', 'bokeh gold'];
-const DUST_PRESETS = [
-  { dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60, dustShape: 0, dustColor: 0, dustSize: 1 },
-  { dust: 0.35, dustAmount: 60, dustCarry: 0.8, dustReach: 70, dustShape: 0, dustColor: 0, dustSize: 1 },
-  // fine warm specks, many of them, as in a shaft of evening sun
-  { dust: 0.42, dustAmount: 150, dustCarry: 0.8, dustReach: 80, dustShape: 0, dustColor: 1, dustSize: 0.7 },
-  // finer still and colourless: a haze
-  { dust: 0.3, dustAmount: 200, dustCarry: 0.8, dustReach: 125, dustShape: 0, dustColor: 2, dustSize: 0.6 },
-  // out-of-focus discs, each its own soft colour
-  { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 3, dustSize: 1 },
-  { dust: 0.4, dustAmount: 45, dustCarry: 0.8, dustReach: 80, dustShape: 1, dustColor: 1, dustSize: 1 },
-];
+// Dust shaken off the ball (beta). While it is on, the address can override
+// its values for tuning: ?dust=0.3&dustamount=200&dustcarry=0.8&dustreach=94
+// &dustshape=1 (0 dot, 1 disc) &dustcolor=1 (0 ball, 1 gold, 2 pale, 3 mixed) &dustsize=1.5
 function applyDust(): void {
   if (!gpu) return;
-  Object.assign(gpu.effects, DUST_PRESETS[settings.dust]);
+  Object.assign(gpu.effects, settings.dust ? DUST : NO_EFFECTS, { bounce: gpu.effects.bounce });
   // off is off, whatever the address says
-  if (!(IS_BETA || import.meta.env.DEV) || settings.dust === 0) return;
+  if (!(IS_BETA || import.meta.env.DEV) || !settings.dust) return;
   const q = new URLSearchParams(location.search);
   const num = (k: string): number | null => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Number(q.get(k)) : null);
   gpu.effects.dust = num('dust') ?? gpu.effects.dust;
@@ -390,7 +380,7 @@ function applyDust(): void {
   gpu.effects.dustSize = num('dustsize') ?? gpu.effects.dustSize;
 }
 $('set-dust').addEventListener('click', () => {
-  settings.dust = (settings.dust + 1) % DUST_NAMES.length;
+  settings.dust = !settings.dust;
   applyDust();
   saveSettings();
   refreshSettings();

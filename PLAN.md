@@ -1370,3 +1370,5 @@ kept for the title and game-over screens only.
   adapter in Phase 5; real numbers from Phase 0 onward.
 - **Stillness is the least WebGPU-specific** of the four and shows mostly on
   the title screen. If time is short it is the one to drop.
+
+Dust, settled 2026-12-11: the owner chose the pale haze with the light reaching 94 units. The beta settings row is now a plain on/off (on by default); the other styles are gone from the menu, and the address overrides remain for tuning.

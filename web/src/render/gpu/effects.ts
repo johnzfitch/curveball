@@ -23,6 +23,9 @@ export interface Effects {
 
 export const NO_EFFECTS: Effects = { bounce: 0, dust: 0, dustAmount: 36, dustCarry: 0.8, dustReach: 60, dustShape: 0, dustColor: 0, dustSize: 1 };
 
+/** The dust as it is shown: a pale haze of fine specks. */
+export const DUST: Omit<Effects, 'bounce'> = { dust: 0.3, dustAmount: 200, dustCarry: 0.8, dustReach: 94, dustShape: 0, dustColor: 2, dustSize: 0.6 };
+
 /** Uniform slots 10 and 11. */
 export function packEffects(u: Float32Array, e: Effects): void {
   u.set([e.bounce, 0, 0, 0, 0, 0, 0, 0], 40);
