@@ -125,16 +125,22 @@ let steppingDone = false;
 function layout(): void {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
-  const w = STAGE_W * scale;
-  const h = STAGE_H * scale;
+  // The canvas box is snapped to whole screen pixels. A box a fraction of a
+  // pixel off the canvas's own size makes the browser resample the picture,
+  // which softens every one-pixel line.
+  const raw = window.devicePixelRatio || 1;
+  const snap = (v: number): number => Math.round(v * raw) / raw;
+  const fit = Math.min(vw / STAGE_W, vh / STAGE_H);
+  const w = Math.floor(STAGE_W * fit * raw) / raw;
+  const h = Math.floor(STAGE_H * fit * raw) / raw;
+  const scale = w / STAGE_W;
   // Landscape: centred. Portrait: court at the top, the rest is drag space.
   const portrait = vh > vw * 1.15;
   stageRect.scale = scale;
-  stageRect.left = (vw - w) / 2;
-  stageRect.top = portrait ? Math.min((vh - h) / 2, vh * 0.08) : (vh - h) / 2;
+  stageRect.left = snap((vw - w) / 2);
+  stageRect.top = snap(portrait ? Math.min((vh - h) / 2, vh * 0.08) : (vh - h) / 2);
   // `quality` lowers the drawing resolution on devices that cannot keep up.
-  const dpr = Math.min(window.devicePixelRatio || 1, 3) * quality;
+  const dpr = Math.min(raw, 3) * quality;
   for (const cv of [canvas, gpuCanvas]) {
     cv.style.left = `${stageRect.left}px`;
     cv.style.top = `${stageRect.top}px`;

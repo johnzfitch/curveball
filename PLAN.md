@@ -1572,10 +1572,17 @@ too distracting, and the paddles blurry.
   it sharper. It is as soft before bloom as after, so bloom is not the
   cause. (2) The watchdog in main.ts lowers the drawing resolution to 75%
   and then 55% when the frame rate stays under 45 for two seconds, and never
-  raises it; nothing told the player. The canvas itself is the right size
-  (backing width equals CSS width times devicePixelRatio).
+  raises it; nothing told the player. Whether that happened on the
+  owner's machine is not known. (3) The canvas box was a fraction of a
+  pixel off the canvas's own size (1188.59 CSS pixels wide for 1189 drawn),
+  so the browser resampled the whole picture a little.
 - **Fix:** outlines, dividers and the centre box are lines of fixed width
   with one pixel of softening measured in screen pixels, as the tunnel's
   lines are (`crisp`, on in beta; `?crisp=0` for the earlier look). The
-  settings note now says when the resolution has been lowered. Whether the
+  settings note now says when the resolution has been lowered (the note
+  itself has not been seen firing). The canvas box is snapped to whole
+  screen pixels in `layout()`: 1188 for 1188 in Chrome, 1281 for 1281 in
+  Firefox Nightly. Moving the paddle a pixel and a half, the brightness
+  across its sharp edge wobbles by about 1.5% either way, as any
+  one-pixel-soft line does; the soft band did not. Whether the
   watchdog should be allowed to step back up is the owner's call.
