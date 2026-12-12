@@ -166,7 +166,7 @@ export class GpuRenderer implements Renderer {
   render(v: View): void {
     if (!this.ok || !this.sceneTex || !this.composite.ready) return;
     const d = this.device;
-    packView(this.uniforms, v, this.canvas.width, this.canvas.height, this.scale);
+    packView(this.uniforms, v, this.canvas.width, this.canvas.height, this.scale, this.effects.flashGain, this.effects.flashTicks);
     // no bounce light until its compute passes exist
     const bounce = this.bouncePass.ready && this.effects.bounce > 0;
     packEffects(this.uniforms, bounce ? this.effects : { ...this.effects, bounce: 0 });

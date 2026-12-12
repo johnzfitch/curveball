@@ -1,7 +1,7 @@
 import { Audio } from './audio';
 import { PointerInput, type StageRect } from './input';
 import { ClassicRenderer } from './render/classic';
-import { DUST, NO_EFFECTS } from './render/gpu/effects';
+import { DUST, FLASHES, NO_EFFECTS } from './render/gpu/effects';
 import { GpuRenderer } from './render/gpu/renderer';
 import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type LevelRow } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
@@ -41,6 +41,8 @@ interface Settings {
   hdr: boolean;
   /** Beta only: dust shaken off the ball, seen in its light. */
   dust: boolean;
+  /** Beta only: which hit flash (an index into FLASHES; 0 is the flash as first made). */
+  flash: number;
   /** Beta only: light bounced round the court, worked out in a compute shader. 0 off, then low, medium, high. */
   bounce: number;
 }
@@ -55,7 +57,7 @@ const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : 
 const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: IS_BETA || import.meta.env.DEV, bounce: 0 };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: IS_BETA || import.meta.env.DEV, flash: IS_BETA || import.meta.env.DEV ? 2 : 0, bounce: 0 };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
@@ -66,6 +68,7 @@ function loadSettings(): Settings {
     // an earlier beta kept a style number here: any style but off is on
     if (typeof v.dust === 'boolean' || typeof v.dust === 'number') s.dust = !!v.dust && (IS_BETA || import.meta.env.DEV);
     if (IS_BETA || import.meta.env.DEV) {
+      if (typeof v.flash === 'number' && v.flash >= 0 && v.flash < FLASHES.length) s.flash = Math.floor(v.flash);
       if (typeof v.bounce === 'number' && v.bounce >= 0 && v.bounce < BOUNCE.length) s.bounce = Math.floor(v.bounce);
     }
     if (typeof v.classic === 'boolean') s.classic = v.classic;
@@ -218,6 +221,8 @@ function refreshSettings(): void {
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
   $('row-dust').hidden = !(IS_BETA || import.meta.env.DEV) || !gpu || settings.classic;
   $('set-dust').textContent = settings.dust ? 'on' : 'off';
+  $('row-flash').hidden = $('row-dust').hidden;
+  $('set-flash').textContent = FLASHES[settings.flash].name;
   $('row-bounce').hidden = $('row-dust').hidden;
   $('set-bounce').textContent = BOUNCE_NAMES[settings.bounce];
   const notes: string[] = [];
@@ -225,6 +230,7 @@ function refreshSettings(): void {
   if (!gpu) notes.push(gpuFailure ? `webgpu stopped (${gpuFailure}); reload to try it again` : 'webgpu is not available in this browser');
   else if (settings.hdr && !gpu.hdr && !settings.classic) notes.push('hdr: this browser cannot show hdr on a webgpu canvas yet');
   else if (gpu.hdr && !GpuRenderer.displayIsHdr()) notes.push('hdr is on, but the browser does not report an hdr display: it may look the same');
+  if (gpu && !settings.classic && quality < 1) notes.push(`drawn at ${Math.round(quality * 100)}% resolution because the frame rate dropped: reload for full`);
   el.setNote.textContent = notes.join(' / ');
 }
 
@@ -376,6 +382,8 @@ if (typeof matchMedia === 'function') {
 //   dust: ?dust=0.3&dustamount=200&dustcarry=0.8&dustreach=94&dustshape=1
 //         (0 dot, 1 disc) &dustcolor=1 (0 ball, 1 gold, 2 pale, 3 mixed) &dustsize=1.5
 //   bounce light: ?bounce=4
+//   hit flash: ?flashgain=0.4&flashticks=6&flashspill=0
+//   paddle outlines: ?crisp=0 for the earlier soft ones
 function applyEffects(): void {
   if (!gpu) return;
   const beta = IS_BETA || import.meta.env.DEV;
@@ -395,10 +403,21 @@ function applyEffects(): void {
     e.dustColor = num('dustcolor', e.dustColor);
     e.dustSize = num('dustsize', e.dustSize);
   }
+  Object.assign(e, FLASHES[settings.flash].set);
+  e.flashGain = num('flashgain', e.flashGain);
+  e.flashTicks = Math.max(3, num('flashticks', e.flashTicks));
+  e.flashSpill = num('flashspill', e.flashSpill);
+  e.crisp = num('crisp', 1);
   if (settings.bounce > 0) e.bounce = num('bounce', BOUNCE[settings.bounce]);
 }
 $('set-dust').addEventListener('click', () => {
   settings.dust = !settings.dust;
+  applyEffects();
+  saveSettings();
+  refreshSettings();
+});
+$('set-flash').addEventListener('click', () => {
+  settings.flash = (settings.flash + 1) % FLASHES.length;
   applyEffects();
   saveSettings();
   refreshSettings();
@@ -502,10 +521,12 @@ function frame(now: number): void {
         quality = QUALITY_STEPS[i - 1];
         steppingDone = true;
         layout();
+        refreshSettings();
       } else if (i < QUALITY_STEPS.length - 1) {
         avgAtLastStep = frameAvg;
         quality = QUALITY_STEPS[i + 1];
         layout();
+        refreshSettings();
       } else steppingDone = true;
       slowTime = 0;
     }

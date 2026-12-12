@@ -21,22 +21,24 @@ const OTHER_ZONES = 0.18;
 const FLASH_SWELL_TICKS = 2;
 
 /** Flash strength 0..1 for a zone, interpolated between the original's frames. */
-function flashAmount(f: Flash, zone: Zone): number {
-  if (!f.zone || f.age < 0 || f.age >= 9) return 0;
-  const i = Math.floor(f.age);
+function flashAmount(f: Flash, zone: Zone, gain: number, ticks: number): number {
+  // a shorter flash plays the same fade faster, so it still ends at nothing
+  const age = ticks === 9 ? f.age : (f.age * 9) / ticks;
+  if (!f.zone || age < 0 || age >= 9) return 0;
+  const i = Math.floor(age);
   // The original's flash is at full strength on its first frame. Here it
   // swells over the first two ticks (a fifteenth of a second) instead: an
   // instant jump in brightness, repeated every rally, reads as a strobe.
   const swell = Math.min(1, f.age / FLASH_SWELL_TICKS);
   const attack = swell * swell * (3 - 2 * swell);
-  const at = (table: number[]) => (attack * (table[i] + (table[i + 1] - table[i]) * (f.age - i) - 90)) / 166;
+  const at = (table: number[]) => (gain * (attack * (table[i] + (table[i + 1] - table[i]) * (age - i) - 90))) / 166;
   if (f.zone === 'C' || f.zone === zone) return at(HIT_ALPHA);
   return at(OTHER_ALPHA) * OTHER_ZONES;
 }
 
 /** Slots, as vec4f indices: 0 canvas size, scale, time; 1 ball; 2 ball state;
  *  3 player; 4 opponent; 5-6 player flash; 7-8 opponent flash; 9 court. */
-export function packView(u: Float32Array, v: View, width: number, height: number, scale: number): void {
+export function packView(u: Float32Array, v: View, width: number, height: number, scale: number, flashGain = 1, flashTicks = 9): void {
   const c = v.cfg;
   u.set([width, height, scale, v.time], 0);
   u.set([v.ballX, v.ballY, v.ballZ, v.ball ? v.ballFade : 0], 4);
@@ -44,8 +46,8 @@ export function packView(u: Float32Array, v: View, width: number, height: number
   const playerOn = v.playerX > -500 ? 1 : 0;
   u.set([v.playerX, v.playerY, playerOn, 0], 12);
   u.set([v.enemyX, v.enemyY, v.enemy ? 1 : 0, 0], 16);
-  const pf = ZONES.map((z) => flashAmount(v.playerFlash, z));
-  const ef = ZONES.map((z) => flashAmount(v.enemyFlash, z));
+  const pf = ZONES.map((z) => flashAmount(v.playerFlash, z, flashGain, flashTicks));
+  const ef = ZONES.map((z) => flashAmount(v.enemyFlash, z, flashGain, flashTicks));
   u.set([pf[0], pf[1], pf[2], pf[3], pf[4], 0, 0, 0], 20);
   u.set([ef[0], ef[1], ef[2], ef[3], ef[4], 0, 0, 0], 28);
   u.set([centreX(c), centreY(c), (c.right - c.left) / 2, (c.bottom - c.top) / 2], 36);

@@ -1546,3 +1546,36 @@ walls (test)" and "bounce light (test)" (off, low 2, medium 4, high 8).
 - A reserved word caught on the way: `patch` cannot name a WGSL function.
 - Not done: no weak device or software adapter was measured; the looks have
   been seen in stills and films by the author only, not judged by the owner.
+
+### 9.6 Mirror walls removed; hit flash and paddle outlines (2026-12-11)
+
+The owner played the beta and found the mirror walls and the hit flash far
+too distracting, and the paddles blurry.
+
+- **Mirror walls: removed** from the code (the setting, the values and the
+  shader block of 9.3). Not to be proposed again. With every option at its
+  earlier value the ten standard views hash the same as the Phase 0
+  baseline. The older soft reflections of the ball and paddles in the walls
+  are part of that baseline and stay. Bounce light stays as a test row.
+- **Hit flash:** a beta row, "hit flash": original, strong, medium (the
+  default), light. The three new ones are shorter (6, 6 and 5 ticks against
+  9, the same fade played faster, the two-tick swell kept), dimmer (0.6, 0.4,
+  0.25 of the strength) and stay on the paddle: no extra light on the walls,
+  in the soft reflections or in the glow round the paddle, and the white on
+  the face is held under 0.5, where bloom begins. Measured at 1400 wide, the
+  largest change a flash makes to any pixel outside the paddle: 67 of 255
+  for the original on the player's paddle and 73 on the opponent's; 5 or
+  less for the three new ones.
+- **Why the paddles looked blurry.** Two causes. (1) The outline was drawn
+  as a soft band whose width was set in paddle units: about ten pixels of
+  fade at 1400 wide and twice that at 2800, so more resolution never made
+  it sharper. It is as soft before bloom as after, so bloom is not the
+  cause. (2) The watchdog in main.ts lowers the drawing resolution to 75%
+  and then 55% when the frame rate stays under 45 for two seconds, and never
+  raises it; nothing told the player. The canvas itself is the right size
+  (backing width equals CSS width times devicePixelRatio).
+- **Fix:** outlines, dividers and the centre box are lines of fixed width
+  with one pixel of softening measured in screen pixels, as the tunnel's
+  lines are (`crisp`, on in beta; `?crisp=0` for the earlier look). The
+  settings note now says when the resolution has been lowered. Whether the
+  watchdog should be allowed to step back up is the owner's call.

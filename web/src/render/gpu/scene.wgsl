@@ -25,6 +25,10 @@ const FLASH_FACE = 0.42;    // white added to the struck part of the paddle
 const FLASH_HALO = 0.45;    // extra glow just outside the paddle's edge
 const FLASH_WALLS = 0.6;    // extra paddle light on the walls (base 1.2)
 const FLASH_MIRROR = 0.2;   // extra paddle reflection in the walls (base 0.22)
+// With the flash kept on the paddle (u.v[10].y = 0) none of those three spill
+// and the white on the face stops short of where bloom begins (post.wgsl:
+// threshold 0.85 less its knee of 0.35), so a hit adds no glow round the paddle.
+const FLASH_CEIL = 0.5;
 const HANDOVER_SHAPE = 0.65;   // tuned so the handover is even after tone mapping
 const SURGE_WALLS = 0.15;   // share of the serve surge that reaches the walls
 
@@ -47,7 +51,7 @@ fn neon(d: f32, halfWidth: f32) -> f32 {
 
 fn ringColour(k: f32) -> vec3f { return mix(GREEN, GREEN_FAR, clamp(k / 8.0, 0.0, 1.0)); }
 
-struct Glass { tint: vec3f, alpha: f32, emit: vec3f };
+struct Glass { tint: vec3f, alpha: f32, emit: vec3f, white: f32 };
 
 // A paddle seen face on. p is in paddle units (60 x 40), px is pixels per unit.
 fn paddle(p: vec2f, px: f32, col: vec3f, fl: vec4f, flc: f32) -> Glass {
@@ -55,13 +59,31 @@ fn paddle(p: vec2f, px: f32, col: vec3f, fl: vec4f, flc: f32) -> Glass {
   let sd = sdRoundRect(p, vec2f(30.0, 20.0), 7.5);
   let aa = 0.75 / px;
   let inside = 1.0 - smoothstep(-aa, aa, sd);
-  let wRim = max(0.9, 0.9 / px);
-  let rim = exp(-pow((sd + 1.1) / wRim, 2.0));
+  let spill = u.v[10].y;
+  var rim: f32;
+  var boxRim: f32;
+  var dividers: f32;
+  var halo = 0.35;
   let sdc = sdRoundRect(p, vec2f(6.0, 4.0), 2.5);
   let inBox = 1.0 - smoothstep(-aa, aa, sdc);
-  let boxRim = exp(-pow(sdc / max(0.5, 0.7 / px), 2.0));
-  let wDiv = max(0.35, 0.6 / px);
-  let dividers = (exp(-pow(p.x / wDiv, 2.0)) + exp(-pow(p.y / wDiv, 2.0))) * (1.0 - inBox);
+  if (u.v[10].z > 0.5) {
+    // Sharp outlines: each is a line of fixed width with one pixel of
+    // softening, measured in screen pixels as the tunnel's lines are, so it
+    // is as sharp as the screen allows at any size.
+    let hr = max(0.6 * px, 0.7);
+    rim = 1.0 - smoothstep(hr - 0.6, hr + 0.6, abs(sd + 0.6) * px);
+    let hb = max(0.3 * px, 0.6);
+    boxRim = 1.0 - smoothstep(hb - 0.6, hb + 0.6, abs(sdc) * px);
+    let hd = max(0.14 * px, 0.5);
+    dividers = ((1.0 - smoothstep(hd - 0.5, hd + 0.5, abs(p.x) * px)) + (1.0 - smoothstep(hd - 0.5, hd + 0.5, abs(p.y) * px))) * (1.0 - inBox);
+    halo = 0.1;
+  } else {
+    let wRim = max(0.9, 0.9 / px);
+    rim = exp(-pow((sd + 1.1) / wRim, 2.0));
+    boxRim = exp(-pow(sdc / max(0.5, 0.7 / px), 2.0));
+    let wDiv = max(0.35, 0.6 / px);
+    dividers = (exp(-pow(p.x / wDiv, 2.0)) + exp(-pow(p.y / wDiv, 2.0))) * (1.0 - inBox);
+  }
   var flash = fl.w;                       // BR
   if (p.x > 0.0 && p.y < 0.0) { flash = fl.x; }        // UR
   else if (p.x <= 0.0 && p.y < 0.0) { flash = fl.y; }  // UL
@@ -70,13 +92,18 @@ fn paddle(p: vec2f, px: f32, col: vec3f, fl: vec4f, flc: f32) -> Glass {
   let sheen = 0.5 + 0.5 * (p.y / -20.0);  // brighter toward the top edge
   g.alpha = inside * (0.2 + 0.1 * sheen + 0.22 * flash);
   g.tint = mix(col, vec3f(1.0), 0.2 + 0.7 * flash);
-  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * flash * FLASH_FACE)
-    + col * (1.0 - inside) * exp(-max(sd, 0.0) * 0.45) * (0.35 + FLASH_HALO * max(max(fl.x, fl.y), max(fl.z, max(fl.w, flc))));
+  let white = flash * FLASH_FACE;
+  let keep = step(1.0, spill);
+  g.emit = inside * (col * rim * 1.9 + col * dividers * 0.6 + mix(col, vec3f(1.0), 0.35) * boxRim * 0.9 + vec3f(1.0) * white * keep)
+    + col * (1.0 - inside) * exp(-max(sd, 0.0) * 0.45) * (halo + FLASH_HALO * spill * max(max(fl.x, fl.y), max(fl.z, max(fl.w, flc))));
+  g.white = inside * white * (1.0 - keep);
   return g;
 }
 
 fn over(bg: vec3f, g: Glass) -> vec3f {
-  return bg * (1.0 - g.alpha) + g.tint * g.alpha * 0.45 + g.emit;
+  let c = bg * (1.0 - g.alpha) + g.tint * g.alpha * 0.45 + g.emit;
+  // a flash kept on the paddle: white on the face, held under the bloom
+  return c + vec3f(min(g.white, max(FLASH_CEIL - max(c.r, max(c.g, c.b)), 0.0)));
 }
 
 // The ball's depth ring sweeps past the fixed rings. Drawn on top of one, the
@@ -173,12 +200,12 @@ fn scene(rel: vec2f) -> vec3f {
     if (pOn > 0.5) {
       let L = vec3f(pRel, -12.0) - P;
       let d2 = dot(L, L);
-      light += BLUE * (1.2 + FLASH_WALLS * pFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
+      light += BLUE * (1.2 + FLASH_WALLS * u.v[10].y * pFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
     }
     if (eOn > 0.5) {
       let L = vec3f(eRel, DEPTH * KZ - 12.0) - P;
       let d2 = dot(L, L);
-      light += RED * (1.2 + FLASH_WALLS * eFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
+      light += RED * (1.2 + FLASH_WALLS * u.v[10].y * eFlash) * max(dot(n, L) / sqrt(d2 + 1e-3), 0.0) / (1.0 + d2 / 1500.0);
     }
     // light that has already met a wall once, and the glow of the neon lines
     let bounce = u.v[10].x;
@@ -229,13 +256,13 @@ fn scene(rel: vec2f) -> vec3f {
         let w = vec3f(pRel, 0.0) - here;
         let a = dot(w, R);
         let miss = length(w - R * a);
-        col += BLUE * fres * (0.22 + FLASH_MIRROR * pFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
+        col += BLUE * fres * (0.22 + FLASH_MIRROR * u.v[10].y * pFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
       }
       if (eOn > 0.5) {
         let w = vec3f(eRel, 3.0 * F) - here;
         let a = dot(w, R);
         let miss = length(w - R * a);
-        col += RED * fres * (0.22 + FLASH_MIRROR * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
+        col += RED * fres * (0.22 + FLASH_MIRROR * u.v[10].y * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
       }
     }
 

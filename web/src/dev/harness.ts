@@ -174,6 +174,39 @@ export function install(api: DevApi): void {
     return toPng(c.canvas);
   }
 
+  /** Brightness along one row of a capture, x0..x1: the finished picture
+   *  (0..255) and the scene before bloom and tone mapping (linear). */
+  function line(key: string, y: number, x0: number, x1: number): { canvas: number[]; scene: number[] } {
+    const c = captures.get(key);
+    if (!c) throw new Error('nothing captured under that name');
+    const lum = (d: ArrayLike<number>, i: number) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const out = { canvas: [] as number[], scene: [] as number[] };
+    for (let x = x0; x < x1; x++) {
+      const i = (y * c.canvas.w + x) * 4;
+      out.canvas.push(Math.round(lum(c.canvas.data, i)));
+      out.scene.push(Math.round(lum(c.scene.data, i) * 1000) / 1000);
+    }
+    return out;
+  }
+
+  /** The largest change of any colour channel (0..255) between two captures,
+   *  inside a rectangle [x0, y0, x1, y1] and outside it. */
+  function spill(a: string, b: string, rect: number[]): { inside: number; outside: number } {
+    const ca = captures.get(a);
+    const cb2 = captures.get(b);
+    if (!ca || !cb2) throw new Error('nothing captured under that name');
+    const out = { inside: 0, outside: 0 };
+    const { w, h, data } = ca.canvas;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const d = Math.max(Math.abs(data[i] - cb2.canvas.data[i]), Math.abs(data[i + 1] - cb2.canvas.data[i + 1]), Math.abs(data[i + 2] - cb2.canvas.data[i + 2]));
+        if (x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3]) out.inside = Math.max(out.inside, d);
+        else out.outside = Math.max(out.outside, d);
+      }
+    return out;
+  }
+
   // --- frame sequences, one sim step at a time --------------------------------
 
   let seq: { run: Run; left: number; sub: number; k: number; w: number; h: number } | null = null;
@@ -413,7 +446,7 @@ export function install(api: DevApi): void {
     return `${parts.join('  ')} ms  ${fps.toFixed(0)} fps`;
   }
 
-  const cb = { effects, bounceInfo, bounceCheck, depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
+  const cb = { line, spill, effects, bounceInfo, bounceCheck, depthScan, trace, flashes, timing, timingReport, timingNow, views: Object.keys(STANDARD), standard, freeze, capture, fingerprint, release, compare, png, seqStart, seqNext, bot, botStop, status };
   (window as unknown as { __cb: typeof cb }).__cb = cb;
 
   if (new URLSearchParams(location.search).has('harness')) panel(cb);
