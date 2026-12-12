@@ -93,121 +93,6 @@ fn handover(dz: f32, ballOn: f32) -> f32 {
 
 fn flashSum(a: vec4f, c: f32) -> f32 { return max(max(a.x, a.y), max(a.z, max(a.w, c))); }
 
-// --- mirror walls ---------------------------------------------------------
-//
-// In warped space the court is a true box: side walls at x = +-hw and
-// y = +-hh, the mouth at depth 0, the back wall at depth ZBACK. So what a
-// wall mirrors is found by following the reflected ray to the next surface
-// and drawing what is really there.
-
-const ZBACK = 3.0 * F;
-const MIRROR_SECOND = 0.6;   // share of the light kept by a second reflection
-const MIRROR_FLASH = 0.3;    // share of a hit flash that shows in a mirrored paddle: the flash stays on the paddle
-// warped depth of each ring: F * (1 / scaleOf(k * DEPTH / 8) - 1)
-const RING_Z = array<f32, 9>(0.0000, 68.8151, 158.5070, 264.3281, 381.1427, 505.1507, 633.8941, 765.8345, 900.0000);
-
-fn fresnel(d: vec3f, n: vec3f) -> f32 { return 0.08 + 0.92 * pow(1.0 - abs(dot(d, n)), 4.0); }
-
-fn hash3(p: vec2f) -> vec3f {
-  let q = vec3f(dot(p, vec2f(127.1, 311.7)), dot(p, vec2f(269.5, 183.3)), dot(p, vec2f(419.2, 371.9)));
-  return fract(sin(q) * 43758.5453);
-}
-
-struct Seen { col: vec3f, p: vec3f, n: vec3f, len: f32, side: bool };
-
-// What a ray sees from o (on a surface) along d. `eye` and `vdir` are the
-// first wall point and the direction the picture's own ray reached it by,
-// and `travel` the reflected distance so far: the mirror image of anything
-// sits that far further along the picture's ray, which gives its drawn size.
-// Lines widen and dim with the reflected distance, by `rough`.
-fn look(o: vec3f, d: vec3f, eye: vec3f, vdir: vec3f, travel: f32, rough: f32) -> Seen {
-  let scale = u.v[0].z;
-  let centre = u.v[9].xy;
-  let hw = u.v[9].z;
-  let hh = u.v[9].w;
-  let lw = max(0.7, scale * 0.3);
-  let ballOn = u.v[1].w;
-  let bz = max(u.v[1].z, 0.0);
-
-  let tx = select(1e9, (sign(d.x) * hw - o.x) / d.x, abs(d.x) > 1e-5);
-  let ty = select(1e9, (sign(d.y) * hh - o.y) / d.y, abs(d.y) > 1e-5);
-  let tz = select(1e9, (select(0.0, ZBACK, d.z > 0.0) - o.z) / d.z, abs(d.z) > 1e-5);
-  var sn: Seen;
-  sn.len = max(min(tx, min(ty, tz)), 0.0);
-  sn.p = o + d * sn.len;
-  sn.side = tz > min(tx, ty);
-  let total = travel + sn.len;
-  let img = eye + vdir * total;
-  let sI = F / (F + max(img.z, 0.0));
-  let px = sI * scale;                      // pixels per warped unit at the image
-  let wide = lw + rough * total * px;
-  let gain = lw / wide;
-  var col = vec3f(0.0);
-
-  if (sn.side) {
-    var a = abs(img.x);       // how far the image stands off the axis, across the line
-    var half = hh;
-    var tc = sn.p.y;
-    sn.n = vec3f(-sign(d.x), 0.0, 0.0);
-    if (ty < tx) {
-      a = abs(img.y);
-      half = hw;
-      tc = sn.p.x;
-      sn.n = vec3f(0.0, -sign(d.y), 0.0);
-    }
-    let perZ = a * sI * sI / F * scale;     // pixels per warped unit of depth
-    for (var k = 0; k < 9; k++) {
-      col += ringColour(f32(k)) * neon(abs(sn.p.z - RING_Z[k]) * perZ, wide) * 1.5 * (1.0 - handover(bz - f32(k) * DEPTH / 8.0, ballOn));
-    }
-    let zSim = depthOf(F / (F + sn.p.z));
-    col += ringColour(zSim / DEPTH * 8.0) * neon((half - abs(tc)) * px, wide) * 1.5;
-    if (ballOn > 0.0) {
-      let zRing = F * (1.0 / scaleOf(bz) - 1.0);
-      col += CYAN * neon(abs(sn.p.z - zRing) * perZ, wide) * 1.6 * ballOn * clamp((100.0 - bz) / 100.0, 0.0, 1.0);
-    }
-    col *= gain;
-  } else if (d.z > 0.0) {
-    // the back wall: its border, and the opponent's paddle on it
-    sn.n = vec3f(0.0, 0.0, -1.0);
-    col = ringColour(8.0) * neon(min(hw - abs(sn.p.x), hh - abs(sn.p.y)) * px, wide) * 1.2 * gain;
-    if (u.v[4].z > 0.5) {
-      let g = paddle(sn.p.xy - (u.v[4].xy - centre), px * gain, RED, u.v[7] * MIRROR_FLASH, u.v[8].x * MIRROR_FLASH);
-      col = over(col, g);
-    }
-  } else {
-    // out through the mouth: the player's paddle, from behind
-    sn.n = vec3f(0.0, 0.0, 1.0);
-    if (u.v[3].z > 0.5) {
-      let g = paddle(sn.p.xy - (u.v[3].xy - centre), px * gain, BLUE, u.v[5] * MIRROR_FLASH, u.v[6].x * MIRROR_FLASH);
-      col = over(col, g);
-    }
-  }
-
-  // the ball, if the ray meets it on the way
-  if (ballOn > 0.0) {
-    let c = vec3f(u.v[1].xy - centre, F * (1.0 / scaleOf(u.v[1].z) - 1.0)) - o;
-    let along = dot(c, d);
-    if (along > 0.0 && along < sn.len + 15.0) {
-      let miss = length(c - d * along);
-      let far = travel + along;
-      let imgB = eye + vdir * far;
-      let aa = 0.75 * (F + max(imgB.z, 0.0)) / (F * scale) + rough * far * 0.5;
-      let cov = 1.0 - smoothstep(15.0 - aa, 15.0 + aa, miss);
-      let power = u.v[2].y;
-      let ballCol = mix(vec3f(0.3, 1.0, 0.1), RED, u.v[2].x);
-      col += ballCol * ballOn * power * 0.0275 * exp(-max(miss - 15.0, 0.0) / (15.0 * 0.45));
-      if (cov > 0.0) {
-        let nz = sqrt(max(1.0 - miss * miss / 225.0, 0.0));
-        let shade = ballCol * (0.3 + 0.55 * nz) + ballCol * pow(1.0 - nz, 2.5) * 0.9;
-        let dim = ballCol * (0.035 + 0.07 * nz) + ballCol * pow(1.0 - nz, 2.5) * 0.14;
-        col = mix(col, mix(dim, shade * 1.15, power), cov * ballOn);
-      }
-    }
-  }
-  sn.col = col;
-  return sn;
-}
-
 // Everything behind the player's paddle.
 fn scene(rel: vec2f) -> vec3f {
   let scale = u.v[0].z;
@@ -330,8 +215,7 @@ fn scene(rel: vec2f) -> vec3f {
       if (along2 > 0.0) {
         let miss = length(w - R * along2);
         let fres = 0.08 + 0.92 * pow(1.0 - abs(dot(V, n)), 4.0);
-        // with true mirrors on, the sharp image comes from them and only the soft sheen stays here
-        col += ballCol * wallGlow * fres * (select(0.275, 0.0, u.v[10].y > 0.0) * exp(-miss * miss / 420.0) + 0.045 * exp(-miss * miss / 8000.0));
+        col += ballCol * wallGlow * fres * (0.275 * exp(-miss * miss / 420.0) + 0.045 * exp(-miss * miss / 8000.0));
       }
     }
 
@@ -352,37 +236,6 @@ fn scene(rel: vec2f) -> vec3f {
         let a = dot(w, R);
         let miss = length(w - R * a);
         col += RED * fres * (0.22 + FLASH_MIRROR * eFlash) * exp(-miss * miss / 1800.0) * step(0.0, a);
-      }
-    }
-
-    // --- true mirrors: the walls show the lines, the ball and the paddles ---
-    let mirror = u.v[10].y;
-    if (mirror > 0.0) {
-      let V = normalize(vec3f(rel, F));
-      let here = vec3f(rel * (1.0 + t), t * F);
-      var nn = n;
-      var rough = u.v[10].w;
-      if (!back) {
-        // each panel has its own slight tilt and finish, so the image steps at the seams
-        let h = hash3(vec2f(floor(z / (DEPTH / 32.0)), floor(along / 25.0) + 40.0 * n.x + 80.0 * n.y));
-        let tilt = (h.xy - vec2f(0.5)) * 0.005 * u.v[10].z;
-        nn = normalize(n + n.yzx * tilt.x + n.zxy * tilt.y);
-        rough *= 1.0 + u.v[10].z * (0.8 * h.z - 0.4);
-      }
-      var o = here;
-      var d = reflect(V, nn);
-      // a tilted panel must still send the ray back into the court
-      d = normalize(d + n * max(0.02 - dot(d, n), 0.0));
-      var weight = mirror * fresnel(V, nn);
-      var travel = 0.0;
-      for (var b = 0; b < 2; b++) {
-        let sn = look(o, d, here, V, travel, rough);
-        col += weight * sn.col;
-        if (!sn.side) { break; }
-        travel += sn.len;
-        weight *= MIRROR_SECOND * fresnel(d, sn.n);
-        o = sn.p;
-        d = reflect(d, sn.n);
       }
     }
 

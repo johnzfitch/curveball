@@ -1,7 +1,7 @@
 import { Audio } from './audio';
 import { PointerInput, type StageRect } from './input';
 import { ClassicRenderer } from './render/classic';
-import { DUST, MIRROR, NO_EFFECTS } from './render/gpu/effects';
+import { DUST, NO_EFFECTS } from './render/gpu/effects';
 import { GpuRenderer } from './render/gpu/renderer';
 import { BETA_LEVELS, ORIGINAL, ORIGINAL_LEVELS, type LevelRow } from './sim/config';
 import { centreX, centreY, createGame, step, type SimEvent, type State } from './sim/sim';
@@ -41,8 +41,6 @@ interface Settings {
   hdr: boolean;
   /** Beta only: dust shaken off the ball, seen in its light. */
   dust: boolean;
-  /** Beta only: walls that truly mirror the court. */
-  mirror: boolean;
   /** Beta only: light bounced round the court, worked out in a compute shader. 0 off, then low, medium, high. */
   bounce: number;
 }
@@ -57,7 +55,7 @@ const levelTable = (): LevelRow[] => (settings.levels === 'new' ? BETA_LEVELS : 
 const maxStartLevel = (): number => levelTable().length;
 
 function loadSettings(): Settings {
-  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: IS_BETA || import.meta.env.DEV, mirror: false, bounce: 0 };
+  const s: Settings = { startLevel: 1, unlimitedLives: false, levels: 'new', sound: true, classic: false, hdr: false, dust: IS_BETA || import.meta.env.DEV, bounce: 0 };
   try {
     const v = JSON.parse(localStorage.getItem('curveball.settings') ?? '{}') as Partial<Settings>;
     if (typeof v.startLevel === 'number') s.startLevel = Math.max(1, Math.floor(v.startLevel));
@@ -68,7 +66,6 @@ function loadSettings(): Settings {
     // an earlier beta kept a style number here: any style but off is on
     if (typeof v.dust === 'boolean' || typeof v.dust === 'number') s.dust = !!v.dust && (IS_BETA || import.meta.env.DEV);
     if (IS_BETA || import.meta.env.DEV) {
-      if (typeof v.mirror === 'boolean') s.mirror = v.mirror;
       if (typeof v.bounce === 'number' && v.bounce >= 0 && v.bounce < BOUNCE.length) s.bounce = Math.floor(v.bounce);
     }
     if (typeof v.classic === 'boolean') s.classic = v.classic;
@@ -221,8 +218,6 @@ function refreshSettings(): void {
   el.setBeta.textContent = IS_BETA ? 'on' : 'off';
   $('row-dust').hidden = !(IS_BETA || import.meta.env.DEV) || !gpu || settings.classic;
   $('set-dust').textContent = settings.dust ? 'on' : 'off';
-  $('row-mirror').hidden = $('row-dust').hidden;
-  $('set-mirror').textContent = settings.mirror ? 'on' : 'off';
   $('row-bounce').hidden = $('row-dust').hidden;
   $('set-bounce').textContent = BOUNCE_NAMES[settings.bounce];
   const notes: string[] = [];
@@ -380,7 +375,6 @@ if (typeof matchMedia === 'function') {
 // values for tuning:
 //   dust: ?dust=0.3&dustamount=200&dustcarry=0.8&dustreach=94&dustshape=1
 //         (0 dot, 1 disc) &dustcolor=1 (0 ball, 1 gold, 2 pale, 3 mixed) &dustsize=1.5
-//   mirror walls: ?mirror=0.35&panels=0.6&mirrorrough=0.03
 //   bounce light: ?bounce=4
 function applyEffects(): void {
   if (!gpu) return;
@@ -401,22 +395,10 @@ function applyEffects(): void {
     e.dustColor = num('dustcolor', e.dustColor);
     e.dustSize = num('dustsize', e.dustSize);
   }
-  if (settings.mirror) {
-    Object.assign(e, MIRROR);
-    e.mirror = num('mirror', e.mirror);
-    e.panels = num('panels', e.panels);
-    e.mirrorRough = num('mirrorrough', e.mirrorRough);
-  }
   if (settings.bounce > 0) e.bounce = num('bounce', BOUNCE[settings.bounce]);
 }
 $('set-dust').addEventListener('click', () => {
   settings.dust = !settings.dust;
-  applyEffects();
-  saveSettings();
-  refreshSettings();
-});
-$('set-mirror').addEventListener('click', () => {
-  settings.mirror = !settings.mirror;
   applyEffects();
   saveSettings();
   refreshSettings();
